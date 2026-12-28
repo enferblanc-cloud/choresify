@@ -1,0 +1,11 @@
+# 家裡的真實使用資料，不要推上 GitHub
+data/
+node_modules/
+.next/
+.env
+.env.*
+!.env.example
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example

@@ -36,8 +36,22 @@ export class House extends DurableObject {
   }
 
   /* ---------- 成員 ---------- */
-  start(name, photos) { // 新家庭：較敏感的功能先關著，由管理員自己打開
-    if (!this.get('meta', 'members')) this.put('meta', 'members', { a: { name }, push: {}, features: { pets: true, kids: false, photos } });
+  start(house, name) { // 新家庭：較敏感的功能先關著，由管理員自己打開
+    this.put('meta', 'members', { house, a: { name }, push: {}, features: { pets: true, kids: false, photos: false } });
+  }
+  saveMembers(m) {
+    this.put('meta', 'members', m);
+    this.tell({ t: 'set', col: 'meta', id: 'members', data: m }, m);
+  }
+  rename(house) { this.saveMembers({ ...this.get('meta', 'members'), house }); }
+  setName(k, name) { this.saveMembers({ ...this.get('meta', 'members'), [k]: { name } }); }
+  addMember(name) { // 沒有空位時回傳 null
+    const used = this.names(), k = KEYS.find(x => !used[x]);
+    if (k) this.setName(k, name);
+    return k || null;
+  }
+  tell(change, d) { // 只送給看得到這筆資料的人
+    for (const s of this.ctx.getWebSockets()) try { if (visible(s.deserializeAttachment(), change.col, change.id, d)) s.send(JSON.stringify(change)); } catch {}
   }
   kick(k) { // 讓這個人的連線重新確認身分；不給 k 就是全部
     for (const s of this.ctx.getWebSockets()) if (!k || s.deserializeAttachment()?.k === k) try { s.close(4001, 'refresh'); } catch {}
@@ -127,7 +141,7 @@ export class House extends DurableObject {
       n = m.n;
       const { change, see } = this.write(who, m);
       // 先廣播再回覆，寫入完成時送出者的畫面資料已經是新的
-      if (change) for (const s of this.ctx.getWebSockets()) try { if (visible(s.deserializeAttachment(), m.col, m.id, see)) s.send(JSON.stringify(change)); } catch {}
+      if (change) this.tell(change, see);
       ws.send(JSON.stringify({ t: 'ok', n }));
     } catch (e) {
       ws.send(JSON.stringify({ t: 'err', n, msg: String(e?.message || e) }));

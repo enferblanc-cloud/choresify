@@ -13,7 +13,7 @@ before(async () => {
   mf = new Miniflare(convertV4MiniflareOptions({
     modules: true, script: out.outputFiles[0].text, compatibilityDate: '2026-12-01',
     durableObjects: { HOUSE: { className: 'House', useSQLite: true }, ACCOUNTS: { className: 'Accounts', useSQLite: true } },
-    bindings: { GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'secret', AUTH_SECRET: 'x'.repeat(40), HOUSE_PASSCODE: 'old-house-pass' },
+    bindings: { GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'secret' },
     serviceBindings: { ASSETS: () => new Response('APP') },
     outboundService: async req => {
       assert.equal(new URL(req.url).href, 'https://oauth2.googleapis.com/token');
@@ -40,7 +40,7 @@ class Browser {
   async post(path, body = {}) { const r = await this.req(path, { method: 'POST', body }); return { status: r.status, ...(await r.json().catch(() => ({}))) }; }
   async google(sub, tweak = {}) {
     const to = new URL((await this.req('/auth/google')).headers.get('location')), nonce = to.searchParams.get('nonce');
-    google = () => ({ iss: 'https://accounts.google.com', aud: 'cid', exp: Date.now() / 1000 + 600, sub, nonce, name: 'Real Name', ...tweak });
+    google = () => ({ iss: 'https://accounts.google.com', aud: 'cid', exp: Date.now() / 1000 + 600, sub, nonce, name: 'Real Name', email: sub + '@gmail.com', email_verified: true, ...tweak });
     return this.req(`/auth/callback?code=abc&state=${tweak.state ?? to.searchParams.get('state')}`);
   }
   async ws() {
@@ -73,7 +73,7 @@ test('沒登入就拿不到頁面和資料', async () => {
 });
 
 test('Google 回傳的內容不對就拒絕', async () => {
-  for (const t of [{ aud: 'someone-else' }, { iss: 'https://evil.test' }, { exp: 1 }, { nonce: 'wrong' }, { state: 'wrong' }, { sub: '' }]) {
+  for (const t of [{ aud: 'someone-else' }, { iss: 'https://evil.test' }, { exp: 1 }, { nonce: 'wrong' }, { state: 'wrong' }, { sub: '' }, { email_verified: false }, { email: undefined }]) {
     const b = new Browser(), r = await b.google('s', t);
     assert.equal(r.status, 401, JSON.stringify(t)); assert.equal(b.jar.choresify_session, undefined);
   }
@@ -83,48 +83,63 @@ test('其他網站不能代替使用者送出', async () => {
   for (const p of ['/api/join', '/api/logout', '/api/admin/delete-house']) assert.equal((await dad.req(p, { method: 'POST', body: {}, origin: 'https://evil.test' })).status, 403);
 });
 
-test('陌生的 Google 帳號進不了任何家庭', async () => {
-  assert.equal((await stranger.google('stranger')).status, 303);
-  assert.equal((await stranger.req('/')).headers.get('location'), '/join');
-  assert.equal((await stranger.req('/api/ws', { headers: { Upgrade: 'websocket', Origin: ORIGIN } })).status, 401);
-  assert.equal((await stranger.post('/api/join', { code: 'guess' })).status, 401);
-});
-
-test('猜邀請碼有次數限制', async () => {
-  const b = new Browser(); let last;
-  for (let i = 0; i < 11; i++) last = await b.post('/api/peek', { code: 'nope' + i });
-  assert.equal(last.status, 429);
-});
-
-test('用原本的家庭密碼接手既有家庭，只能一次', async () => {
-  await dad.google('dad');
-  assert.equal((await dad.post('/api/join', { code: 'old-house-pass' })).need, 'name');
-  assert.equal((await dad.post('/api/join', { code: 'old-house-pass', name: '爸' })).ok, true);
+test('新用戶登入後要先建立家庭', async () => {
+  assert.equal((await dad.google('dad')).status, 303);
+  assert.equal((await dad.req('/')).headers.get('location'), '/join');
+  assert.match(await (await dad.req('/join')).text(), /家庭名稱/);
+  assert.equal((await dad.req('/api/ws', { headers: { Upgrade: 'websocket', Origin: ORIGIN } })).status, 401);
+  assert.ok((await dad.post('/api/join', { name: '爸' })).error);
+  assert.equal((await dad.post('/api/join', { houseName: '蜘蛛人之家', name: '爸' })).ok, true);
   assert.equal(await (await dad.req('/')).text(), 'APP');
-  assert.match((await stranger.post('/api/join', { code: 'old-house-pass', name: 'x' })).error, /已經有管理員/);
+  assert.ok((await dad.post('/api/join', { houseName: '第二個', name: '爸' })).error);
+  const f = await (await dad.req('/api/family')).json();
+  assert.equal(f.name, '蜘蛛人之家'); assert.equal(f.seats[0].email, 'dad@gmail.com'); assert.equal(f.role, 'admin');
+  assert.equal((await dad.ws()).docs.get('meta/members').house, '蜘蛛人之家');
 });
 
-test('邀請家人、孩子裝置，連結只能用一次', async () => {
+test('只有受邀的 Email 能加入', async () => {
   const d = await dad.ws();
-  assert.equal(await d.send('update', 'meta/members', { b: { name: '媽' }, c: { name: '孩子' }, features: { pets: true, kids: true, photos: true } }), 'ok');
-  const { code } = await dad.post('/api/admin/invite', { k: 'b', role: 'adult' });
-  assert.deepEqual(await new Browser().post('/api/peek', { code }), { status: 200, kind: 'seat', name: '媽' });
-  assert.equal((await new Browser().post('/api/join', { code })).status, 401);
+  assert.equal(await d.send('update', 'meta/members', { features: { pets: true, kids: true, photos: true } }), 'ok');
+  assert.ok((await dad.post('/api/admin/invite', { name: '媽', role: 'adult', email: 'not-an-email' })).error);
+  const r = await dad.post('/api/admin/invite', { name: '媽', role: 'adult', email: 'M.um+x@Gmail.com' });
+  assert.equal(r.k, 'b'); assert.equal(r.code, null);
+  assert.ok((await dad.post('/api/admin/invite', { name: '重複', role: 'adult', email: 'mum@gmail.com' })).error);
+  assert.ok((await dad.post('/api/admin/invite', { name: '自己', role: 'adult', email: 'dad@gmail.com' })).error);
+  // 別人就算知道家庭編號也不能加入
+  const { house } = await (await mf.getDurableObjectNamespace('ACCOUNTS')).get((await mf.getDurableObjectNamespace('ACCOUNTS')).idFromName('all')).who(dad.jar.choresify_session);
+  await stranger.google('stranger');
+  assert.ok(!(await (await stranger.req('/join')).text()).includes('蜘蛛人之家'));
+  assert.ok((await stranger.post('/api/join', { house, name: 'x' })).error);
+  assert.equal((await stranger.req('/api/me')).status, 401);
   await mum.google('mum');
-  assert.equal((await mum.post('/api/join', { code })).ok, true);
-  assert.ok((await stranger.post('/api/join', { code })).error);
-  const c = await dad.post('/api/admin/invite', { k: 'c', role: 'child', device: true });
+  assert.match(await (await mum.req('/join')).text(), /蜘蛛人之家/);
+  assert.equal((await mum.post('/api/join', { house, name: '媽媽' })).ok, true);
+  assert.equal((await dad.ws()).docs.get('meta/members').b.name, '媽媽');
+  assert.equal((await (await mum.req('/api/family')).json()).seats.find(s => s.k === 'a').email, null); // 一般成員看不到別人的 Email
+});
+
+test('取消邀請後就不能加入', async () => {
+  const { k } = await dad.post('/api/admin/invite', { name: '朋友', role: 'adult', email: 'friend@example.com' });
+  const f = new Browser(); await f.google('f', { email: 'friend@example.com' });
+  assert.match(await (await f.req('/join')).text(), /蜘蛛人之家/);
+  assert.ok((await dad.post('/api/admin/remove', { k })).ok);
+  assert.ok(!(await (await f.req('/join')).text()).includes('蜘蛛人之家'));
+});
+
+test('沒有 Google 帳號的孩子用連結登入，連結只能用一次', async () => {
+  const c = await dad.post('/api/admin/invite', { name: '孩子', device: true });
+  assert.equal(c.k, 'c');
+  assert.deepEqual(await new Browser().post('/api/peek', { code: c.code }), { status: 200, house: '蜘蛛人之家', name: '孩子' });
   assert.equal((await kid.post('/api/join', { code: c.code })).ok, true);
+  assert.ok((await new Browser().post('/api/join', { code: c.code })).error);
   assert.equal((await (await kid.req('/api/me')).json()).role, 'child');
-  assert.ok((await dad.post('/api/admin/invite', { k: 'b', role: 'adult', device: true })).error);
   assert.ok((await dad.post('/api/admin/role', { k: 'c', role: 'admin' })).error);
 });
 
 test('兩個家庭完全隔離', async () => {
-  const { code } = await dad.post('/api/admin/open');
   await other.google('other');
-  assert.equal((await other.post('/api/join', { code })).need, 'name');
-  assert.equal((await other.post('/api/join', { code, name: '鄰居' })).ok, true);
+  assert.equal((await other.post('/api/join', { houseName: '鋼鐵人之家', name: '鄰居' })).ok, true);
+  assert.ok(!(await (await other.req('/api/family')).text()).includes('dad@'));
   const d = await dad.ws(), o = await other.ws();
   await d.send('set', 'tasks/t1', { id: 't1', title: '家裡的事', owners: [] });
   await settle();
@@ -135,7 +150,7 @@ test('兩個家庭完全隔離', async () => {
   assert.equal((await dad.req('/_blob/' + p.id)).status, 200);
   assert.equal((await other.req('/_blob/' + p.id)).status, 404);
   assert.equal((await other.req('/api/photo', { method: 'POST', body: new Uint8Array([1]), headers: { 'Content-Type': 'image/png' } })).status, 409); // 新家庭預設不開照片
-  assert.equal((await other.post('/api/admin/open')).status, 403);
+  await other.post('/api/admin/rename', { name: '新名字' }); assert.equal((await (await dad.req('/api/family')).json()).name, '蜘蛛人之家');
   assert.ok((await other.post('/api/admin/remove', { k: 'b' })).ok); assert.equal((await mum.req('/api/me')).status, 200);
   const spoof = await other.req('/api/ws', { headers: { Upgrade: 'websocket', Origin: ORIGIN, 'x-who': '{"k":"b","role":"admin"}' } });
   spoof.webSocket.accept(); assert.equal((await new Promise(ok => spoof.webSocket.addEventListener('message', e => ok(JSON.parse(e.data))))).who.k, 'a');
@@ -149,9 +164,9 @@ test('不能冒用別人，也不能改別人的紀錄', async () => {
   assert.notEqual(await m.send('set', 'xp/a', { n: 99 }), 'ok');
   assert.equal(await m.send('update', 'tasks/t1', { prog: [{ by: 'a', text: 'hi', at: 1 }] }), 'ok');
   assert.equal(m.docs.get('tasks/t1').prog[0].by, 'b');
-  await m.send('update', 'meta/members', { a: { name: '改掉' }, features: { kids: false }, push: { a: false, b: false } });
+  await m.send('update', 'meta/members', { a: { name: '改掉' }, features: { kids: false }, push: { a: false, b: false }, house: '改掉' });
   const meta = m.docs.get('meta/members');
-  assert.equal(meta.a.name, '爸'); assert.equal(meta.features.kids, true); assert.deepEqual(meta.push, { b: false });
+  assert.equal(meta.a.name, '爸'); assert.equal(meta.house, '蜘蛛人之家'); assert.equal(meta.features.kids, true); assert.deepEqual(meta.push, { b: false });
   assert.equal((await mum.post('/api/admin/remove', { k: 'a' })).status, 403);
   assert.equal((await mum.req('/api/admin/export')).status, 403);
 });
@@ -208,14 +223,6 @@ test('登出單一裝置、移除成員會立刻生效', async () => {
   const s = await dad.ws();
   assert.equal(s.docs.get('log/l1').by, 'gone'); assert.equal(s.docs.get('meta/members').b, undefined);
   assert.ok((await dad.post('/api/leave')).error); // 最後一位管理員不能直接離開
-});
-
-test('帳號對照表看不出 Google 身分', async () => {
-  const ns = await mf.getDurableObjectNamespace('ACCOUNTS'), stub = ns.get(ns.idFromName('all'));
-  const f = JSON.stringify(await stub.family('home'));
-  const w = await stub.who(dad.jar.choresify_session);
-  assert.match(w.uid, /^g:[0-9a-f]{64}$/);
-  assert.ok(!f.includes('Real Name'));
 });
 
 test('刪除整個家庭', async () => {

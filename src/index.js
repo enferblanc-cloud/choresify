@@ -1,5 +1,4 @@
 import { KEYS, ROLES } from './access.js';
-import { cleanCode } from './accounts.js';
 import { begin, finish } from './google.js';
 import { joinPage, loginPage } from './pages.js';
 export { Accounts } from './accounts.js';
@@ -9,17 +8,10 @@ const MAX_PHOTO = 5_000_000;
 const MAX_IMPORT = 20_000_000;
 const PHOTO_TYPES = /^image\/(jpeg|png|webp|gif|heic|heif)$/;
 const COOKIE = 'choresify_session', OAUTH = 'choresify_oauth';
-const MIN_PASSCODE = 8, MIN_SECRET = 32;
 
-const enc = new TextEncoder();
-async function hmac(key, text) {
-  const k = await crypto.subtle.importKey('raw', enc.encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  return [...new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(text)))].map(x => x.toString(16).padStart(2, '0')).join('');
-}
-async function same(a, b) {
-  const [x, y] = await Promise.all([a, b].map(s => crypto.subtle.digest('SHA-256', enc.encode(s))));
-  return crypto.subtle.timingSafeEqual(x, y);
-}
+const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/;
+const clean = (s, n = 20) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
+const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 64);
 const readCookie = (req, name) => (req.headers.get('Cookie') || '').split('; ').find(c => c.startsWith(name + '='))?.slice(name.length + 1) || '';
 const setCookie = (name, value, age, path = '/') => `${name}=${value}; Path=${path}; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`;
 const text = (msg, status) => new Response(msg, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
@@ -35,13 +27,12 @@ const go = (to, ...cookies) => {
 async function handle(req, env) {
   const url = new URL(req.url), path = url.pathname, post = req.method === 'POST';
   // 設定不完整時一律不開放
-  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || (env.AUTH_SECRET || '').length < MIN_SECRET) return text('尚未設定 Google 登入（GOOGLE_CLIENT_ID、GOOGLE_CLIENT_SECRET、AUTH_SECRET）', 503);
+  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return text('尚未設定 Google 登入（GOOGLE_CLIENT_ID、GOOGLE_CLIENT_SECRET）', 503);
   const accounts = env.ACCOUNTS.get(env.ACCOUNTS.idFromName('all'));
   const houseOf = id => env.HOUSE.get(env.HOUSE.idFromName(id));
   const ua = req.headers.get('User-Agent') || '';
   // 擋掉其他網站發起的寫入與 WebSocket
   if ((post || path === '/api/ws') && req.headers.get('Origin') !== url.origin) return text('Forbidden', 403);
-  const tryKey = async () => 'ip:' + await hmac(env.AUTH_SECRET, 'ip:' + (req.headers.get('CF-Connecting-IP') || 'local')); // 不保存原始 IP
 
   /* ---------- Google 登入 ---------- */
   if (path === '/auth/google') {
@@ -50,63 +41,52 @@ async function handle(req, env) {
   }
   if (path === '/auth/callback') {
     const drop = setCookie(OAUTH, '', 0, '/auth');
-    const sub = await finish(env, url.origin, url.searchParams, readCookie(req, OAUTH));
-    if (!sub) {
+    const user = await finish(env, url.origin, url.searchParams, readCookie(req, OAUTH));
+    if (!user) {
       const r = loginPage(req, '登入沒有完成，請再試一次。', 401);
       r.headers.append('Set-Cookie', drop);
       return r;
     }
-    const token = await accounts.signIn('g:' + await hmac(env.AUTH_SECRET, 'google:' + sub), device(ua));
+    const token = await accounts.signIn(user, device(ua));
     return go('/', drop, setCookie(COOKIE, token, 180 * 86400));
   }
 
   const token = readCookie(req, COOKIE), who = /^[0-9a-f]{64}$/.test(token) ? await accounts.who(token) : null;
   const body = async () => { const b = await req.json().catch(() => null); return b && typeof b === 'object' ? b : {}; };
 
-  /* ---------- 加入家庭（還沒有家庭也能用） ---------- */
-  if (path === '/join') return who?.house ? go('/') : joinPage(req, !!who);
+  /* ---------- 建立或加入家庭（還沒有家庭也能用） ---------- */
+  if (path === '/join') return who?.house ? go('/') : joinPage(req, who && await accounts.me(who.uid), who ? (await accounts.invitesFor(who.uid)).map(i => ({ house: i.house, name: i.houseName })) : []);
   if (path === '/api/logout' && post) {
     if (who) { await accounts.signOut(who.uid, who.sid); if (who.house) await houseOf(who.house).kickSession(who.sid); }
     return json({ ok: true }, { headers: { 'Set-Cookie': setCookie(COOKIE, '', 0) } });
   }
   if (path === '/api/peek' && post) {
-    const key = await tryKey();
-    if (!await accounts.mayTry(key)) return bad('試太多次了，請 15 分鐘後再試。', 429);
-    const v = await accounts.peek(cleanCode((await body()).code));
-    if (!v) return bad('連結已失效，請向邀請你的人要一個新的。', 404);
-    await accounts.clearTries(key);
-    if (!v.house) return json({ kind: 'open' });
-    return json({ kind: v.device ? 'device' : 'seat', name: (await houseOf(v.house).names())[v.k] || '家人' });
+    const v = await accounts.peekDevice(cleanCode((await body()).code));
+    return v ? json({ house: v.houseName, name: (await houseOf(v.house).names())[v.k] || '孩子' }) : bad('連結已經失效，請家長再產生一次。', 404);
   }
   if (path === '/api/join' && post) {
     if (who?.house) return bad('這個帳號已經屬於一個家庭。');
-    const key = await tryKey();
-    if (!await accounts.mayTry(key)) return bad('試太多次了，請 15 分鐘後再試。', 429);
-    const b = await body(), name = String(b.name || '').trim().slice(0, 20), v = await accounts.peek(cleanCode(b.code));
+    const b = await body(), name = clean(b.name);
     let r;
-    if (v) {
-      if (!v.device && !who) return bad('請先登入。', 401);
-      if (!v.house && !name) return json({ need: 'name' });
-      r = await accounts.redeem(cleanCode(b.code), who?.uid);
+    if (b.code) {
+      const code = cleanCode(b.code), v = await accounts.peekDevice(code);
+      r = await accounts.acceptDevice(code, v ? (await houseOf(v.house).names())[v.k] || '孩子' : '');
       if (r.error) return bad(r.error);
-      if (r.isNew) await houseOf(r.house).start(name, false);
-      else await houseOf(r.house).kick(r.k); // 換綁帳號時，舊的連線要斷開
+      await houseOf(r.house).kick(r.k); // 換裝置時，舊的連線要斷開
     } else {
-      // 部署者用原本的家庭密碼，把既有的家庭接到自己的帳號（只能用一次）
-      const pass = env.HOUSE_PASSCODE || '';
-      if (!who || pass.length < MIN_PASSCODE || !await same(String(b.code || ''), pass)) return bad('邀請碼不對或已經失效。', 401);
-      if (await accounts.homeClaimed()) return bad('這個家庭已經有管理員，請對方發邀請連結給你。');
-      const home = houseOf('home'), names = await home.names(), ks = Object.keys(names);
-      if (ks.length && !names[b.k]) return json({ need: 'seat', seats: ks.map(k => ({ k, name: names[k] })) });
-      if (!ks.length && !name) return json({ need: 'name' });
-      r = await accounts.claimHome(ks.length ? b.k : 'a', who.uid);
+      if (!who) return bad('請先登入。', 401);
+      if (!name) return bad('請填你的名稱。');
+      const houseName = clean(b.houseName, 30);
+      if (!b.house && !houseName) return bad('請填家庭名稱。');
+      r = b.house ? await accounts.accept(who.uid, String(b.house), name) : await accounts.create(who.uid, houseName, name);
       if (r.error) return bad(r.error);
-      if (!ks.length) await home.start(name, true);
+      if (b.house) { await houseOf(r.house).setName(r.k, name); await houseOf(r.house).kick(r.k); }
+      else await houseOf(r.house).start(houseName, name);
+      r.uid = who.uid;
     }
-    await accounts.clearTries(key);
     // 換一組新的登入狀態，舊的作廢
     if (who) await accounts.signOut(who.uid, who.sid);
-    return json({ ok: true }, { headers: { 'Set-Cookie': setCookie(COOKIE, await accounts.signIn(r.uid, device(ua)), 180 * 86400) } });
+    return json({ ok: true }, { headers: { 'Set-Cookie': setCookie(COOKIE, await accounts.newSession(r.uid, device(ua)), 180 * 86400) } });
   }
 
   const api = path.startsWith('/api/') || path.startsWith('/_blob/');
@@ -139,7 +119,13 @@ async function handle(req, env) {
 
   if (path === '/api/family') {
     const f = await accounts.family(who.house);
-    return json({ k: who.k, role: who.role, seats: f.seats, invites: admin ? f.invites : [], sessions: await accounts.sessions(who.uid), sid: who.sid, canOpen: admin && who.house === 'home' });
+    return json({
+      k: who.k, role: who.role, name: f.name, sid: who.sid,
+      seats: f.seats.map(x => admin || x.k === who.k ? x : { ...x, email: null }), // 只有管理員看得到別人的 Email
+      invites: admin ? f.invites : f.invites.map(x => ({ ...x, email: null })),
+      sessions: await accounts.sessions(who.uid),
+      invitedTo: (await accounts.invitesFor(who.uid)).filter(i => i.house !== who.house).map(i => i.houseName),
+    });
   }
   if (path === '/api/session/end' && post) {
     const sid = String((await body()).sid || '');
@@ -161,11 +147,23 @@ async function handle(req, env) {
     if (path === '/api/admin/import' && +(req.headers.get('Content-Length') || 0) > MAX_IMPORT) return bad('檔案太大。', 413);
     const b = await body(), k = String(b.k || '');
     if (path === '/api/admin/import') return Array.isArray(b.docs) ? json(await house.importFor(me, b.docs)) : bad('檔案格式不對。');
-    if (path === '/api/admin/open') return who.house === 'home' ? json({ code: await accounts.invite({}) }) : bad('沒有權限', 403);
-    if (path === '/api/admin/invite') {
-      if (!KEYS.includes(k) || k === who.k || !(await house.names())[k]) return bad('找不到這位成員。');
-      if (!ROLES.includes(b.role) || (b.device && b.role !== 'child')) return bad('身分不對。');
-      return json({ code: await accounts.invite({ house: who.house, k, role: b.role, device: !!b.device }) });
+    if (path === '/api/admin/rename') {
+      const name = clean(b.name, 30);
+      if (!name) return bad('請填家庭名稱。');
+      await accounts.rename(who.house, name);
+      await house.rename(name);
+      return json({ ok: true });
+    }
+    if (path === '/api/admin/invite') { // 給 k 是邀請名單上已有的成員，沒給就新增一位
+      const email = clean(b.email, 200).toLowerCase(), role = b.device ? 'child' : b.role, name = clean(b.name);
+      if (!b.device && !EMAIL.test(email)) return bad('Email 格式不對。');
+      if (!ROLES.includes(role)) return bad('身分不對。');
+      if (k ? !KEYS.includes(k) || k === who.k || !(await house.names())[k] : !name) return bad(k ? '找不到這位成員。' : '請填對方的名稱。');
+      if (!b.device && await accounts.known(who.house, email, k)) return bad('這個 Email 已經加入或邀請過了。');
+      const seat = k || await house.addMember(name);
+      if (!seat) return bad(`一個家庭最多 ${KEYS.length} 位成員。`);
+      const r = await accounts.invite(who.house, seat, role, b.device ? null : email);
+      return json({ ...r, k: seat });
     }
     if (path === '/api/admin/uninvite') { await accounts.cancelInvite(who.house, k); return json({ ok: true }); }
     if (path === '/api/admin/role') {

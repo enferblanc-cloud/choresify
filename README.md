@@ -10,12 +10,17 @@
 - `src/house.js`：家庭資料、照片與即時同步（一個家庭一個 Durable Object）
 - `src/access.js`：誰能看、誰能改
 
+## 帳號與家庭
+
+用 Google 登入後，新用戶先建立自己的家庭並成為管理員，再用 Email 邀請家人。只有用受邀的 Email 登入的人才能加入，其他人看不到這個家庭。一個帳號只屬於一個家庭。
+
 ## 存了哪些個人資料
 
-- 帳號：Google 使用者編號經 `AUTH_SECRET` 加密雜湊後的結果。不保存 Email、姓名、大頭照或 Google 權杖。
+- 帳號：Google 使用者編號、Email、名稱。登入後沒有建立或加入家庭的帳號，約一小時後自動刪除。
+- 邀請：對方的 Email，7 天後失效並刪除。
 - 登入狀態：權杖的雜湊、裝置種類、登入與最近使用日期。
-- 嘗試次數：IP 的加密雜湊，約一小時內清除。
-- 家庭內容：成員自己輸入的稱呼、任務、留言、照片等。部署者技術上看得到這些內容。
+- 家庭內容：任務、留言、照片等。部署者技術上看得到這些內容。
+- 不保存 Google 權杖、大頭照或 IP。
 
 ## 身分
 
@@ -42,15 +47,12 @@ npm test
 
 1. 在 [Google Cloud Console](https://console.cloud.google.com/auth/clients) 建立「網頁應用程式」的 OAuth 用戶端。
    - 已授權的重新導向 URI：`https://<網址>/auth/callback`（本機再加 `http://localhost:8787/auth/callback`）
-   - 「目標對象」選外部，然後按「發布應用程式」。只用到基本的 `openid profile`。
+   - 「目標對象」選外部，然後按「發布應用程式」。只用到基本的 `openid email profile`。
 2. 設定密鑰（要在這個版本上線前完成，否則網站會顯示尚未設定）：
 
 ```sh
 npx wrangler secret put GOOGLE_CLIENT_ID
 npx wrangler secret put GOOGLE_CLIENT_SECRET
-npx wrangler secret put AUTH_SECRET      # openssl rand -hex 32；之後不要更換
-npx wrangler secret put HOUSE_PASSCODE   # 第一位管理員用一次
 ```
 
-3. 部署後，用 Google 登入，在「邀請碼或開通碼」輸入 `HOUSE_PASSCODE`，就會成為第一個家庭的管理員。之後可以刪掉它：`npx wrangler secret delete HOUSE_PASSCODE`。
-4. 點右上角自己的名字，可以邀請家人、匯入備份，或邀請另一個家庭。
+3. 部署後用 Google 登入並建立家庭。點右上角自己的名字，可以邀請家人或匯入備份。

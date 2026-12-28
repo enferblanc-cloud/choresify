@@ -1,0 +1,13 @@
+{
+  "name": "choresify",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "import": "node scripts/import.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}

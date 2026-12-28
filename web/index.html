@@ -21,6 +21,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--a)}
 .k1{--ib:light-dark(#dff2ef,#1d3834);--ik:light-dark(#1f7a70,#8fd9cd)}.k2{--ib:light-dark(#fdf0cf,#3d3218);--ik:light-dark(#946600,#f3cd72)}.k3{--ib:light-dark(#fde3db,#40261f);--ik:light-dark(#b4442a,#ffab93)}.k4{--ib:light-dark(#ebe6fb,#2d2842);--ik:light-dark(#5848ad,#bfb3ff)}.k5{--ib:light-dark(#e3f3dc,#24331f);--ik:light-dark(#3b7628,#a8db93)}.k6{--ib:light-dark(#f6e9dc,#3a2d22);--ik:light-dark(#87562f,#e3bb94)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="/runtime.js"></script>
 </head>
 <body>
 <style>
@@ -1604,7 +1605,7 @@ function ready(){if(loaded.m&&loaded.t){render();notifyCheck();if(me)checkin()}}
 render();
 setInterval(()=>{if(loaded.m&&loaded.t&&!document.querySelector('dialog[open]')){render();notifyCheck()}},60000);
 (async()=>{
-  const fail=()=>{$('main').innerHTML='<p class="empty">連不上共用資料。請確認已登入 Claude 後重新開啟。</p>';$('headline').textContent='連線失敗'};
+  const fail=()=>{$('main').innerHTML='<p class="empty">連不上共用資料。請檢查網路後重新整理。</p>'};
   const timer=setTimeout(()=>{if(!db)fail()},10000);
   db=await claude.use('db');clearTimeout(timer);
   if(!db){fail();return}

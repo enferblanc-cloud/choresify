@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "choresify",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Worker 先執行，沒有輸入家庭密碼就拿不到任何頁面
+  "assets": { "directory": "./web/", "binding": "ASSETS", "run_worker_first": true },
+  "durable_objects": { "bindings": [{ "name": "HOUSE", "class_name": "House" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["House"] }],
+  "observability": { "enabled": true }
+}

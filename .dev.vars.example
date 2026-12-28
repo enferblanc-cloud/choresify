@@ -1,0 +1,2 @@
+# 本機開發用；複製成 .dev.vars。正式環境用 npx wrangler secret put HOUSE_PASSCODE
+HOUSE_PASSCODE=change-me-please

@@ -37,6 +37,7 @@ h1{font-size:22px;line-height:1.3;margin:0;white-space:nowrap;overflow:hidden;te
 .hb{background:var(--card);box-shadow:0 2px 0 var(--line);min-height:40px;font-size:15px;padding:0 12px;display:inline-flex;align-items:center;gap:6px}
 .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
 </style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="gxr" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".09 .16" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="gxs"><feTurbulence type="fractalNoise" baseFrequency=".2" numOctaves="2" seed="2"/><feDisplacementMap in="SourceGraphic" scale="1.5" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <header><div class="in">
   <h1><svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg> <span id="homeName">Choresify<span class="sub"> 家務分工</span></span></h1>
   <div style="display:flex;gap:6px;flex:none"><button class="hb" id="whoBtn"><span class="dot" id="whoDot" style="background:#fff"></span><span id="whoName">我是誰</span></button><button class="hb bellb" id="bellBtn" data-a="notif" data-id="" aria-label="通知"><svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i id="bellN" hidden></i></button><button class="hb" data-tab="board" aria-label="留言板"><svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-6 4z"/></svg></button><button class="hb" id="setBtn" aria-label="設定"><svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div>
@@ -273,17 +274,21 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .ff{animation:ff 7s ease-in-out infinite alternate}@keyframes ff{0%{transform:translate(0,0);opacity:.2}50%{opacity:1}100%{transform:translate(26px,-14px);opacity:.3}}
 .glow{animation:glow 4s ease-in-out infinite}@keyframes glow{50%{opacity:.75}}
 .cf{animation:fall 3.2s linear infinite}@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(190px) rotate(540deg)}}
-.art{position:relative;border-radius:28px;overflow:hidden;margin-top:10px;min-height:196px;box-shadow:0 6px 18px #0002;color:#fff}
+.art{position:relative;margin-top:10px;min-height:196px;color:#fff}
+.art:not(:has(.scene)){border-radius:28px;background:linear-gradient(var(--s1),var(--s2))}.art.morning{--s1:#eda6a0;--s2:#fae0c4}.art.noon{--s1:#9acbd8;--s2:#f3efd8}.art.dusk{--s1:#e08f7c;--s2:#fbdaa4}.art.night{--s1:#262a52;--s2:#727aa8}
+.wave{transform-box:view-box;animation:wave 9s ease-in-out infinite}@keyframes wave{0%,76%,100%{transform:rotate(0)}82%,90%{transform:rotate(-128deg)}86%,94%{transform:rotate(-100deg)}}
+.face{width:68px;height:68px;margin:-2px;flex:none;display:block;border-radius:18px}span.face{background:var(--line)}
+.gxi{width:19px;height:19px;filter:url(#gxs)}.abig{filter:url(#gxr)}
 .scene{position:absolute;inset:0;width:100%;height:100%;display:block}
 .art-t{position:relative;padding:18px 18px 0;max-width:62%;text-shadow:0 1px 8px #0005}
 .art.day{color:#3d405b}.art.day .art-t{text-shadow:0 1px 10px #fff8}
 .greet{font-size:15px;font-weight:bold;opacity:.95}
 .abig{font-size:32px;font-weight:bold;line-height:1.1;margin:2px 0}
 .asub{font-size:14px;opacity:.9}
-.aring{position:absolute;left:18px;bottom:14px;width:64px;height:64px}
+.aring{position:absolute;left:12px;bottom:10px;width:78px;height:78px}
 .aring svg{width:100%;height:100%}
 .aring div{position:absolute;inset:0;display:grid;place-items:center;align-content:center;text-align:center;font-size:11px;color:var(--onacc);line-height:1.1}
-.aring b{display:block;font-size:17px}
+.aring b{display:block;font-size:20px;filter:url(#gxs)}.art.short .aring b{font-size:14px}
 .hint{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:14px;border-radius:18px;background:light-dark(#fcf1dc,#453f3f);text-align:start;padding:0 16px;font-size:15px}
 .hint span{flex:1}.hint b{color:var(--mid)}.hint.ok{background:var(--okbg)}.hint.ok b{color:var(--ok)}
 .drow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}.drow:first-child{border:0}
@@ -314,7 +319,7 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .gm .svg{width:20px;height:20px;stroke-width:3.2}
 .gb.bye{animation:bye .38s ease-in forwards}@keyframes bye{to{transform:scale(.5);opacity:0}}
 .gb.bump .gr{animation:burst .45s}
-.art.short{min-height:132px}.art.short .aring{width:54px;height:54px;bottom:10px}.art.short .abig{font-size:38px!important}.art.short .art-t{padding-top:16px!important}
+.art.short{min-height:148px}.art.short .aring{width:50px;height:50px;bottom:5px}.art.short .abig{font-size:38px!important}.art.short .art-t{padding-top:16px!important}
 .gg.Lb{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px;margin-top:18px}
 .gb.gb2{background:transparent;box-shadow:none;min-height:0;padding:0;gap:6px}
 .gb.gb2 .gr{width:96px;height:96px}.gb.gb2 .gr .ic{width:72px;height:72px}.gb.gb2 .gr .ic .svg{width:36px;height:36px}
@@ -328,9 +333,9 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .gb.gc2.late{box-shadow:inset 0 0 0 3px var(--bad)}
 .cdots{display:flex;gap:5px;margin-top:2px}.cdots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ik);opacity:.9}
 .gstrip{display:flex;gap:6px;margin-top:6px}
-.gp{display:inline-flex;align-items:center;gap:4px;background:#fff9;color:var(--onacc);border-radius:999px;padding:2px 10px;font-size:13px;text-shadow:none}
-.gstrip{width:max-content}.gp,.gp>*{flex:none}.gp b{font-size:15px}.gp .svg{color:#c2553c}.gp .mini{width:13px;height:13px;color:#4a7c64}
-.xpb{display:inline-block;width:24px;height:6px;border-radius:9px;background:#0002;overflow:hidden}.xpb i{display:block;height:100%;background:#4a7c64}
+.gp{display:inline-flex;align-items:center;gap:4px;min-height:29px;background:#fdf8ee;color:var(--onacc);border-radius:999px;padding:3px 11px;font-size:13px;text-shadow:none}
+.gstrip{width:max-content}.gp,.gp>*{flex:none}.gp b{font-size:15px}
+.xpb{display:inline-block;width:26px;height:7px;border-radius:9px;background:#3d405b33;overflow:hidden}.xpb i{display:block;height:100%;background:#3d405b}.gp:last-child .xpb i{background:#eeb04a}
 .stg{position:absolute;right:12px;bottom:10px;display:flex;align-items:center;gap:6px;background:#fff9;color:var(--onacc);border-radius:999px;padding:3px 10px;font-size:12px}
 .stg>i{display:block;width:54px;height:6px;border-radius:9px;background:#0002;overflow:hidden}.stg>i i{display:block;height:100%;background:#f2cc8f}
 .gb.last{animation:glow2 1.4s ease-in-out infinite}.gb.near .gr{animation:glow3 1.4s ease-in-out infinite;border-radius:50%}
@@ -872,57 +877,75 @@ $('spfrm').addEventListener('submit',async e=>{e.preventDefault();const ti=$('sp
   if(spWho&&spWho!==me){const kid=uid();try{await db.doc('kudos/'+kid).set({id:kid,kind:'assigned',from:me,to:spWho,taskTitle:`${ti}（${dt.slice(5).replace('-','/')}）`,taskId:t.id,at:Date.now(),seen:false})}catch(_){}}
   post(`${nm(me)} 新增特別任務「${ti}」${dt.slice(5).replace('-','/')}${spWho?'，由 '+nm(spWho)+' 負責':''}`,true);
   $('spD').close();toast('已建立特別任務')});
+/* ---------- 手繪插畫 ----------
+   畫圖的程式在 paint.js，在背景畫好再換上來，畫過的圖存在這台裝置。改了畫法要把 ART_V 加一。 */
+const ART_V=1,art=new Map();let artJobs=0,artW=null,artLast=null;
+const artBox=(async()=>{try{for(const k of await caches.keys())if(k.startsWith('art-')&&k!=='art-'+ART_V)await caches.delete(k);return await caches.open('art-'+ART_V)}catch(e){return null}})();
+const artDraw=(()=>{ // 交給背景執行；不行的話就在頁面上畫，每張之間讓畫面喘口氣
+  const wait=new Map();let main=null;
+  const onMain=()=>main=main||new Promise((ok,no)=>{const s=document.createElement('script');s.src='/paint.js';s.onload=ok;s.onerror=()=>no(Error('paint'));document.head.append(s)});
+  let line=Promise.resolve();
+  const here=args=>line=line.catch(()=>{}).then(async()=>{await onMain();await new Promise(ok=>setTimeout(ok,30));return GOUACHE.draw(args)});
+  const fall=()=>{artW=false;for(const[k,w]of wait){wait.delete(k);here(w.args).then(w.ok,w.no)}};
+  return(key,args)=>new Promise((ok,no)=>{
+    if(artW===null)try{if(!new OffscreenCanvas(1,1).getContext('2d'))throw 0;artW=new Worker('/paint.js');artW.onerror=fall;
+      artW.onmessage=e=>{const w=wait.get(e.data.key);if(!w)return;wait.delete(e.data.key);e.data.blob?w.ok(e.data.blob):here(w.args).then(w.ok,w.no)}}catch(e){artW=false}
+    if(!artW){here(args).then(ok,no);return}
+    wait.set(key,{args,ok,no});artW.postMessage({key,args})});
+})();
+async function artLoad(key,args){
+  artJobs++;
+  try{const box=await artBox,u='/art/'+encodeURIComponent(key),hit=await box?.match(u).catch(()=>null);
+    const b=hit?await hit.blob():await artDraw(key,args);
+    art.set(key,URL.createObjectURL(b));if(!hit)box?.put(u,new Response(b)).catch(()=>{})}
+  catch(e){art.set(key,'')} // 畫不出來就留白，其他功能照常
+  if(!--artJobs&&loaded.m&&loaded.t&&['today','pets','kids'].includes(tab))render();
+}
+const artUrl=(...args)=>{const k=args.join('|');if(!art.has(k)){art.set(k,null);artLoad(k,args)}return art.get(k)}; // null：還在畫
+const petArt=p=>{const dog=p.type==='dog';return[dog?'dog':'cat',Math.max(0,pets.filter(x=>(x.type==='dog')===dog).indexOf(p))]};
+const kidNo=c=>Math.max(0,kids.indexOf(c));
+const face=(...a)=>{const u=artUrl('face',...a);return u?`<img class="face" src="${u}" alt="">`:'<span class="face"></span>'};
+const artTime=h=>h<6||h>=20?'night':h<11?'morning':h<17?'noon':'dusk';
+const artWidth=()=>{const w=Math.min(760,document.documentElement.clientWidth)-32;return Math.max(260,Math.round(180*w/(look==='a'?196:148)/20)*20)};
+let artSize=0,artT;addEventListener('resize',()=>{clearTimeout(artT);artT=setTimeout(()=>{if(artSize&&artWidth()!==artSize&&tab==='today'&&loaded.m&&loaded.t)render()},250)});
 function sceneSvg(h,done){
-  const st=stageInfo().st,cheer=Date.now()-cheerAt<4000;
-  const night=h<6||h>=20;
-  const P=night?{s1:'#2f3152',s2:'#5d6090',sun:'#fdf3d8',h1:'#3f6b58',h2:'#527f6a',win:'#f2cc8f'}
-   :h<11?{s1:'#f8cdb9',s2:'#fdf1e6',sun:'#f4b36a',h1:'#81b29a',h2:'#abd0ba',win:'#fdf0d2'}
-   :h<17?{s1:'#b5dbe2',s2:'#eef7f5',sun:'#f4cf7c',h1:'#81b29a',h2:'#abd0ba',win:'#fdf0d2'}
-   :{s1:'#eda288',s2:'#fbdfbd',sun:'#e07a5f',h1:'#6a9c84',h2:'#93bfa6',win:'#f2cc8f'};
-  const cloud=(x,y,k,c)=>`<g class="${c}"><path transform="translate(${x} ${y}) scale(${k})" d="M4 12a10 10 0 0 1 18-4 8 8 0 0 1 14 6H0a5 5 0 0 1 4-2z" fill="#fff" opacity=".9"/></g>`;
-  const sky=night?`<g fill="#fff">${[[40,30,1.4,0],[90,18,1,1.2],[150,40,1.2,.6],[210,22,1,2],[250,56,1.3,1.6],[120,62,.9,.3],[20,70,1,2.4]].map(([x,y,r,d])=>`<circle class="tw" style="animation-delay:${d}s" cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`
-    :cloud(30,32,1,'cl1')+cloud(170,20,.8,'cl2')+cloud(110,58,.6,'cl3');
+  const st=stageInfo().st,cheer=Date.now()-cheerAt<4000,T=artTime(h),night=T==='night',W=artSize=artWidth(),D=W-353; // D：畫面比手機寬多少，小屋靠右
+  const u=(...a)=>{const r=artUrl(...a);if(r===null)wait=true;return r||''};let wait=false;
+  const im=(url,w,h)=>`<image href="${url}" width="${w}" height="${h}"/>`;
+  const at=(x,y,inner,c='',s='')=>`<g transform="translate(${(+x).toFixed(1)} ${(+y).toFixed(1)})"><g class="${c}" style="${s}">${inner}</g></g>`;
+  // 家人：成員在前，小朋友在後；同名就當作同一個人
+  const kd=feat('kids')&&!isChild()?kids.slice(0,4):[],names=kd.map(c=>c.name),ppl=[me,...others()].filter(k=>k&&members[k]&&!names.includes(members[k].name)).map(k=>[k,k===me&&isChild()]).concat(kd.map(c=>[String(kidNo(c)),true]));
+  const figs=ppl.map(([k,kid])=>[kid&&KEYS.includes(k)?String(KEYS.indexOf(k)):k,kid]);
+  let pt=feat('pets')?pets.slice(0,4).map(petArt):[];if(!pt.length)pt=[['cat',0]];
+  const gapP=Math.min(24,(figs.length>1?112/(figs.length-1):24)),x0=Math.max(90,D*.8+204-(figs.length-1)*gapP-24);
+  const people=figs.map(([k,kid],i)=>{const p=part=>im(u('human',k,kid?1:'',part,night?1:''),34,46),back=figs.length>4&&i%2,dl=(i*1.7%6).toFixed(1),hy=kid?19:14,sh=hy+9;
+    return[back?0:1,at(x0+i*gapP-5,back?119:127,`${p('body')}<g class="blink" style="animation-delay:${dl}s">${p('eyes')}</g><g class="wave" style="transform-origin:21px ${sh}px;animation-delay:${dl}s">${p('arm')}</g>`,'breathe',`animation-delay:${dl}s`)]}).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
+  const k=Math.min(.82,2.3/pt.length),gap=38*k,px=Math.min(W-8-pt.length*gap,D*.8+226+D*.2);
+  const animals=pt.map(([type,n],i)=>{const p=part=>im(u('pet',type,n,part,night?1:''),48,42),dog=type==='dog';
+    return at(px+i*gap,176-38*k,`<g transform="scale(${k.toFixed(3)})"><g class="${dog?'hop':'breathe'}" style="animation-delay:${i*.5}s"><g class="wag ${dog?'':'slow'}" style="transform-origin:${dog?'11px 23px':'13px 33px'}">${p('tail')}</g>${p('body')}<g class="blink" style="animation-delay:${i*1.3}s">${p('eyes')}</g></g></g>`)}).join('');
+  const bg=im(u('scene',W,T,st),W,180),sun=at(256+D,0,im(u('sun',T),84,84),'sun'),tree=n=>im(u('tree',night?1:'',n),44,52);
+  const sky=night?[[70,20,1.5,0],[112,34,1.1,1.2],[160,22,1.4,.6],[205,40,1.1,2],[238,20,1.5,1.6],[186,70,1,.3],[130,62,1.1,2.4]].map(([x,y,r,d])=>`<path class="tw" style="animation-delay:${d}s" transform="translate(${x*W/353} ${y}) scale(${r})" d="M0-2.400Q.3-.4 2.200 0 .3.4 0 2.400-.3.4-2.200 0-.3-.4 0-2.400z" fill="#fff3cf"/>`).join('')
+    :at(160+D,16,im(u('cloud',1),42,20),'cl2')+at(92+D*.5,52,im(u('cloud',2),30,14),'cl3')+at(26,34,im(u('cloud',3),34,16),'cl1');
   const birds=night?'':`<g class="birds"><g class="bd"><path d="M0 0q3-3 6 0q3-3 6 0" stroke="#3d405b" stroke-width="1.4" fill="none" stroke-linecap="round"/></g><g class="bd" style="animation-delay:.25s" transform="translate(14 -6) scale(.8)"><path d="M0 0q3-3 6 0q3-3 6 0" stroke="#3d405b" stroke-width="1.4" fill="none" stroke-linecap="round"/></g></g>`;
-  const fly=night?`<g class="ff"><circle cx="120" cy="120" r="1.6" fill="#ffe680"/></g><g class="ff" style="animation-delay:-3s"><circle cx="170" cy="110" r="1.4" fill="#ffe680"/></g>`
-    :`<g class="bfly"><g transform="translate(110 118)"><path class="wing" d="M0 0c-4-5-8-2-6 1s5 1 6-1zM0 0c4-5 8-2 6 1s-5 1-6-1z" fill="#f2cc8f"/></g></g>`;
-  const confetti=done?'<g>'+[[60,'#f2cc8f',0],[110,'#e07a5f',.6],[170,'#fff',1.2],[230,'#81b29a',.3],[140,'#f2cc8f',1.8],[200,'#fff',.9],[85,'#81b29a',1.4],[255,'#e07a5f',2.1]].map(([x,c,d])=>`<rect class="cf" style="animation-delay:${d}s" x="${x}" y="-6" width="6" height="3" rx="1.5" fill="${c}"/>`).join('')+'</g>':'';
-  return `<svg class="scene" viewBox="0 0 360 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.s1}"/><stop offset="1" stop-color="${P.s2}"/></linearGradient></defs>
-  <rect width="360" height="180" fill="url(#sky)"/>${sky}
-  <g class="sun"><circle cx="300" cy="42" r="30" fill="${P.sun}" opacity="${night?.12:.25}"/><circle cx="300" cy="42" r="20" fill="${P.sun}"/></g>${night?`<circle cx="308" cy="36" r="17" fill="${P.s1}"/>`:''}
-  ${birds}${confetti}
-  ${st>=5?(night?`<path class="shoot" d="M190 18l36 12" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`:`<g opacity=".45" fill="none" stroke-width="4">${['#ff6b6b','#f2cc8f','#76c893','#7fb3ff','#a78bfa'].map((c,i)=>`<path d="M150 ${128+i*4}a${66-i*4} ${60-i*4} 0 0 1 ${132-i*8} 0" transform="translate(${i*4} 0)" stroke="${c}"/>`).join('')}</g>`):''}
-  <path d="M0 132c50-26 110-30 170-14s120 10 190-10v72H0z" fill="${P.h2}"/>
-  <g transform="translate(232 84)">
-   <circle class="sm1" cx="56" cy="4" r="3" fill="#fff"/><circle class="sm1" style="animation-delay:1.2s" cx="56" cy="4" r="3" fill="#fff"/><circle class="sm1" style="animation-delay:2.4s" cx="56" cy="4" r="3" fill="#fff"/>
-   <rect x="6" y="30" width="62" height="44" rx="4" fill="#fdf8f4"/>
-   <path d="M0 34L37 4l37 30z" fill="#e07a5f"/><rect x="52" y="8" width="8" height="16" fill="#b95f47"/>
-   <rect class="${night?'glow':''}" x="16" y="42" width="16" height="14" rx="3" fill="${P.win}"/><path d="M24 42v14M16 49h16" stroke="#e8d8c4" stroke-width="1.5"/>
-   <rect x="42" y="48" width="14" height="26" rx="7" fill="#8a5a35"/>
-  </g>
-  <g class="tree"><g transform="translate(200 104)"><rect x="8" y="22" width="5" height="22" fill="#8a5a35"/><circle cx="10" cy="16" r="16" fill="${P.h1}"/><circle cx="2" cy="22" r="10" fill="${P.h1}"/></g></g>
-  <path d="M0 152c70-20 150-18 220-4s100 10 140 0v32H0z" fill="${P.h1}"/>
-  ${st>=1?`<g>${[[218,150,'#ff9fb5'],[226,153,'#f2cc8f'],[312,151,'#ff9fb5'],[320,154,'#fff'],[328,150,'#f2cc8f'],[190,153,'#fff']].map(([x,y,c],i)=>`<g class="flw" style="animation-delay:${i*.3}s"><path d="M${x} ${y+6}v-6" stroke="#2f7a3a" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="2.6" fill="${c}"/><circle cx="${x}" cy="${y}" r="1" fill="#ffd36b"/></g>`).join('')}</g>`:''}
-  ${st>=2?`<g stroke="#fdf8f4" stroke-width="2.2" stroke-linecap="round">${[310,318,326,334,342].map(x=>`<path d="M${x} 160v-11"/>`).join('')}<path d="M306 153h40M306 157.5h40" stroke-width="1.6"/></g>`:''}
-  ${st>=3?`<path d="M232 118L269 88l37 30" fill="none" stroke="#3d405b" stroke-width=".8" opacity=".5"/>${[[238,113],[247,106],[256,98],[265,91],[274,91],[283,98],[292,106],[301,113]].map(([x,y],i)=>`<circle class="tw" style="animation-delay:${i*.25}s" cx="${x}" cy="${y+3}" r="2" fill="${['#f2cc8f','#e07a5f','#7fb3ff','#ff9fb5'][i%4]}"/>`).join('')}`:''}
-  ${st>=4?`<g class="tree" style="animation-delay:-2s"><g transform="translate(318 112)"><rect x="6" y="18" width="4" height="18" fill="#8a5a35"/><circle cx="8" cy="13" r="12" fill="${P.h1}"/></g></g>`:''}
-  ${fly}${petsSvg()}${cheer?`<g>${[0,1,2,3].map(i=>`<path class="hrt" style="animation-delay:${i*.35}s" transform="translate(${130+i*14} 128)" d="M0 3c-2-2-5 0-3 3l3 3 3-3c2-3-1-5-3-3z" fill="#ff6b8b"/>`).join('')}</g>`:''}
-  </svg>`;
+  const fly=night?[[110,130,0],[180,122,-3]].map(([x,y,d])=>`<g class="ff" style="animation-delay:${d}s"><circle cx="${x}" cy="${y}" r="1.7" fill="#ffe08a"/></g>`).join('')
+    :`<g class="bfly"><g transform="translate(100 118)"><path class="wing" d="M0 0C-5-7-10-3-7 1-9 5-4 6 0 1 4 6 9 5 7 1 10-3 5-7 0 0z" fill="#f0b83f" stroke="#c98a2a" stroke-width=".6"/><path d="M0-3v6" stroke="#5a3a24" stroke-width="1.1" stroke-linecap="round"/></g></g>`;
+  const confetti=done?[[60,'#f2b84a',0],[110,'#e07a5f',.6],[170,'#fff6e6',1.2],[230,'#7fae8f',.3],[140,'#f2b84a',1.8],[200,'#fff6e6',.9],[85,'#7fae8f',1.4],[255,'#e07a5f',2.1]].map(([x,c,d])=>`<g transform="translate(${x*W/353} -6)"><path class="cf" style="animation-delay:${d}s" d="M0 1q4-2 8 0l-1 3q-3-1-6 1z" fill="${c}"/></g>`).join(''):'';
+  const out=`<svg class="scene" viewBox="0 0 ${W} 180" preserveAspectRatio="none" aria-hidden="true">${bg}${sun}
+  ${sky}${birds}${confetti}
+  ${st>=5&&night?`<path class="shoot" d="M${120+D*.5} 18l36 12" stroke="#fff6dc" stroke-width="2" stroke-linecap="round"/>`:''}
+  ${[0,1.2,2.4].map(d=>`<circle class="sm1" style="animation-delay:${d}s" cx="${290+D}" cy="88" r="3" fill="${night?'#aab0d0':'#fff8ee'}"/>`).join('')}
+  ${st>=4?at(311+D,103,tree(1),'tree','animation-delay:-2s'):''}${at(186+D,102,tree(0),'tree')}
+  ${fly}${people}${animals}
+  ${cheer?[0,1,2,3].map(i=>`<g transform="translate(${150+D*.8+i*14} 118)"><path class="hrt" style="animation-delay:${i*.35}s" d="M0 3c-2-2-5 0-3 3l3 3 3-3c2-3-1-5-3-3z" fill="#e2607a"/></g>`).join(''):''}</svg>`;
+  if(!wait)return artLast=art.get(['scene',W,T,st].join('|'))?out:'';
+  return artLast||''; // 還沒畫好：先用上一張，第一次則是素色的天空（.art 的漸層）
 }
-function petsSvg(){
-  let list=feat('pets')?pets.slice(0,4):[];
-  if(!list.length)list=[{type:'cat'}];
-  const W=34,w=list.length*W,sc=Math.min(1,120/w);
-  let x=152-w*sc/2+W*sc/2,out='';
-  list.forEach((p,i)=>{
-    const dog=p.type==='dog',col=dog?['#a0673e','#d9a066','#5b3a26'][i%3]:['#ee9a3e','#3b2a20','#8d8d8d','#f3e6d3'][i%4];
-    const ink=col==='#f3e6d3'?'#c9b39a':col;
-    out+=dog?`<g transform="translate(${x.toFixed(1)} 156) scale(${(1.7*sc).toFixed(2)})"><g class="hop" style="animation-delay:${i*.4}s"><g class="wag" style="transform-origin:-7px -7px"><path d="M-7-7c-3-1.6-3.6-4.6-1.4-6.4" stroke="${col}" stroke-width="2" fill="none" stroke-linecap="round"/></g><path d="M-5-3v4M4-3v4" stroke="${col}" stroke-width="2.2" stroke-linecap="round"/><ellipse cy="-5" rx="7" ry="4.2" fill="${col}"/><circle cx="6.5" cy="-10" r="4" fill="${col}"/><ellipse cx="9.6" cy="-8.8" rx="2.2" ry="1.5" fill="#f0d2b0"/><circle cx="11" cy="-9.2" r=".8" fill="#3b2a20"/><path d="M4-13c-1.6 1.6-1.8 4-.6 5.6" stroke="#3b2a20" stroke-opacity=".45" stroke-width="2.6" stroke-linecap="round" fill="none"/><g class="blink"><circle cx="7.2" cy="-11" r=".8" fill="#3b2a20"/></g></g></g>`
-      :`<g transform="translate(${x.toFixed(1)} 156) scale(${(1.6*sc).toFixed(2)})"><g class="breathe" style="animation-delay:${i*.7}s"><g class="wag slow" style="transform-origin:-5.5px -4px;animation-delay:${i*.5}s"><path d="M-5.5-4c-4-1-5.5-5-3.2-8" stroke="${ink}" stroke-width="1.8" fill="none" stroke-linecap="round"/></g><ellipse cy="-4" rx="6" ry="4" fill="${col}"/><circle cx="5.5" cy="-8.5" r="3.8" fill="${col}"/><path d="M2.8-11.2l.8-3.4 2 2.4zM7-12l2-2.5.2 3.4z" fill="${col}"/><g class="blink" style="animation-delay:${i*1.3}s"><circle cx="4.4" cy="-8.8" r=".7" fill="${col==='#3b2a20'?'#ffd36b':'#3b2a20'}"/><circle cx="7.2" cy="-8.8" r=".7" fill="${col==='#3b2a20'?'#ffd36b':'#3b2a20'}"/></g></g></g>`;
-    x+=W*sc;
-  });
-  return out;
-}
+const GICON={flame:'<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 1c-.5-4 2-5 2-8 2 1 2.500 2 3 3 1-2 1.500-5 1-8z" fill="#d9533a"/><path d="M12 11c.5 2 3 3 3 6a3 3 0 0 1-6 0c0-2 2-3 3-6z" fill="#f6b843"/>',shield:'<path d="M12 3l7 2.500v6c0 5-3.500 8-7 9.500-3.500-1.500-7-4.500-7-9.500v-6z" fill="#9cc7ac" stroke="#4f8a6e" stroke-width="1.8"/>',house:'<path d="M5 11v9.500h14V11" fill="#f0a593" stroke="#b9442f" stroke-width="1.8"/><path d="M2.500 12L12 3.500 21.500 12" fill="#f0a593" stroke="#b9442f" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 20.500v-5q2-2 4 0v5z" fill="#b9442f"/>'};
+const gi=n=>`<svg class="gxi" viewBox="0 0 24 24" aria-hidden="true">${GICON[n]}</svg>`;
+const pillBg=w=>{const h=new Date().getHours(),u=artUrl('pill',w,artTime(h)==='night'?1:'');return u?`style="background:url(${u}) center/100% 100% no-repeat"`:''};
+function ringArt(pct,night){const n=night?1:'',a=artUrl('ring','',n),b=artUrl('ring',1,n),C=2*Math.PI*33;
+  return a&&b?`<svg viewBox="0 0 84 84" aria-hidden="true"><mask id="rgm"><circle cx="42" cy="42" r="33" fill="none" stroke="#fff" stroke-width="15" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 42 42)"/></mask><image href="${a}" width="84" height="84"/><image href="${b}" width="84" height="84" mask="url(#rgm)"/></svg>`
+   :`<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="33" fill="#e1ebd6" stroke="#b9d9cc" stroke-width="8"/><circle cx="42" cy="42" r="33" fill="none" stroke="#3f7a5f" stroke-width="8" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 42 42)"/></svg>`}
 let todayMode='me';
 let look='a';try{look=localStorage.getItem('chores.look')||'a'}catch(e){}
 function todayView(){
@@ -934,9 +957,9 @@ function todayView(){
   const remain=tasks.filter(t=>inScope(t)&&showToday(t)&&(todayMode==='me'||true)).length;
   const ci=todayMode==='me'?(checkedIn(me)?1:0):MK().filter(checkedIn).length;
   const done=log.filter(l=>l.date===today()&&(todayMode==='me'?l.by===me:true)).length+ci,tot=done+remain,pct=tot?done/tot:1;
-  const C=2*Math.PI*40,hr=dt.getHours(),greet=hr<5?'夜深了':hr<11?'早安':hr<14?'午安':hr<18?'午後好':'晚安';
-  let h=`<div class="art ${hr<6||hr>=20?'night':'day'} ${look!=='a'?'short':''}">${sceneSvg(hr,tot&&done===tot)}<div class="art-t"><div class="abig">${tot===done?(tot?'完成！':'放假'):`${tot-done}<small> 件</small>`}</div>${gameStrip()}</div>
-   <div class="aring"><svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="40" fill="#fff8" stroke="#fff6" stroke-width="10"/><circle cx="48" cy="48" r="40" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 48 48)"/></svg><div><b>${done}/${tot}</b></div></div></div>`;
+  const hr=dt.getHours(),greet=hr<5?'夜深了':hr<11?'早安':hr<14?'午安':hr<18?'午後好':'晚安';
+  let h=`<div class="art ${artTime(hr)} ${hr<6||hr>=20?'':'day'} ${look!=='a'?'short':''}">${sceneSvg(hr,tot&&done===tot)}<div class="art-t"><div class="abig">${tot===done?(tot?'完成！':'放假'):`${tot-done}<small> 件</small>`}</div>${gameStrip()}</div>
+   <div class="aring">${ringArt(pct,artTime(hr)==='night')}<div><b>${done}/${tot}</b></div></div></div>`;
   h+=`<div class="mode"><button data-a="tmode" data-id="me" aria-pressed="${todayMode==='me'}">我的</button><button data-a="tmode" data-id="all" aria-pressed="${todayMode==='all'}">全家</button></div>`;
 
   const pin=msgs.filter(x=>x.pin&&!x.sys).sort((a,b)=>b.at-a.at)[0];
@@ -1380,7 +1403,7 @@ function petsView(){
   let h='';
   for(const p of pets){
     const t=petDay(p,today()),w=petWarn(p);
-    h+=`<div class="petc"><div class="peth"><span class="ic c3">${I(petIco(p))}</span><div style="flex:1"><div class="tt" style="font-size:21px">${esc(p.name)}</div><div class="note" style="margin:0">${t?`今天記錄了 ${t.n} 次・${esc(t.by.map(nm).join('、'))}`:'今天還沒記錄'}</div></div>${btn('petLog',p.id,I('plus','in')+'記錄','pk')}</div>
+    h+=`<div class="petc"><div class="peth">${petIco(p)==='paw'?`<span class="ic c3">${I('paw')}</span>`:face(...petArt(p))}<div style="flex:1"><div class="tt" style="font-size:21px">${esc(p.name)}</div><div class="note" style="margin:0">${t?`今天記錄了 ${t.n} 次・${esc(t.by.map(nm).join('、'))}`:'今天還沒記錄'}</div></div>${btn('petLog',p.id,I('plus','in')+'記錄','pk')}</div>
     ${w.length?`<div class="pwarn">${I('warn','in')}<div>${w.map(esc).join('<br>')}<div class="note" style="margin:4px 0 0">狀況持續或很嚴重，請聯絡獸醫。</div></div></div>`:''}
     <div class="pgrid2">
       <div class="pcell">${I('drop','in')}<span>大便</span>${sv('poop',t?.poop,t?.poopN)}</div>
@@ -1475,7 +1498,7 @@ function kidsView(){
   let h='';
   for(const c of kids){
     const t=kidDay(c,today()),w=kidWarn(c);
-    h+=`<div class="petc"><div class="peth"><span class="ic k6" style="--ib:light-dark(#e7f0fd,#33405f);--ik:light-dark(#2f63b5,#9cc0ff)">${I('child')}</span><div style="flex:1"><div class="tt" style="font-size:21px">${esc(c.name)}${c.age?`<small class="note" style="font-weight:normal"> ${esc(c.age)} 歲</small>`:''}</div><div class="note" style="margin:0">${t?`今天記錄了 ${t.n} 次・${esc(t.by.map(nm).join('、'))}`:'今天還沒記錄'}</div></div>${btn('kidLog',c.id,I('plus','in')+'記錄','pk')}</div>
+    h+=`<div class="petc"><div class="peth">${face('kid',kidNo(c))}<div style="flex:1"><div class="tt" style="font-size:21px">${esc(c.name)}${c.age?`<small class="note" style="font-weight:normal"> ${esc(c.age)} 歲</small>`:''}</div><div class="note" style="margin:0">${t?`今天記錄了 ${t.n} 次・${esc(t.by.map(nm).join('、'))}`:'今天還沒記錄'}</div></div>${btn('kidLog',c.id,I('plus','in')+'記錄','pk')}</div>
     ${w.length?`<div class="pwarn">${I('warn','in')}<div>${w.map(esc).join('<br>')}<div class="note" style="margin:4px 0 0">不舒服持續或很嚴重，請看醫生。</div></div></div>`:''}
     <div class="pgrid2">
       <div class="pcell">${I('heart','in')}<span>心情</span>${kv('mood',t?.mood)}</div>
@@ -1587,10 +1610,10 @@ function stickerBook(){
 }
 function gameStrip(){
   const s=streakOf(me),L=lvlOf(xpOf(me)),x=xpOf(me),nx=lvlAt(L+1),pv=lvlAt(L);
-  return `<div class="gstrip"><span class="gp" title="連續天數">${I('flame','in')}<b>${s.n}</b>${s.rest?I('shield','in mini'):''}</span><span class="gp" title="等級">Lv<b>${L}</b><i class="xpb"><i style="width:${Math.min(100,(x-pv)/(nx-pv)*100)}%"></i></i></span>${stageBar()}</div>`;
+  return `<div class="gstrip"><span class="gp" ${pillBg(72)} title="連續天數">${gi('flame')}<b>${s.n}</b>${s.rest?gi('shield'):''}</span><span class="gp" ${pillBg(88)} title="等級">Lv<b>${L}</b><i class="xpb"><i style="width:${Math.min(100,(x-pv)/(nx-pv)*100)}%"></i></i></span>${stageBar()}</div>`;
 }
-function stageBar(){const s=stageInfo();if(s.next==null)return `<span class="gp" title="小屋">${I('house','in')}<b>MAX</b></span>`;
-  return `<span class="gp" title="小屋升級">${I('house','in')}<i class="xpb"><i style="width:${(s.n-s.prev)/(s.next-s.prev)*100}%;background:#f2cc8f"></i></i></span>`}
+function stageBar(){const s=stageInfo();if(s.next==null)return `<span class="gp" ${pillBg(80)} title="小屋">${gi('house')}<b>MAX</b></span>`;
+  return `<span class="gp" ${pillBg(80)} title="小屋升級">${gi('house')}<i class="xpb"><i style="width:${(s.n-s.prev)/(s.next-s.prev)*100}%;background:#f2cc8f"></i></i></span>`}
 $('stkOk').onclick=()=>$('stkD').close();
 
 /* ---------- 身分與設定 ---------- */

@@ -413,6 +413,7 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
   <label class="l" for="fTitle">名稱</label><input id="fTitle" required maxlength="80" placeholder="例如：幫貓剪指甲">
   <label class="l">圖示</label><div class="icons" id="fIcons"></div>
   <label class="l" for="fOwn">誰負責</label><select id="fOwn"></select>
+  <div class="ck" id="privBox" style="margin-top:8px"><label><input type="checkbox" id="fPriv">只有我看得到（建立後不能改）</label></div>
   <label class="l">多久做一次</label>
   <div class="freqs" id="fQuick"></div>
   <details style="margin-top:6px"><summary>更多頻率設定</summary>
@@ -443,8 +444,9 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 
 <dialog id="setup"><form id="sfrm">
   <h2 style="margin-top:0">設定</h2>
-  <label class="l">家裡有（會多出對應的分頁，插畫也會畫出來）</label>
-  <div class="ck"><label><input type="checkbox" id="fPets">寵物</label><label><input type="checkbox" id="fKids">小朋友</label></div>
+  <div id="featBox"><label class="l">家裡有（會多出對應的分頁，插畫也會畫出來）</label>
+  <div class="ck"><label><input type="checkbox" id="fPets">寵物</label><label><input type="checkbox" id="fKids">小朋友</label><label id="fPhotosL"><input type="checkbox" id="fPhotos">照片</label></div>
+  <p class="note" id="featNote">小朋友的健康紀錄和照片比較敏感，需要時再打開。</p></div>
   <label class="l">家庭成員（每人一種顏色）</label>
   <div id="sNames"></div>
   <button type="button" id="sAdd" class="sm">＋ 新增成員</button>
@@ -454,13 +456,15 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
   <div class="ck"><label><input type="checkbox" id="sPush">允許別人分派任務給我</label></div>
   <p class="note" id="pushState"></p>
   </div>
-  <label class="l" for="sLook">首頁樣式（只影響你自己的手機）</label>
+  <label class="l" for="sLook">首頁樣式（只影響你自己）</label>
   <select id="sLook"><option value="a">A　格子卡片</option><option value="b">B　圓形泡泡</option><option value="c">C　彩色方塊</option></select>
   <div class="ck" style="margin-top:12px"><label><input type="checkbox" id="sSound">完成音效</label></div>
   <label class="l">瀏覽器通知</label>
   <button type="button" id="notifBtn" class="sm">開啟通知（頁面開著時有效）</button>
   <div class="dl"><button type="button" id="sCancel">取消</button><button type="submit" class="pk">儲存</button></div>
 </form></dialog>
+
+<dialog id="famD"><div class="dtop"><h2 style="margin:0">家人與帳號</h2><button type="button" id="famClose" aria-label="關閉" style="width:44px;padding:0;display:grid;place-items:center"><svg class="svg in" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="famBody"></div><input type="file" id="impIn" accept="application/json,.json" multiple hidden></dialog>
 
 <dialog id="whoD"><h2 style="margin-top:0">你是誰？</h2><p class="note">這支手機會記住你的身分。</p><div class="acts" id="whoOpts"></div></dialog>
 
@@ -517,10 +521,12 @@ const PRESETS=[
  ['換床單','every',14,'定期'],['清冰箱','month',1,'定期'],['清潔微波爐','every',14,'定期'],['清潔烤箱','month',1,'定期'],['清洗抽油煙機','month',1,'定期'],['擦窗戶','month',1,'定期'],['洗窗簾','every',90,'定期'],['清洗冷氣／暖氣濾網','every',90,'定期'],['清潔洗衣機','month',1,'定期'],['清理排水孔','month',2,'定期'],['整理衣櫃','every',90,'定期'],['剪草','every',14,'定期'],['洗車','month',2,'定期'],['幫寵物洗澡','month',1,'定期'],['幫寵物剪指甲','every',14,'定期'],
  ['買禮物給你家人','once',1,'特別事項'],['買禮物給我家人','once',1,'特別事項'],['家中維修','once',1,'特別事項'],['繳帳單','month',1,'特別事項'],['換燈泡','once',1,'特別事項'],['換煙霧警報器電池','every',180,'特別事項'],['預約寵物打疫苗','once',1,'特別事項']];
 const TABS=[['today','今天','house'],['chores','家務','list'],['pets','寵物','paw'],['kids','小朋友','child'],['cal','行事曆','calendar'],['stats','績效','chart']];
-const feat=k=>members?.features?.[k]??(k==='pets');
-const tabsList=()=>TABS.filter(t=>t[0]==='pets'?feat('pets'):t[0]==='kids'?feat('kids'):true);
+const feat=k=>members?.features?.[k]??(k!=='kids');
+const tabsList=()=>TABS.filter(t=>t[0]==='pets'?feat('pets'):t[0]==='kids'?feat('kids')&&!isChild():true);
 
 let filt='mine',pets=[],petlog=[],kids=[],kidlog=[],xp=[],checks=[],stickers=[],lastEl=null,db=null,assets=null,me=null,members=null,tasks=[],msgs=[],log=[],nudges=[],kudos=[],photoTask=null,progTask=null,kudoTo=null,calMonth=today().slice(0,8)+'01',calSel=today(),tab='today',editing=null,asking=null,subs=[],loaded={m:false,t:false},notified=new Set();
+let acct=null,prefs={}; // acct：用帳號登入時才有；在 claude.ai 上是 null
+const isAdmin=()=>!acct||acct.role==='admin',isChild=()=>acct?.role==='child',pics=()=>assets&&feat('photos');
 try{me=localStorage.getItem('chores.me')}catch(e){}
 try{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))tab=h}catch(e){}
 
@@ -528,7 +534,8 @@ const KEYS=['a','b','c','d','e','f'],PAL={a:'var(--a)',b:'var(--b)',c:'#7c6bd6',
 const MK=()=>KEYS.filter(k=>members?.[k]?.name);
 const others=()=>MK().filter(k=>k!==me);
 const other=()=>others()[0]||(me==='a'?'b':'a');
-const nm=k=>(k!==me&&members?.nick?.[me]?.[k])||members?.[k]?.name||'成員';
+const myNick=()=>acct?prefs.nick:members?.nick?.[me];
+const nm=k=>(k!==me&&myNick()?.[k])||members?.[k]?.name||'成員';
 const col=k=>PAL[k]||'var(--line)';
 const canAssign=k=>members?.push?.[k]!==false;
 const ownersExcept=t=>own(t).filter(k=>k!==me);
@@ -773,7 +780,7 @@ function tile(t,mode){
    <div class="tx" data-a="det" data-id="${esc(t.id)}"><div class="tt">${esc(t.title)}</div>${tab==='today'&&mode!=='plain'?'':`<div class="ts">${info.join('')}</div>`}${multi(t)&&mode!=='plain'?'':(s.period||t.kind==='day'?pdots(s):'')}${s.period&&s.n>8?`<div class="pbar"><i style="width:${Math.min(100,s.c/s.n*100)}%"></i></div>`:''}</div>
    ${act?`<div class="ta">${act}</div>`:''}${mode==='open'?claimGrid(t):''}</div>`;
 }
-const claimGrid=t=>t.req?'':`<div class="cgrid" style="grid-template-columns:repeat(${Math.min(4,others().length+2)},minmax(0,1fr))">${[[`data-a="claim"`,'user','我來',me],...others().map(k=>[`data-a="assignTo" data-k="${k}"`,'user',nm(k)+'來',k]),[`data-a="share"`,'users','一起','']].map(([a,i,l,k])=>`<button ${a} data-id="${esc(t.id)}" style="--c:${k?col(k):'var(--acc)'}">${I(i)}<span>${esc(l)}</span></button>`).join('')}</div>`;
+const claimGrid=t=>t.req?'':isChild()?`<div class="cgrid"><button data-a="claim" data-id="${esc(t.id)}">我來</button></div>`:`<div class="cgrid" style="grid-template-columns:repeat(${Math.min(4,others().length+2)},minmax(0,1fr))">${[[`data-a="claim"`,'user','我來',me],...others().map(k=>[`data-a="assignTo" data-k="${k}"`,'user',nm(k)+'來',k]),[`data-a="share"`,'users','一起','']].map(([a,i,l,k])=>`<button ${a} data-id="${esc(t.id)}" style="--c:${k?col(k):'var(--acc)'}">${I(i)}<span>${esc(l)}</span></button>`).join('')}</div>`;
 
 /* ---------- 主畫面 ---------- */
 function render(){
@@ -970,7 +977,7 @@ function choresView(){
   h+=filt==='open'?'<p class="note">點「我來」就變成你的。</p>':'<p class="note">點家務可以看詳細、分派給別人。右下角「＋」新增家務。</p>';
   h+=filt==='sp'?(list.map(spCard).join('')+`<div class="acts">${btn('special','',I('plus','in')+'新增特別任務','pk')}</div>`):list.map(t=>tile(t,mode(t))).join('')||`<p class="empty">${E('box')}這裡還沒有家務</p>`;
   const done=tasks.filter(t=>t.kind==='once'&&t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
-  if(done.length)h+=`<details><summary>已完成的一次性任務（${done.length}）</summary>${done.map(t=>tile(t,'plain')).join('')}<div class="acts">${btn('clear','','清除已完成','sm')}</div></details>`;
+  if(done.length)h+=`<details><summary>已完成的一次性任務（${done.length}）</summary>${done.map(t=>tile(t,'plain')).join('')}<div class="acts">${isChild()?'':btn('clear','','清除已完成','sm')}</div></details>`;
   return h;
 }
 
@@ -987,21 +994,23 @@ function drawDet(){
   const t=T(detId);if(!t){$('detD').close();return}
   const s=stat(t),mine=mineT(t,me),dd=dayDone(t),p=(t.prog||[]).slice(-5).reverse(),ox=ownersExcept(t);
   const A=[];
-  if(t.req&&t.req.to===me)A.push(btn('accept',t.id,E('check')+'接受','pa'),btn('reqshare',t.id,E('users')+'一起做','pk'),...(MK().length>2?[btn('fwd',t.id,E('out')+'轉給別人','pb')]:[]),btn('decline',t.id,E('close')+'拒絕',''));
+  if(t.req&&t.req.to===me)A.push(btn('accept',t.id,E('check')+'接受','pa'),btn('reqshare',t.id,E('users')+'一起做','pk'),...(MK().length>2&&!isChild()?[btn('fwd',t.id,E('out')+'轉給別人','pb')]:[]),btn('decline',t.id,E('close')+'拒絕',''));
+  const locked=isChild()&&t.cby!==me; // 孩子只能改自己新增的任務
   if(!own(t).length)A.push(btn('discuss',t.id,E('chat')+'討論',''));
-  if(!t.req&&others().some(canAssign))A.push(btn('ask',t.id,E('mail')+'分派給別人','pb'));
+  if(!t.req&&!t.priv&&!isChild()&&others().some(canAssign))A.push(btn('ask',t.id,E('mail')+'分派給別人','pb'));
   if(t.req&&t.req.from===me)A.push(btn('reqCancel',t.id,E('undo')+'收回分派',''));
   if(mine||!own(t).length){
     if(t.kind==='once'&&t.done)A.push(btn('undo',t.id,E('undo')+'改回未完成',''));
-    else{if(!s.done||t.kind==='day'||s.period)A.push(btn('done',t.id,E('check')+(s.done?'再做一次':'完成'),'pg'));if(assets)A.push(btn('photo',t.id,E('camera')+'拍照完成',''))}
+    else{if(!s.done||t.kind==='day'||s.period)A.push(btn('done',t.id,E('check')+(s.done?'再做一次':'完成'),'pg'));if(pics())A.push(btn('photo',t.id,E('camera')+'拍照完成',''))}
     if(t.kind!=='once'&&logsOf(t,today(),today()).some(l=>l.by===me))A.push(btn('undo',t.id,E('undo')+'撤銷今天',''));
   }
   if(ox.length&&!mine&&!s.done)A.push(btn('nudge',t.id,E('bell')+'提醒'+esc(ox.map(nm).join('、')),'pb'),btn('cover',t.id,E('help')+'我幫忙做','pa'));
   if(ox.length&&!mine)A.push(btn('thank',t.id,E('heart')+'送感謝','pk'));
   if(isPetTask(t))A.push(btn('petLog','',E('paw')+'記錄寵物狀況','k3'));
-  A.push(btn('prog',t.id,E('note')+'更新進度',''),btn('edit',t.id,E('edit')+'修改設定',''));
-  if(own(t).length)A.push(btn('unclaim',t.id,E('out')+'放回沒人負責',''));
-  $('detBody').innerHTML=`<div class="dh"><span class="ic">${E(ico(t))}</span><div style="flex:1"><div class="tt" style="font-size:22px">${esc(t.title)}</div><div class="hs" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${ownerChips(t)}<span class="chip">${esc(freqTxt(t))}</span></div></div><button data-a="closeDet" data-id="" aria-label="關閉" style="width:44px;padding:0;display:grid;place-items:center">${I('close','in')}</button></div>
+  A.push(btn('prog',t.id,E('note')+'更新進度',''));
+  if(!locked)A.push(btn('edit',t.id,E('edit')+'修改設定',''));
+  if(own(t).length&&!t.priv&&!isChild())A.push(btn('unclaim',t.id,E('out')+'放回沒人負責',''));
+  $('detBody').innerHTML=`<div class="dh"><span class="ic">${E(ico(t))}</span><div style="flex:1"><div class="tt" style="font-size:22px">${esc(t.title)}</div><div class="hs" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${ownerChips(t)}<span class="chip">${esc(freqTxt(t))}</span>${t.priv?'<span class="chip">只有我看得到</span>':''}</div></div><button data-a="closeDet" data-id="" aria-label="關閉" style="width:44px;padding:0;display:grid;place-items:center">${I('close','in')}</button></div>
   <div class="db">
    ${t.req?`<div class="reqc" style="margin:0 0 10px"><b>${t.req.to===me?`${esc(nm(t.req.from))} 分派給你`:`已分派給 ${esc(nm(t.req.to))}，等待回覆`}</b><div class="note" style="margin:2px 0 0">${reqLine(t.req)}</div>${t.req.msg?`<div>「${esc(t.req.msg)}」</div>`:''}</div>`:''}
    <div class="tt" style="color:${s.done||dd?'var(--ok)':s.late||s.urgent?'var(--bad)':'#b7791f'}">${esc(s.label)} ${pdots(s)}</div>
@@ -1105,10 +1114,11 @@ function boardView(){
 
 /* ---------- 寫入 ---------- */
 async function save(t){try{await db.doc('tasks/'+t.id).set(t)}catch(e){toast('儲存失敗，請再試一次')}}
+const say=(t,text)=>t?.priv?null:post(text,true); // 私人任務不發訊息
 async function patch(id,p){try{await db.doc('tasks/'+id).update(p)}catch(e){toast('儲存失敗，請再試一次')}}
-async function post(text,sys=false){const id=uid();try{await db.doc('msgs/'+id).set({id,from:me,text,at:Date.now(),pin:false,sys})}catch(e){toast('送出失敗')}}
+async function post(text,sys=false,adult=false){const id=uid();try{await db.doc('msgs/'+id).set({id,from:me,text,at:Date.now(),pin:false,sys,...(adult?{adult:true}:{})})}catch(e){toast('送出失敗')}}
 const newTask=(title,extra={})=>({id:uid(),title,owners:[],kind:'once',n:1,days:[],due:'',time:'',loc:'',rem:[0],notes:'',subs:[],done:false,created:Date.now(),...extra});
-async function addLog(t,cover,photo){const id=uid(),o=own(t);await db.doc('log/'+id).set({id,taskId:t.id,title:t.title,by:me,for:cover?(o.find(x=>x!==me)||o[0]||null):null,cover:!!cover,photo:photo||null,date:today(),at:Date.now()})}
+async function addLog(t,cover,photo){const id=uid(),o=own(t);await db.doc('log/'+id).set({id,taskId:t.id,title:t.title,by:me,for:cover?(o.find(x=>x!==me)||o[0]||null):null,cover:!!cover,photo:photo||null,date:today(),at:Date.now(),...(t.priv?{priv:me}:{})})}
 async function complete(t,cover,photo){
   const fin=!multi(t)||perLogs(t).length+1>=(t.n||1),el=lastEl;lastEl=null;
   try{await addLog(t,cover,photo)}catch(e){toast('儲存失敗');return}
@@ -1141,6 +1151,7 @@ document.addEventListener('click',async e=>{
   else if(a==='kidManage')openKidManage();
   else if(a==='petManage')openPetManage();
   else if(a==='presets'){if($('addD').open)$('addD').close();openPresets()}
+  else if(a==='addMenu'&&isChild())openEdit(newTask(''),true);
   else if(a==='addMenu'){$('addBody').innerHTML=`<button class="addopt" data-a="presets" data-id=""><span class="ic">${I('basket')}</span><span><b>挑選常見家務</b><small>從圖卡一次選好幾項</small></span></button><button class="addopt" data-a="addNew" data-id=""><span class="ic">${I('edit')}</span><span><b>自訂家務</b><small>自己取名字、設定頻率</small></span></button><button class="addopt" data-a="special" data-id=""><span class="ic">${I('star')}</span><span><b>特別任務</b><small>某年某月某日要做的事，例如接機</small></span></button>`+(others().some(canAssign)?`<button class="addopt" data-a="askNew" data-id=""><span class="ic">${I('mail')}</span><span><b>分派任務給別人</b><small>對方可以接受、轉給別人或拒絕</small></span></button>`:'');$('addD').showModal()}
   else if(a==='closeAdd')$('addD').close();
   else if(a==='special')openSpecial();
@@ -1225,8 +1236,10 @@ function openEdit(t,isNew){
   for(const c of $('fWd').querySelectorAll('input'))c.checked=(t.days||[]).includes(+c.value);
   $('fDate').value=t.due||'';$('fTime').value=t.time||'';$('fLoc').value=t.loc||'';$('fNotes').value=t.notes||'';
   const r=t.rem||[0];$('r2').checked=r.includes(2);$('r1').checked=r.includes(1);$('r0').checked=r.includes(0);
+  $('privBox').hidden=!acct||!isNew;$('fPriv').checked=false;$('fOwn').disabled=!!t.priv||isChild();if(isNew&&isChild())$('fOwn').value=me;
   subs=(t.subs||[]).map(s=>({...s}));drawSubs();kindUI();drawQF();$('dlg').showModal();
 }
+$('fPriv').onchange=()=>{$('fOwn').disabled=$('fPriv').checked||isChild();if($('fPriv').checked)$('fOwn').value=me};
 $('frm').addEventListener('submit',e=>{e.preventDefault();if(!editing)return;const ow=$('fOwn').value,k=$('fKind').value;
   const days=[...$('fWd').querySelectorAll('input:checked')].map(c=>+c.value);
   if(k==='wd'&&!days.length){toast('請至少選一天');return}
@@ -1235,7 +1248,7 @@ $('frm').addEventListener('submit',e=>{e.preventDefault();if(!editing)return;con
   const data={title:ti,icon:fIcon,owners:ow==='*'?MK():ow?ow.split(','):[],kind:k,n:Math.max(1,Math.min(31,parseInt($('fN').value)||1)),days,
     due:['once','every'].includes(k)?$('fDate').value:'',time:$('fTime').value,loc:$('fLoc').value.trim(),rem,notes:$('fNotes').value.trim(),
     subs:subs.filter(s=>s.title.trim()).map(s=>({title:s.title.trim(),owner:s.owner||'',done:!!s.done}))};
-  if(editing.isNew){const {isNew,iconTouched,...base}=editing;save({...base,...data});toast('已新增')}else{patch(editing.id,data);toast('已儲存')}
+  if(editing.isNew){const {isNew,iconTouched,...base}=editing;save({...base,...data,...(!$('privBox').hidden&&$('fPriv').checked?{priv:me,owners:[me]}:{})});toast('已新增')}else{patch(editing.id,data);toast('已儲存')}
   $('dlg').close()});
 $('fCancel').onclick=()=>$('dlg').close();
 $('fDel').onclick=async()=>{if(!editing)return;if($('fDel').dataset.sure!=='1'){$('fDel').dataset.sure='1';$('fDel').textContent='確定刪除？再按一次';return}
@@ -1315,9 +1328,9 @@ $('kfrm').addEventListener('submit',async e=>{e.preventDefault();const v=$('kMsg
   $('kudD').close()});
 $('pCancel2').onclick=()=>$('progD').close();
 $('pfrm').addEventListener('submit',async e=>{e.preventDefault();const v=$('pText').value.trim(),t=T(progTask);if(!v||!t)return;
-  await patch(t.id,{prog:[...(t.prog||[]),{by:me,text:v,at:Date.now()}].slice(-20)});post(`${nm(me)} 更新了「${t.title}」的進度：${v}`,true);$('progD').close();toast('進度已更新')});
+  await patch(t.id,{prog:[...(t.prog||[]),{by:me,text:v,at:Date.now()}].slice(-20)});say(t,`${nm(me)} 更新了「${t.title}」的進度：${v}`);$('progD').close();toast('進度已更新')});
 async function shrink(f){try{const b=await createImageBitmap(f),k=Math.min(1,1280/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(x=>r(x||f),'image/jpeg',.8))}catch(e){return f}}
-$('photoIn').addEventListener('change',async()=>{const f=$('photoIn').files[0];if(!f||!assets)return;
+$('photoIn').addEventListener('change',async()=>{const f=$('photoIn').files[0];if(!f||!pics())return;
   if(photoTask==='__kid'){toast('上傳照片中…');try{const r=await assets.upload(await shrink(f));kl.photo=r.id;$('klPhoto').textContent='已加照片';toast('照片已加上')}catch(e){toast('照片上傳失敗')}return}
   if(photoTask==='__pet'){toast('上傳照片中…');try{const r=await assets.upload(await shrink(f));pl.photo=r.id;$('plPhoto').textContent='已加照片';toast('照片已加上')}catch(e){toast('照片上傳失敗')}return}
   const t=T(photoTask);if(!t)return;
@@ -1374,7 +1387,7 @@ function petsView(){
       return `<div class="hr"><span>${dt.getMonth()+1}/${dt.getDate()} ${WD[dt.getDay()]}</span>${d?`<span class="${lvl('poop',d.poop)}">${esc(d.poop||'—')}${d.poopN?' ×'+d.poopN:''}</span><span class="${lvl('pee',d.pee)}">${esc(d.pee||'—')}${d.peeN?' ×'+d.peeN:''}</span><span class="${lvl('food',d.food)}">${esc(d.food||'—')}</span><span class="${d.issues.length?'r':''}">${esc(d.issues.join('、')||(d.notes.length?'有備註':'—'))}</span>`:'<span class="mut">沒有紀錄</span><span></span><span></span><span></span>'}</div>`}).join('')}</div></details>
     </div>`;
   }
-  h+=`<div class="acts" style="margin-top:12px">${btn('petAdd','',I('plus','in')+'新增寵物','sm')}${btn('petManage','',I('edit','in')+'管理寵物','sm')}</div>`;
+  if(!isChild())h+=`<div class="acts" style="margin-top:12px">${btn('petAdd','',I('plus','in')+'新增寵物','sm')}${btn('petManage','',I('edit','in')+'管理寵物','sm')}</div>`;
   return `<h2>${I('paw','h')} 寵物照護</h2><p class="note">清大小便、餵食的時候順手記錄，有異常一眼就看得到。<span style="color:var(--ok)">綠</span>＝正常，<span style="color:#b7791f">黃</span>＝留意，<span style="color:var(--bad)">紅</span>＝異常。</p>`+h;
 }
 function chipRow(k,multi){
@@ -1392,7 +1405,7 @@ function drawPetLog(){
 function openPetLog(petId,taskTitle){
   if(!pets.length){openPetAdd();return}
   pl={petId:petId||pets[0].id,poop:'',poopN:0,pee:'',peeN:0,food:'',water:'',issues:[],photo:null};
-  $('plTitle').textContent=taskTitle?`順便記錄一下今天的狀況`:'記錄寵物今天的狀況';$('plNote').value='';$('plPhoto').textContent=assets?'加照片':'';$('plPhoto').hidden=!assets;
+  $('plTitle').textContent=taskTitle?`順便記錄一下今天的狀況`:'記錄寵物今天的狀況';$('plNote').value='';$('plPhoto').textContent='加照片';$('plPhoto').hidden=!pics();
   drawPetLog();$('petD').showModal();
 }
 $('plPets').addEventListener('click',e=>{const b=e.target.closest('[data-pp]');if(b){pl.petId=b.dataset.pp;drawPetLog()}});
@@ -1484,7 +1497,7 @@ function drawKidLog(){
    <label class="l">${I('note','in')} 學校（可複選）</label>${kChips('school',true)}`;
 }
 function openKidLog(id){if(!kids.length){openKidAdd();return}
-  kl={kidId:id||kids[0].id,mood:'',meal:'',sleep:'',sleepH:0,temp:'',health:[],school:[],photo:null};$('klNote').value='';$('klPhoto').textContent='加照片';$('klPhoto').hidden=!assets;drawKidLog();$('kidD').showModal()}
+  kl={kidId:id||kids[0].id,mood:'',meal:'',sleep:'',sleepH:0,temp:'',health:[],school:[],photo:null};$('klNote').value='';$('klPhoto').textContent='加照片';$('klPhoto').hidden=!pics();drawKidLog();$('kidD').showModal()}
 $('klKids').addEventListener('click',e=>{const b=e.target.closest('[data-kk]');if(b){kl.kidId=b.dataset.kk;drawKidLog()}});
 $('klBody').addEventListener('input',e=>{if(e.target.id==='klTemp')kl.temp=e.target.value.trim()});
 $('klBody').addEventListener('click',e=>{
@@ -1499,8 +1512,8 @@ $('klfrm').addEventListener('submit',async e=>{e.preventDefault();const note=$('
   if(!kl.mood&&!kl.meal&&!kl.sleep&&!kl.health.length&&!kl.school.length&&!note&&!kl.photo){toast('至少選一項');return}
   const id=uid(),c=kids.find(x=>x.id===kl.kidId);
   try{await db.doc('kidlog/'+id).set({id,kidId:kl.kidId,by:me,date:today(),at:Date.now(),mood:kl.mood,meal:kl.meal,sleep:kl.sleep,sleepH:kl.sleepH||0,temp:kl.temp||'',health:kl.health,school:kl.school,note,photo:kl.photo||null});
-    if(kl.health.length)post(`${nm(me)} 記錄 ${c?.name||'小朋友'} 身體不舒服：${kl.health.join('、')}${kl.temp?'（'+kl.temp+'°C）':''}`,true);
-    if(kl.school.includes('老師有通知')||kl.school.includes('要帶東西'))post(`${nm(me)}：${c?.name||'小朋友'} ${kl.school.filter(x=>x==='老師有通知'||x==='要帶東西').join('、')}${note?'——'+note:''}`,true);
+    if(kl.health.length)post(`${nm(me)} 記錄 ${c?.name||'小朋友'} 身體不舒服：${kl.health.join('、')}${kl.temp?'（'+kl.temp+'°C）':''}`,true,true);
+    if(kl.school.includes('老師有通知')||kl.school.includes('要帶東西'))post(`${nm(me)}：${c?.name||'小朋友'} ${kl.school.filter(x=>x==='老師有通知'||x==='要帶東西').join('、')}${note?'——'+note:''}`,true,true);
     $('kidD').close();toast('已記錄')}catch(_){toast('儲存失敗')}});
 function openKidAdd(){$('kaName').value='';$('kaAge').value='';$('kidAddD').showModal()}
 $('kaCancel').onclick=()=>$('kidAddD').close();
@@ -1575,17 +1588,19 @@ $('stkOk').onclick=()=>$('stkD').close();
 /* ---------- 身分與設定 ---------- */
 function pickWho(){if(!members)return;$('whoOpts').innerHTML=MK().map(k=>`<button style="background:${col(k)};color:#fff;font-size:18px;min-width:120px" data-who="${k}">${esc(nm(k))}</button>`).join('');$('whoD').showModal()}
 $('whoOpts').addEventListener('click',e=>{const k=e.target.closest('[data-who]')?.dataset.who;if(!k)return;$('whoD').close();me=k;try{localStorage.setItem('chores.me',k)}catch(_){}render();checkin()});
-$('whoBtn').onclick=pickWho;
+$('whoBtn').onclick=()=>acct?openFamily():pickWho();
 let sNames=[];
-function drawNames(){$('sNames').innerHTML=sNames.map((x,i)=>`<div class="nrow"><span class="dot" style="background:${col(x.k)}"></span><input data-ni="${i}" value="${esc(x.name)}" maxlength="20" aria-label="成員名字" placeholder="名字">${i>1?`<button type="button" class="sm" data-nd="${i}" style="color:var(--bad)">移除</button>`:'<span></span>'}</div>`).join('');$('sAdd').hidden=sNames.length>=KEYS.length}
+function drawNames(){$('sNames').innerHTML=sNames.map((x,i)=>{const lock=!isAdmin()&&x.k!==me,del=acct?isAdmin()&&!members?.[x.k]?.name:i>1;
+  return `<div class="nrow"><span class="dot" style="background:${col(x.k)}"></span><input data-ni="${i}" value="${esc(x.name)}" maxlength="20" aria-label="成員名字" placeholder="名字" ${lock?'disabled':''}>${del?`<button type="button" class="sm" data-nd="${i}" style="color:var(--bad)">移除</button>`:'<span></span>'}</div>`}).join('');$('sAdd').hidden=!isAdmin()||sNames.length>=KEYS.length}
 $('sNames').addEventListener('input',e=>{const i=e.target.dataset.ni;if(i!==undefined)sNames[+i].name=e.target.value});
 $('sNames').addEventListener('click',e=>{const i=e.target.closest('[data-nd]')?.dataset.nd;if(i===undefined)return;const b=e.target.closest('[data-nd]');
   if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='確定？';return}sNames.splice(+i,1);drawNames()});
 $('sAdd').onclick=()=>{const k=KEYS.find(k=>!sNames.some(x=>x.k===k));if(!k)return;sNames.push({k,name:''});drawNames();$('sNames').querySelector(`[data-ni="${sNames.length-1}"]`).focus()};
 function openSettings(){
-  sNames=MK().map(k=>({k,name:members[k].name}));if(sNames.length<2)sNames=[{k:'a',name:'Chris'},{k:'b',name:'老婆'}];drawNames();
+  sNames=MK().map(k=>({k,name:members[k].name}));if(!acct&&sNames.length<2)sNames=[{k:'a',name:''},{k:'b',name:''}];drawNames();
+  $('featBox').hidden=!isAdmin();$('fPhotosL').hidden=$('featNote').hidden=!acct;$('fPhotos').checked=feat('photos');
   $('pushBox').hidden=!me;$('nickBox').hidden=!me;$('sLook').value=look;$('sSound').checked=soundOn;$('fPets').checked=feat('pets');$('fKids').checked=feat('kids');
-  $('sNicks').innerHTML=others().map(k=>`<div class="nrow"><span class="dot" style="background:${col(k)}"></span><input data-nk="${k}" value="${esc(members?.nick?.[me]?.[k]||'')}" maxlength="12" placeholder="${esc(members?.[k]?.name||'')}" aria-label="稱呼 ${esc(members?.[k]?.name||'')}"><span class="note" style="margin:0">${esc(members?.[k]?.name||'')}</span></div>`).join('');
+  $('sNicks').innerHTML=others().map(k=>`<div class="nrow"><span class="dot" style="background:${col(k)}"></span><input data-nk="${k}" value="${esc(myNick()?.[k]||'')}" maxlength="12" placeholder="${esc(members?.[k]?.name||'')}" aria-label="稱呼 ${esc(members?.[k]?.name||'')}"><span class="note" style="margin:0">${esc(members?.[k]?.name||'')}</span></div>`).join('');
   $('sPush').checked=canAssign(me);
   $('pushState').textContent='目前不接受分派的人：'+(MK().filter(k=>!canAssign(k)).map(nm).join('、')||'沒有');
   $('setup').showModal();
@@ -1595,11 +1610,71 @@ $('sCancel').onclick=()=>$('setup').close();
 $('notifBtn').onclick=async()=>{try{const r=await Notification.requestPermission();toast(r==='granted'?'已開啟通知':'瀏覽器不允許通知，請看頁面上的提醒')}catch(e){toast('這裡無法開啟瀏覽器通知，請看頁面上的提醒')}};
 $('sfrm').addEventListener('submit',async e=>{e.preventDefault();
   look=$('sLook').value;soundOn=$('sSound').checked;try{localStorage.setItem('chores.look',look);localStorage.setItem('chores.sound',soundOn?'1':'0')}catch(_){}
+  if(acct){
+    const nick={};for(const i of $('sNicks').querySelectorAll('[data-nk]')){const v=i.value.trim();if(v)nick[i.dataset.nk]=v}
+    const m={...members,push:{...members.push,[me]:$('sPush').checked}};
+    if(isAdmin())m.features={pets:$('fPets').checked,kids:$('fKids').checked,photos:$('fPhotos').checked};
+    for(const x of sNames){const n=x.name.trim();if(n)m[x.k]={name:n}}
+    try{await db.doc('prefs/'+me).set({look,sound:soundOn,nick});await db.doc('meta/members').set(m);$('setup').close();render()}catch(_){toast('儲存失敗，請再試一次')}
+    return}
   const push={...(members?.push||{})};if(me&&!$('pushBox').hidden)push[me]=$('sPush').checked;
   const nick={...(members?.nick||{})};if(me&&!$('nickBox').hidden){nick[me]={};for(const i of $('sNicks').querySelectorAll('[data-nk]')){const v=i.value.trim();if(v)nick[me][i.dataset.nk]=v}}
   const m={push,nick,features:{pets:$('fPets').checked,kids:$('fKids').checked}};for(const x of sNames){const n=x.name.trim();if(n)m[x.k]={name:n}}
   if(!m.a||!m.b){toast('前兩位成員要有名字');return}
   try{await db.doc('meta/members').set(m);$('setup').close();if(!me)setTimeout(pickWho,300)}catch(_){toast('儲存失敗：你可能沒有編輯權限')}});
+
+/* ---------- 家人與帳號（只有用帳號登入時） ---------- */
+const ROLE={admin:'管理員',adult:'成人',child:'孩子'};
+let fam=null,famLink=null,famWipe=false;
+const call=(path,data)=>window.choresify.api(path,data);
+async function openFamily(){famLink=null;famWipe=false;$('famBody').innerHTML='<p class="note">讀取中…</p>';if(!$('famD').open)$('famD').showModal();await loadFamily()}
+async function loadFamily(){try{fam=await call('family');drawFamily()}catch(e){$('famBody').innerHTML=`<p class="note">${esc(e.message)}</p>`}}
+const roleSel=(k,v,extra='')=>`<select data-fr="${k}" aria-label="${esc(nm(k))} 的身分" style="width:auto">${Object.entries(ROLE).map(([r,l])=>`<option value="${r}" ${r===v?'selected':''}>${l}</option>`).join('')}${extra}</select>`;
+const fb=(act,k,label,style='')=>`<button type="button" class="sm" data-f="${act}" data-k="${esc(k)}" ${style}>${label}</button>`;
+const BADS='style="color:var(--bad)"';
+function drawFamily(){
+  const adm=fam.role==='admin',day=t=>new Date(t).toLocaleDateString('zh-TW',{month:'numeric',day:'numeric'});
+  let h=famLink?`<div class="reqc" style="margin:0 0 10px"><b>${esc(famLink.title)}</b><p class="note">${esc(famLink.note)}</p><input readonly id="famUrl" value="${esc(famLink.url)}" aria-label="連結"><div class="acts" style="margin-top:8px">${fb('copy','','複製連結')}${navigator.share?fb('send','','傳送'):''}</div></div>`:'';
+  h+=MK().map(k=>{const s=fam.seats.find(x=>x.k===k),v=fam.invites.find(x=>x.k===k),self=k===fam.k;
+    const st=s?(s.device?'已加入，沒有 Google 帳號':'已加入'):v?'已發邀請，還沒加入':'還沒有帳號';
+    return `<div class="drow"><span class="dot" style="background:${col(k)}"></span><span class="dn">${esc(nm(k))}${self?'（我）':''}<br><small>${s?ROLE[s.role]+'，':''}${st}</small></span>${adm&&!self?`${roleSel(k,s?.role||v?.role||'adult',!s?`<option value="device" ${v?.device?'selected':''}>孩子（沒有 Google 帳號）</option>`:'')}${fb('invite',k,s?'重新綁定':v?'重發邀請':'邀請')}${fb('remove',k,'移除',BADS)}`:''}</div>`}).join('');
+  if(adm)h+=`<p class="note">要新增家人，先到「設定」加上名字，再回來發邀請。連結 24 小時內有效，只能用一次，拿到的人就能加入，所以請直接傳給本人。</p>`;
+  h+=`<h3>我登入的裝置</h3>`+fam.sessions.map(s=>`<div class="drow"><span class="dn">${esc(s.label)}${s.sid===fam.sid?'（這台）':''}<br><small>${day(s.at)} 登入，最近使用 ${day(s.seen)}</small></span>${s.sid===fam.sid?fb('logout','','登出'):fb('end',s.sid,'登出')}</div>`).join('');
+  if(adm)h+=`<h3>資料</h3><div class="acts">${fb('export','','匯出備份')}${fb('import','','匯入備份')}${fam.canOpen?fb('open','','邀請另一個家庭'):''}</div><p class="note">備份包含文字紀錄，不包含照片和其他人的私人項目。匯入不會覆蓋已有的資料。</p>`;
+  h+=`<h3>離開</h3><div class="acts">${fb('leave','','刪除我的帳號',BADS)}${adm?fb('wipe','','刪除整個家庭',BADS):''}</div><p class="note">刪除後，資料最多可能還會在 Cloudflare 的還原紀錄中保留 30 天。</p>`;
+  if(famWipe)h+=`<label class="l" for="wipeT">全家的任務、紀錄和照片都會刪除，不能復原。請輸入「刪除」來確認。</label><input id="wipeT" autocomplete="off"><div class="acts" style="margin-top:8px">${fb('wipeGo','','永久刪除',BADS)}</div>`;
+  $('famBody').innerHTML=h;
+}
+const linkFor=c=>`${location.origin}/join?openExternalBrowser=1#${c}`; // 參數讓 LINE 改用外部瀏覽器，Google 不允許在 LINE 裡登入
+$('famClose').onclick=()=>$('famD').close();
+$('famBody').addEventListener('change',async e=>{const k=e.target.dataset.fr;if(!k||!fam.seats.some(s=>s.k===k))return;
+  try{await call('admin/role',{k,role:e.target.value});toast('身分已更新')}catch(x){toast(x.message)}loadFamily()});
+$('famBody').addEventListener('click',async e=>{const b=e.target.closest('[data-f]');if(!b)return;const a=b.dataset.f,k=b.dataset.k;
+  if(['remove','leave'].includes(a)&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=a==='leave'?'確定刪除我的帳號和私人項目？':'確定移除？';return}
+  try{
+    if(a==='invite'){const v=$('famBody').querySelector(`[data-fr="${k}"]`).value,s=fam.seats.find(x=>x.k===k),device=v==='device'||!!s?.device;
+      const {code}=await call('admin/invite',{k,role:device?'child':v,device});
+      famLink={title:`給 ${nm(k)} 的邀請連結`,note:device?'在孩子要用的裝置上打開，就會直接登入。24 小時內有效，只能用一次。':'請對方打開後用 Google 登入。24 小時內有效，只能用一次。',url:linkFor(code)};await loadFamily();$('famD').scrollTop=0}
+    else if(a==='open'){const {code}=await call('admin/open',{});famLink={title:'開通新家庭的連結',note:'對方會建立自己的家庭，看不到你們的資料。7 天內有效，只能用一次。',url:linkFor(code)};drawFamily();$('famD').scrollTop=0}
+    else if(a==='copy'){try{await navigator.clipboard.writeText(famLink.url);toast('已複製')}catch(_){$('famUrl').select();toast('請長按連結複製')}}
+    else if(a==='send'){try{await navigator.share({title:'Choresify',url:famLink.url})}catch(_){}}
+    else if(a==='remove'){await call('admin/remove',{k});famLink=null;toast('已移除');loadFamily()}
+    else if(a==='end'){await call('session/end',{sid:k});loadFamily()}
+    else if(a==='logout'){await call('logout',{});location.replace('/')}
+    else if(a==='leave'){await call('leave',{});location.replace('/')}
+    else if(a==='export')location.href='/api/admin/export';
+    else if(a==='import'){$('impIn').value='';$('impIn').click()}
+    else if(a==='wipe'){famWipe=true;drawFamily();$('wipeT').focus()}
+    else if(a==='wipeGo'){await call('admin/delete-house',{confirm:$('wipeT').value.trim()});location.replace('/')}
+  }catch(x){toast(x.message)}});
+$('impIn').addEventListener('change',async()=>{
+  try{let docs=[];
+    for(const f of $('impIn').files){const d=JSON.parse(await f.text());
+      if(Array.isArray(d))docs.push(...d.map(x=>[f.name.replace(/\.json$/,''),x.id,x.data])); // data/ 裡一個分類一個檔案
+      else if(Array.isArray(d.docs))docs.push(...d.docs);else throw Error('檔案格式不對')}
+    if(!docs.length)throw Error('檔案裡沒有資料');
+    const r=await call('admin/import',{docs});toast(`已匯入 ${r.added} 筆，略過 ${r.skipped} 筆`);loadFamily()
+  }catch(x){toast(x instanceof SyntaxError?'檔案格式不對':x.message)}});
 
 function ready(){if(loaded.m&&loaded.t){render();notifyCheck();if(me)checkin()}}
 render();
@@ -1609,10 +1684,12 @@ setInterval(()=>{if(loaded.m&&loaded.t&&!document.querySelector('dialog[open]'))
   const timer=setTimeout(()=>{if(!db)fail()},10000);
   db=await claude.use('db');clearTimeout(timer);
   if(!db){fail();return}
+  acct=window.choresify?.who||null;
+  if(acct){me=acct.k;db.doc('prefs/'+me).onSnapshot(s=>{prefs=s.data()||{};if(prefs.look)look=prefs.look;if(typeof prefs.sound==='boolean')soundOn=prefs.sound;if(loaded.m)render()},()=>{})}
   const cutoff=addD(today(),-62);
   db.doc('meta/members').onSnapshot(s=>{
-    if(s.exists){members=s.data();if(me&&!members[me]?.name)me=null;loaded.m=true;ready();if(!me&&!$('whoD').open&&!$('setup').open)pickWho()}
-    else if(!s.metadata?.fromCache){loaded.m=true;if(!$('setup').open){sNames=[{k:'a',name:'Chris'},{k:'b',name:'老婆'}];drawNames();$('fPets').checked=true;$('fKids').checked=false;$('pushBox').hidden=true;$('nickBox').hidden=true;$('setup').showModal()}}
+    if(s.exists){members=s.data();if(!acct&&me&&!members[me]?.name)me=null;loaded.m=true;ready();if(!me&&!$('whoD').open&&!$('setup').open)pickWho()}
+    else if(!s.metadata?.fromCache){loaded.m=true;if(!$('setup').open){sNames=[{k:'a',name:''},{k:'b',name:''}];drawNames();$('fPhotosL').hidden=$('featNote').hidden=true;$('fPets').checked=true;$('fKids').checked=false;$('pushBox').hidden=true;$('nickBox').hidden=true;$('setup').showModal()}}
   },()=>toast('讀取設定失敗'));
   db.collection('tasks').onSnapshot(s=>{tasks=s.docs.map(d=>({...d.data(),id:d.id}));loaded.t=true;ready()},()=>toast('讀取任務失敗'));
   db.collection('log').where('date','>=',cutoff).onSnapshot(s=>{log=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m)render()},()=>{});

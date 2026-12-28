@@ -1,5 +1,5 @@
 // 在 claude.ai 以外的地方，提供頁面需要的 claude.use('db') 和 claude.use('assets')，
-// 背後接 src/index.js 的 Worker。在 claude.ai 上執行時什麼都不做。
+// 背後接 src/index.js 的 Worker。登入的人是誰放在 window.choresify.who。在 claude.ai 上執行時什麼都不做。
 (() => {
   if (window.claude?.use) return;
   const cache = new Map(), listeners = new Set(), pending = new Map();
@@ -8,6 +8,12 @@
   const col = c => cache.get(c) || cache.set(c, new Map()).get(c);
   const fire = c => { for (const l of [...listeners]) if (!c || l.col === c) l.run(); };
 
+  async function api(path, data) {
+    const r = await fetch('/api/' + path, data === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+    const out = await r.json().catch(() => ({}));
+    if (!r.ok) throw Error(out.error || '沒有成功，請再試一次');
+    return out;
+  }
   function drop() {
     if (ws) { ws.onopen = ws.onmessage = ws.onclose = null; try { ws.close(); } catch {} }
     ws = null; live = false;
@@ -23,6 +29,9 @@
       if (e.data === 'pong') return;
       const m = JSON.parse(e.data);
       if (m.t === 'hello') {
+        const was = window.choresify?.who;
+        if (was && (was.k !== m.who.k || was.role !== m.who.role)) { location.reload(); return; } // 身分被改了，整頁重新整理
+        window.choresify = { who: m.who, api };
         cache.clear();
         for (const [c, id, data] of m.docs) col(c).set(id, data);
         live = true; delay = 500; started(); fire();

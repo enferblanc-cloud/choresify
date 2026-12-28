@@ -303,6 +303,7 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .abig{font-size:46px!important;line-height:1!important}.abig small{font-size:20px}
 .art-t{padding-top:22px!important}
 .who-h small{background:var(--card);border-radius:999px;padding:0 10px;font-weight:bold;color:var(--ink)!important}
+.wk-h{margin-top:28px}.gper{font-size:14px;line-height:1.2;margin-top:-4px}
 .gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:12px}
 .gb{position:relative;border-radius:24px;background:var(--card);box-shadow:0 3px 0 var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px 6px 12px;min-height:134px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s;animation:pop .25s;user-select:none}
 .gb:active{transform:scale(.95)}
@@ -743,6 +744,10 @@ const multi=t=>t.kind==='week'||t.kind==='month'||(t.kind==='day'&&(t.n||1)>1);
 function perLogs(t){const d0=today(),from=t.kind==='week'?weekStart(d0):t.kind==='month'?d0.slice(0,8)+'01':d0;return logsOf(t,from,d0).sort((a,b)=>a.at-b.at)}
 const todoNow=t=>(t.kind==='week'||t.kind==='month')?!stat(t).done:isTodayItem(t)&&!dayDone(t);
 const showToday=t=>t.kind==='week'?!stat(t).done:t.kind==='month'?(stat(t).urgent&&!stat(t).done):isTodayItem(t)&&!dayDone(t);
+// 「今天」頁分兩區：每週家務還來得及的放「本週還要做」，剩下的天數快不夠了才算今天要做
+const weekLater=t=>t.kind==='week'&&!stat(t).done&&!stat(t).urgent;
+const todayPart=t=>showToday(t)&&!weekLater(t);
+const perName=t=>t.kind==='week'?'本週':t.kind==='month'?'本月':'';
 function ringBtn(t,act){
   const n=Math.max(1,Math.min(12,t.n||1)),ls=perLogs(t),c=ls.length,R=23,C=2*Math.PI*R,seg=C/n,gap=n>1?5:0;
   let arcs='';for(let i=0;i<n;i++){const l=ls[i];arcs+=`<circle cx="28" cy="28" r="${R}" fill="none" stroke="${l?col(l.by):'var(--line)'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${Math.max(.1,seg-gap)} ${C}" stroke-dashoffset="${-i*seg}" transform="rotate(-90 28 28)"/>`}
@@ -750,20 +755,21 @@ function ringBtn(t,act){
 }
 function gbtn(t,mode,fx=''){
   const s=stat(t),m=multi(t),n=m?Math.max(1,Math.min(12,t.n||1)):1,ls=m?perLogs(t):[],c=ls.length;
+  const per=perName(t)&&!weekLater(t)?`<small class="gper">${perName(t)}</small>`:''; // 和今天的家務排在一起時，標出次數是整週（月）的
   if(look==='c'){const k=ICC[ico(t)]||6,o=own(t);
-    return `<div class="gb gc2 k${k} ${fx} ${(s.late||s.urgent)&&!s.done?'late':''}" role="button" tabindex="0" data-a="${mode==='mine'?'gdo':'det'}" data-id="${esc(t.id)}" aria-label="${esc(t.title)}${m?`，${c}/${n}`:''}">
+    return `<div class="gb gc2 k${k} ${fx} ${(s.late||s.urgent)&&!s.done?'late':''}" role="button" tabindex="0" data-a="${mode==='mine'?'gdo':'det'}" data-id="${esc(t.id)}" aria-label="${esc(t.title)}${m?`，${perName(t)}${c}/${n}`:''}">
      ${mode!=='mine'?`<span class="gd" style="background:${o.length===1?col(o[0]):'var(--acc)'}"></span>`:`<button class="gm" data-a="det" data-id="${esc(t.id)}" aria-label="詳細">${I('more')}</button>`}
-     <span class="ci">${E(ico(t))}</span><span class="gn">${esc(t.title)}</span>
+     <span class="ci">${E(ico(t))}</span><span class="gn">${esc(t.title)}</span>${per}
      ${m?`<span class="cdots">${Array.from({length:n},(_,i)=>`<i style="${ls[i]?`background:${col(ls[i].by)};border-color:${col(ls[i].by)}`:''}"></i>`).join('')}</span>`:''}</div>`}
   const R=29,C=2*Math.PI*R,seg=C/n,gap=n>1?6:0;
   let arcs='';for(let i=0;i<n;i++){const l=ls[i];arcs+=`<circle cx="34" cy="34" r="${R}" fill="none" stroke="${l?col(l.by):'var(--line)'}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${Math.max(.1,seg-gap)} ${C}" stroke-dashoffset="${-i*seg}" transform="rotate(-90 34 34)"/>`}
   const act=mode==='mine'?'gdo':'det',o=own(t);
-  return `<div class="gb ${look==='b'?'gb2':''} ${fx} ${(s.late||s.urgent)&&!s.done?'late':''}" role="button" tabindex="0" data-a="${act}" data-id="${esc(t.id)}" aria-label="${esc(t.title)}${m?`，${c}/${n}`:''}">
+  return `<div class="gb ${look==='b'?'gb2':''} ${fx} ${(s.late||s.urgent)&&!s.done?'late':''}" role="button" tabindex="0" data-a="${act}" data-id="${esc(t.id)}" aria-label="${esc(t.title)}${m?`，${perName(t)}${c}/${n}`:''}">
    ${mode!=='mine'?`<span class="gd" style="background:${o.length===1?col(o[0]):'var(--acc)'}"></span>`:''}
    ${m?`<span class="gc">${c}/${n}</span>`:''}
    ${mode==='mine'?`<button class="gm" data-a="det" data-id="${esc(t.id)}" aria-label="詳細">${I('more')}</button>`:''}
    <span class="gr"><svg viewBox="0 0 68 68" aria-hidden="true">${arcs}</svg><span class="ic">${E(ico(t))}</span></span>
-   <span class="gn">${esc(t.title)}</span></div>`;
+   <span class="gn">${esc(t.title)}</span>${per}</div>`;
 }
 function tile(t,mode){
   const s=stat(t),dd=dayDone(t),by=doneBy(t);
@@ -798,7 +804,7 @@ const claimGrid=t=>t.req?'':isChild()?`<div class="cgrid"><button data-a="claim"
 /* ---------- 主畫面 ---------- */
 function render(){
   const reqN=tasks.filter(t=>t.req&&t.req.to===me).length;
-  const todoN=tasks.filter(t=>isTodayItem(t)&&!dayDone(t)&&mineT(t,me)).length;
+  const todoN=tasks.filter(t=>todayPart(t)&&mineT(t,me)).length;
   const TL=tabsList();if(members&&tab!=='board'&&!TL.some(x=>x[0]===tab))tab='today';$('tabs').style.gridTemplateColumns=`repeat(${TL.length},minmax(0,1fr))`;
   $('tabs').innerHTML=TL.map(([k,l,e])=>{let b='';
     if(k==='today'&&todoN)b=`<span class="badge">${todoN}</span>`;
@@ -954,7 +960,7 @@ function todayView(){
   const ord=(a,b)=>(dayDone(a)-dayDone(b))||((stat(b).late||stat(b).urgent?1:0)-(stat(a).late||stat(a).urgent?1:0))||(a.time||'99').localeCompare(b.time||'99');
   const mineAll=items.filter(t=>mineT(t,me));
   const inScope=t=>todayMode==='me'?mineT(t,me):true;
-  const remain=tasks.filter(t=>inScope(t)&&showToday(t)&&(todayMode==='me'||true)).length;
+  const remain=tasks.filter(t=>inScope(t)&&todayPart(t)).length;
   const ci=todayMode==='me'?(checkedIn(me)?1:0):MK().filter(checkedIn).length;
   const done=log.filter(l=>l.date===today()&&(todayMode==='me'?l.by===me:true)).length+ci,tot=done+remain,pct=tot?done/tot:1;
   const hr=dt.getHours(),greet=hr<5?'夜深了':hr<11?'早安':hr<14?'午安':hr<18?'午後好':'晚安';
@@ -967,7 +973,7 @@ function todayView(){
   const sps=specialList(60);
   if(sps.length)h+=sps.slice(0,3).map(spCard).join('');
   if(todayMode==='me'){
-    const mine=tasks.filter(t=>mineT(t,me)&&showToday(t)).sort(ord);
+    const mine=tasks.filter(t=>mineT(t,me)&&todayPart(t)).sort(ord);
     const myDone=log.filter(l=>l.date===today()&&l.by===me).length;
     h+=(mine.length?`<div class="gg L${look}">${mine.map(t=>gbtn(t,'mine',mine.length===1?'last':multi(t)&&perLogs(t).length===(t.n||1)-1?'near':'')).join('')}</div>`:'')+(mine.length?'':`<p class="empty">${E('sparkle')}${myDone?'都做完了！':'今天沒事'}</p>`);
     const open=items.filter(t=>!own(t).length&&!dayDone(t)).sort(ord);
@@ -976,8 +982,8 @@ function todayView(){
     // 自己的家務在「我的」已經看得到，所以排最後；一起負責的仍算在自己這組
     const shown=new Set();let mineH='';
     for(const k of [me,...os]){
-      const l=tasks.filter(t=>mineT(t,k)&&!shown.has(t.id)&&(showToday(t)||(isTodayItem(t)&&dayDone(t)))).sort(ord);l.forEach(t=>shown.add(t.id));
-      const todo=l.filter(showToday),dn=log.filter(x=>x.date===today()&&x.by===k).length;
+      const l=tasks.filter(t=>mineT(t,k)&&!shown.has(t.id)&&(todayPart(t)||(isTodayItem(t)&&dayDone(t)))).sort(ord);l.forEach(t=>shown.add(t.id));
+      const todo=l.filter(todayPart),dn=log.filter(x=>x.date===today()&&x.by===k).length;
       const g=`<div class="who-h"><span class="dot" style="background:${col(k)};width:16px;height:16px"></span>${k===me?'我':esc(nm(k))}<small>${todo.length||'✓'}</small></div>`+(todo.length?`<div class="gg L${look}">${todo.map(t=>gbtn(t,k===me?'mine':'theirs')).join('')}</div>`:'');
       if(k===me)mineH=g;else h+=g;
     }
@@ -985,6 +991,9 @@ function todayView(){
     if(open.length)h+=`<div class="who-h"><span class="dot" style="background:var(--acc);width:16px;height:16px"></span>沒人負責<small>${open.length}</small></div>`+`<div class="gg L${look}">${open.map(t=>gbtn(t,'open')).join('')}</div>`;
     h+=mineH;
   }
+  // 本週還要做：不算進今天的件數，想先做也可以直接點；「全家」一樣把自己的排最後
+  const later=tasks.filter(t=>own(t).length&&inScope(t)&&weekLater(t)).sort((a,b)=>(mineT(a,me)-mineT(b,me))||own(a)[0].localeCompare(own(b)[0])||ord(a,b));
+  if(later.length)h+=`<div class="who-h wk-h">${I('calendar','in')}本週還要做<small>剩 ${diffD(addD(weekStart(today()),6),today())+1} 天</small></div><div class="gg L${look}">${later.map(t=>gbtn(t,mineT(t,me)?'mine':'theirs')).join('')}</div>`;
   if(!tasks.length)h+=`<div class="big">${btn('presets','',E('basket')+'挑選家務','pk')}${btn('addNew','',E('edit')+'自訂家務','')}</div>`;
   return h;
 }

@@ -5,6 +5,8 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": false,
+  // GOOGLE_CLIENT_ID 設在 Cloudflare 後台；沒有這行，每次部署都會把它刪掉
+  "keep_vars": true,
   // Worker 先執行，沒有登入就拿不到任何頁面
   "assets": { "directory": "./web/", "binding": "ASSETS", "run_worker_first": true },
   "durable_objects": { "bindings": [{ "name": "HOUSE", "class_name": "House" }, { "name": "ACCOUNTS", "class_name": "Accounts" }] },

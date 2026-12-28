@@ -41,14 +41,14 @@ function finish({c,x,S},{wob=.6,relief=.5,grain=7,mask=null}={}){
     out[i]+=k;out[i+1]+=k;out[i+2]+=k*.92;if(mask)out[i+3]*=mask(q/S,y/S)}
   im.data.set(out);x.putImageData(im,0,0);return c;
 }
-const edge=(w,h,r,rough=2.2,inset=2.6)=>(u,v)=>{const ax=Math.abs(u-w/2)-(w/2-inset-r),ay=Math.abs(v-h/2)-(h/2-inset-r),d=Math.hypot(Math.max(ax,0),Math.max(ay,0))+Math.min(Math.max(ax,ay),0)-r;if(d<-rough*1.6)return 1;
+const edge=(w,h,r,rough=1.2,inset=2)=>(u,v)=>{const ax=Math.abs(u-w/2)-(w/2-inset-r),ay=Math.abs(v-h/2)-(h/2-inset-r),d=Math.hypot(Math.max(ax,0),Math.max(ay,0))+Math.min(Math.max(ax,ay),0)-r;if(d<-rough*1.6)return 1;
   const s=ay>ax?noise(u*.22,v*2.4):noise(u*2.4,v*.22),t=d+(s-.5)*rough*1.9+(noise(u*3.2,v*3.2)-.5)*rough*1.1;return t<-.25?1:t>.35?0:1-(t+.25)/.6};
 
-const SKY={morning:['#e79c9c','#f0b0a6','#f5c4b0','#fae0c4'],noon:['#86c1d3','#a5d2dc','#c6e2df','#f3efd8'],dusk:['#e08f7c','#eda083','#f5b98f','#fbdaa4'],night:['#262a52','#343a68','#4a5184','#727aa8']};
-const SPOT={morning:['#d79ab0','#fbe6d2','#f7c2a6'],noon:['#8fb6dc','#ffffff','#f7e7c4'],dusk:['#d1788a','#fbd08c','#e27a5a'],night:['#3e3a75','#5b679c','#222749']};
+const SKY={morning:['#e79c9c','#f0b0a6','#f5c4b0','#fae0c4'],noon:['#86c1d3','#a5d2dc','#c6e2df','#f3efd8'],dusk:['#e08f7c','#eda083','#f5b98f','#fbdaa4'],night:['#4a55a6','#6469bd','#9585cf','#f2b9c6']};
+const SPOT={morning:['#d79ab0','#fbe6d2','#f7c2a6'],noon:['#8fb6dc','#ffffff','#f7e7c4'],dusk:['#d1788a','#fbd08c','#e27a5a'],night:['#7c78cc','#c9a2dc','#5a66b8']};
 const time=h=>h<6||h>=20?'night':h<11?'morning':h<17?'noon':'dusk';
 function scene(W,T,st){
-  seed=11;const nt=T==='night',sky=SKY[T],l=layer(W,180,3),{x}=l,D=W-353,nz=(c,t=.52)=>nt?mix(c,'#1f2550',t):T==='dusk'?mix(c,'#c9785a',.14):c;
+  seed=11;const nt=T==='night',sky=SKY[T],l=layer(W,180,3),{x}=l,D=W-353,nz=(c,t=.52)=>nt?mix(c,'#5560b0',t*.45):T==='dusk'?mix(c,'#c9785a',.14):c;
   const grad=(px,py)=>{const t=Math.min(2.99,Math.max(0,py/125*3+rr(-.55,.55))),i=Math.floor(t);return mix(sky[i],sky[i+1],t-i)};
   fill(x,null,[0,0,W,180],grad,W*2.4,8,46,(a,b)=>-.12+Math.sin(a*.02+b*.03)*.25,{bend:2});
   for(let i=0;i<W/9;i++)stroke(x,rr(0,W),rr(0,115),rr(-.4,.15),rr(18,48),rr(4,9),pick(SPOT[T]),{a:.3,dry:.45,bend:2});
@@ -72,7 +72,7 @@ function scene(W,T,st){
   const win=nt?['#ffd77c','#ffc65a','#ffe6a4']:T==='dusk'?['#fbd38a','#f7e0a8']:['#dfe9e0','#f6efd4','#c9dcd9'];
   fill(x,new Path2D('M247 128h15v14h-15z'),[246,127,17,16],win,36,2.6,8,.8);line(x,'M247 128h15v14h-15zM254.500 128v14M247 135h15',nt?'#5a3b30':'#8a6040',1.5);
   fill(x,new Path2D('M272.500 159V143Q273 135.500 279.500 135.500T286.500 143V159z'),[271,134,17,27],['#9a6a43','#8a5a38','#ad7d52'].map(c=>nz(c,.4)),44,2.2,12,1.57);line(x,'M272.500 159V143Q273 135.500 279.500 135.500T286.500 143V159',nz('#61402c',.3),1.2);x.fillStyle=nz('#4a2f22',.2);x.beginPath();x.arc(283.500,149,1,0,7);x.fill();
-  if(nt)for(let i=0;i<26;i++)stroke(x,254+rr(-13,13),163+rr(-3,6),rr(-.2,.2),rr(6,14),2.6,'#f2c06a',{a:.2,dry:.4});
+  if(nt)for(let i=0;i<60;i++)stroke(x,262+rr(-26,26),164+rr(-4,9),rr(-.2,.2),rr(8,18),3,pick(['#ffd97a','#ffc861']),{a:.24,dry:.35});
   if(st>=3){line(x,'M233 122Q250 130 268 124T304 121',nz('#5a4a44',.2),.7);[[238,126],[245,128],[252,128.500],[260,127],[268,125.500],[276,125.500],[284,126],[292,125.500],[299,124]].forEach(([a,b],i)=>{const c=['#f4c04a','#e8644a','#6fa6d8','#ee93ab'][i%4];if(nt){x.fillStyle=c+'55';x.beginPath();x.arc(a,b,3.6,0,7);x.fill()}x.fillStyle=c;x.beginPath();x.ellipse(a,b,1.5,1.9,0,0,7);x.fill()})}
   const flower=(a,b,c,k=1)=>{line(x,`M${a} ${b+7*k}Q${a+.6} ${b+3} ${a} ${b}M${a} ${b+5.500*k}l-2.400 -1.800M${a} ${b+5.500*k}l2.400 -1.800`,nz('#4c7a3f'),1);x.fillStyle=nz(c,.3);for(let i=0;i<5;i++){x.beginPath();x.arc(a+Math.cos(i*1.257)*1.9*k,b+Math.sin(i*1.257)*1.9*k,1.5*k,0,7);x.fill()}x.fillStyle=nz('#f0b83f',.2);x.beginPath();x.arc(a,b,1.2*k,0,7);x.fill()};
   (st>=1?[[216,150,'#ea86a0'],[225,153,'#f3c95c'],[208,157,'#fbf4ea'],[244,164,'#ea86a0'],[262,166,'#f3c95c'],[294,163,'#b79ad6'],[330,168,'#ea86a0'],[232,168,'#fbf4ea']]:[[216,152,'#ea86a0'],[225,155,'#f3c95c']]).forEach(f=>flower(...f));
@@ -83,10 +83,13 @@ function scene(W,T,st){
 // 太陽或月亮，一圈一圈往外畫
 function sun(T){seed=21;const nt=T==='night',l=layer(84,84,3),{x}=l;
   const ring=(r0,r1,cols,a,n)=>{for(let i=0;i<n;i++){const r=rr(r0,r1),t=rr(0,6.28);stroke(x,42+Math.cos(t)*r,42+Math.sin(t)*r,t+1.57,Math.min(24,r*1.1),rr(2.5,4.6),pick(cols),{a,bend:-(Math.min(24,r*1.1)**2)/(r+1)/9,dry:.2})}};
-  if(nt){ring(22,33,['#5d659a','#6d74a6'],.4,60);ring(0,16,['#f8ecc8','#f3e2b4','#fff6dc'],.95,90);for(const[a,b,r]of[[-5,-4,3],[5,3,2.4],[-3,7,1.8]]){x.fillStyle='#dfcb9c99';x.beginPath();x.arc(42+a,42+b,r,0,7);x.fill()}}
+  if(nt){ // 笑咪咪的月亮
+    ring(22,35,['#ffe3a0','#f7c9c4','#fbeab8'],.34,70);ring(0,20,['#ffe08a','#ffd66e','#ffeaa6'],.95,150);
+    x.fillStyle='#f59f7e';x.globalAlpha=.55;for(const a of[-10,10]){x.beginPath();x.ellipse(42+a,46,3.2,2.1,0,0,7);x.fill()}x.globalAlpha=1;
+    line(x,'M31.500 40Q34.500 43.500 37.500 40M46.500 40Q49.500 43.500 52.500 40M37.500 48Q42 53 46.500 48','#9a5a3a',1.5)}
   else{const C=T==='dusk'?['#f0a860','#f7c077','#d9583f','#e8744c','#f0925a']:['#f9dc9e','#fdf0cd','#f0a233','#f5b740','#f9cb62'];ring(26,36,[C[0],SPOT[T][1],SKY[T][2]],.42,80);ring(20,27,[C[1],C[0]],.8,90);ring(0,18,[C[2],C[3],C[4]],.95,130);ring(17,19,[C[2]],.7,26)}
   return finish(l,{wob:.5,relief:.32})}
-function tree(nt,k){seed=31+k;const f=c=>nt?mix(c,'#1f2550',.5):c,l=layer(44,52,4),{x}=l;
+function tree(nt,k){seed=31+k;const f=c=>nt?mix(c,'#5560b0',.2):c,l=layer(44,52,4),{x}=l;
   fill(x,new Path2D('M19 50Q21 42 20.500 32L14 26 16 25 21.500 30 22 24H24L24 30 30 25 31 27 25.500 33Q25 42 28 50z'),[12,22,22,30],['#7a5236','#694430','#91663f'].map(f),50,1.8,11,1.57);
   const p=new Path2D();for(const[a,b,r]of[[22,13,10.5],[12,18,8],[32,18,8.500],[14,26,8],[30,27,8],[22,24,10]])p.moveTo(a+r,b),p.arc(a,b,r,0,7);
   fill(x,p,[2,1,40,36],(a,b)=>f(pick(b+a*.3<19?['#a3b866','#8fae5e','#b9c878']:b<26?['#6f9a58','#7fa65c','#5d8a55']:['#4c7a55','#5a8655','#437064'])),260,3.4,7,(a,b)=>Math.atan2(b-20,a-22)+1.57,{a:.85});
@@ -139,7 +142,7 @@ function person(x,k,kid,on){
   if(on('eyes'))for(const a of[12.300,17.700]){x.fillStyle=INK;x.beginPath();x.ellipse(a,hy+.6,.95,1.25,0,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(a+.3,hy+.1,.35,0,7);x.fill()}
   if(on('arm')){const arm=new Path2D(`M19 ${sh+1.2}Q22.600 ${sh+4} 22.400 ${hip-1.5}`);x.strokeStyle=top[3];x.lineWidth=4;x.globalAlpha=.55;x.stroke(arm);x.globalAlpha=1;x.strokeStyle=top[0];x.lineWidth=3.300;x.stroke(arm);x.strokeStyle=top[2];x.lineWidth=1;x.globalAlpha=.6;x.stroke(arm);x.globalAlpha=1;x.fillStyle=skin[0];x.beginPath();x.arc(22.400,hip-.3,1.6,0,7);x.fill()}
 }
-const shade=(x,nt)=>{if(!nt)return;x.globalCompositeOperation='source-atop';x.fillStyle='#262c5c55';x.fillRect(-9,-9,90,90);x.globalCompositeOperation='source-over'};
+const shade=(x,nt)=>{if(!nt)return;x.globalCompositeOperation='source-atop';x.fillStyle='#7a6fd01f';x.fillRect(-9,-9,90,90);x.globalCompositeOperation='source-over'};
 const shadow=(x,cx,cy,r)=>{x.save();x.globalAlpha=.3;x.fillStyle='#22405a';x.beginPath();x.ellipse(cx,cy,r,2.2,0,0,7);x.fill();x.restore()};
 // part：tail 尾巴、arm 揮動的手、eyes 眼睛、body 其他部分。分開畫，才能各自動
 const drawPet=(x,type,k,on)=>type==='dog'?dog(x,DOGS[k%3],on):cat(x,CATS[k%4],on);
@@ -148,12 +151,12 @@ function human(k,kid,part,nt){seed=80+(kid?+k:k.charCodeAt(0));const l=layer(34,
 // 頭像：臉放大，後面刷一塊底色
 function face(type,k){seed=90+ +k;const l=layer(40,40,5),{x}=l,all=()=>true;fill(x,null,[0,0,40,40],type==='dog'?['#a9cdb4','#92bda4','#bcd8bf']:type==='kid'?['#b9d6e4','#a3c6d8','#d2e5ea']:['#f5c9b6','#f0b7a6','#f9dcc6'],90,6,22,-.4);
   x.translate(20,type==='dog'?22:21);x.scale(1.5,1.5);if(type==='kid'){x.translate(-15,-16);person(x,k,true,all)}else{x.translate(type==='dog'?-30:-24,-11.500);drawPet(x,type,k,all)}return finish(l,{wob:.3,relief:.25,mask:edge(40,40,9,1.4,1)})}
-function pill(w,nt){seed=w;const l=layer(w,28,3),{x}=l;fill(x,null,[0,0,w,28],nt?['#f3ead8','#e9dfd0','#fbf4e4']:['#fdf8ee','#f8efe0','#fffdf6'],w*1.1,5,22,.03);return finish(l,{wob:.4,relief:.8,grain:5,mask:edge(w,28,12.500,1.1,.9)})}
+function pill(w,nt){seed=w;const l=layer(w,28,3),{x}=l;fill(x,null,[0,0,w,28],nt?['#fff6df','#fbeecf','#fffaf0']:['#fdf8ee','#f8efe0','#fffdf6'],w*1.1,5,22,.03);return finish(l,{wob:.4,relief:.8,grain:5,mask:edge(w,28,12.500,1.1,.9)})}
 // 進度圈：底和「全部完成」的一圈分開畫，頁面只露出完成的部分，記一次家務就能立刻更新
 function ring(full,nt){seed=5;const l=layer(84,84,3),{x}=l;
   const arc=(cols,w)=>{for(let t=0;t<6.29;t+=.045)stroke(x,42+Math.cos(t)*33,42+Math.sin(t)*33,t+1.57,11,w,pick(cols),{a:.8,bend:-.45,dry:.08})};
-  if(full)arc(nt?['#f6d58c','#fbe3a8','#f1c970']:['#3f7a5f','#4c8a6b','#38705a'],8);
-  else{x.save();x.beginPath();x.arc(42,42,31,0,7);x.clip();fill(x,null,[8,8,68,68],nt?['#cfd6e4','#bfc8dc','#dfe3ea']:['#d3e3cf','#c4dac8','#e1ebd6'],80,6,24,-.2,{a:.8});x.restore();arc(nt?['#8088b4','#8d95be']:['#a9cfc5','#b9d9cc','#9dc6bf'],7)}
+  if(full)arc(nt?['#ffc94d','#ffd76f','#fbb93c']:['#3f7a5f','#4c8a6b','#38705a'],8);
+  else{x.save();x.beginPath();x.arc(42,42,31,0,7);x.clip();fill(x,null,[8,8,68,68],nt?['#fbf1ff','#efe4fb','#fff8f2']:['#d3e3cf','#c4dac8','#e1ebd6'],80,6,24,-.2,{a:.8});x.restore();arc(nt?['#b9aeea','#c8bdf0']:['#a9cfc5','#b9d9cc','#9dc6bf'],7)}
   return finish(l,{wob:.6,relief:.6})}
 const KIND={scene,sun,tree,cloud,pet,human,face,pill,ring};
 return{draw:async([kind,...a])=>{const c=KIND[kind](...a);return c.convertToBlob?c.convertToBlob({type:'image/webp',quality:.92}):new Promise(ok=>c.toBlob(ok,'image/webp',.92))}};

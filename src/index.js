@@ -1,85 +1,192 @@
-import { DurableObject } from 'cloudflare:workers';
+import { KEYS, ROLES } from './access.js';
+import { begin, finish } from './google.js';
+import { joinPage, loginPage } from './pages.js';
+export { Accounts } from './accounts.js';
+export { House } from './house.js';
 
-const COLLECTIONS = new Set(['meta', 'tasks', 'log', 'msgs', 'nudges', 'kudos', 'pets', 'petlog', 'kids', 'kidlog', 'xp', 'checkin', 'stickers']);
-const DATED = new Set(['log', 'petlog', 'kidlog', 'checkin']); // 只送最近的紀錄給瀏覽器
-const KEEP_DAYS = 70;
-const MAX_DOC = 100_000;
 const MAX_PHOTO = 5_000_000;
+const MAX_IMPORT = 20_000_000;
 const PHOTO_TYPES = /^image\/(jpeg|png|webp|gif|heic|heif)$/;
-const SESSION_DAYS = 180;
-const MIN_PASSCODE = 8;
-const COOKIE = 'choresify_session';
+const COOKIE = 'choresify_session', OAUTH = 'choresify_oauth';
 
-/* ---------- 登入 ---------- */
-const enc = new TextEncoder();
-const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
-async function hmac(key, text) {
-  const k = await crypto.subtle.importKey('raw', enc.encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  return hex(await crypto.subtle.sign('HMAC', k, enc.encode(text)));
-}
-async function same(a, b) {
-  const [x, y] = await Promise.all([a, b].map(s => crypto.subtle.digest('SHA-256', enc.encode(s))));
-  return crypto.subtle.timingSafeEqual(x, y);
-}
-// 簽章用密碼當金鑰，所以換密碼會讓所有裝置重新登入
-async function newSession(pass) {
-  const exp = Date.now() + SESSION_DAYS * 864e5;
-  return `${exp}.${await hmac(pass, 'session:' + exp)}`;
-}
-async function validSession(req, pass) {
-  const m = (req.headers.get('Cookie') || '').match(new RegExp(`(?:^|; )${COOKIE}=(\\d+)\\.([0-9a-f]{64})(?:;|$)`));
-  return !!m && +m[1] > Date.now() && same(m[2], await hmac(pass, 'session:' + m[1]));
-}
-
-const loginPage = (msg = '', status = 200) => new Response(`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Choresify 家務分工</title><style>
-:root{color-scheme:light dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:light-dark(#fff4e8,#231a15);color:light-dark(#3b2a20,#f8eadf);font-family:system-ui,"Noto Sans TC",sans-serif;padding:16px}
-form{background:light-dark(#fff,#33261f);border-radius:24px;padding:28px 24px;width:100%;max-width:340px}h1{margin:0 0 20px;font-size:24px}label{display:block;margin-bottom:6px}
-input,button{width:100%;font-size:16px;border-radius:14px;padding:12px;min-height:46px}input{border:2px solid light-dark(#f1dcc8,#4a372c);background:transparent;color:inherit}button{margin-top:14px;border:0;background:#1f7a70;color:#fff;font-weight:600;cursor:pointer}
-p{margin:12px 0 0;color:light-dark(#c0392b,#ff8a7a)}</style></head><body><form method="post" action="/login"><h1>Choresify 家務分工</h1><label for="p">家庭密碼</label><input id="p" name="passcode" type="password" autocomplete="current-password" required autofocus><button>進入</button>${msg ? `<p role="alert">${msg}</p>` : ''}</form></body></html>`,
-  { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/;
+const clean = (s, n = 20) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
+const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 64);
+const readCookie = (req, name) => (req.headers.get('Cookie') || '').split('; ').find(c => c.startsWith(name + '='))?.slice(name.length + 1) || '';
+const setCookie = (name, value, age, path = '/') => `${name}=${value}; Path=${path}; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`;
+const text = (msg, status) => new Response(msg, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+const json = (data, init) => Response.json(data, init);
+const bad = (error, status = 400) => json({ error }, { status });
+const device = ua => /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows 電腦' : /Macintosh/.test(ua) ? 'Mac 或 iPad' : '其他裝置';
+const go = (to, ...cookies) => {
+  const r = new Response(null, { status: 303, headers: { Location: to } });
+  for (const c of cookies) r.headers.append('Set-Cookie', c);
+  return r;
+};
 
 async function handle(req, env) {
-  const url = new URL(req.url), pass = env.HOUSE_PASSCODE || '';
-  // 沒設定密碼時一律不開放
-  if (pass.length < MIN_PASSCODE) return new Response(`尚未設定家庭密碼（HOUSE_PASSCODE，至少 ${MIN_PASSCODE} 個字）`, { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
-  const house = env.HOUSE.get(env.HOUSE.idFromName('home'));
+  const url = new URL(req.url), path = url.pathname, post = req.method === 'POST';
+  // 設定不完整時一律不開放
+  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return text('尚未設定 Google 登入（GOOGLE_CLIENT_ID、GOOGLE_CLIENT_SECRET）', 503);
+  const accounts = env.ACCOUNTS.get(env.ACCOUNTS.idFromName('all'));
+  const houseOf = id => env.HOUSE.get(env.HOUSE.idFromName(id));
+  const ua = req.headers.get('User-Agent') || '';
   // 擋掉其他網站發起的寫入與 WebSocket
-  const foreign = req.headers.get('Origin') !== url.origin;
+  if ((post || path === '/api/ws') && req.headers.get('Origin') !== url.origin) return text('Forbidden', 403);
 
-  if (url.pathname === '/login') {
-    if (req.method !== 'POST') return Response.redirect(url.origin + '/', 303);
-    if (foreign) return new Response('Forbidden', { status: 403 });
-    const ip = req.headers.get('CF-Connecting-IP') || 'local';
-    if (!await house.mayTry(ip)) return loginPage('試太多次了，請 15 分鐘後再試。', 429);
-    const given = String((await req.formData()).get('passcode') || '');
-    if (!await same(given, pass)) return loginPage('密碼不對，請再試一次。', 401);
-    await house.clearTries(ip);
-    return new Response(null, { status: 303, headers: { Location: '/', 'Set-Cookie': `${COOKIE}=${await newSession(pass)}; Path=/; Max-Age=${SESSION_DAYS * 86400}; HttpOnly; Secure; SameSite=Lax` } });
+  /* ---------- Google 登入 ---------- */
+  if (path === '/auth/google') {
+    const { url: to, cookie } = await begin(env, url.origin);
+    return go(to, setCookie(OAUTH, cookie, 600, '/auth'));
+  }
+  if (path === '/auth/callback') {
+    const drop = setCookie(OAUTH, '', 0, '/auth');
+    const user = await finish(env, url.origin, url.searchParams, readCookie(req, OAUTH));
+    if (!user) {
+      const r = loginPage(req, '登入沒有完成，請再試一次。', 401);
+      r.headers.append('Set-Cookie', drop);
+      return r;
+    }
+    const token = await accounts.signIn(user, device(ua));
+    return go('/', drop, setCookie(COOKIE, token, 180 * 86400));
   }
 
-  const api = url.pathname.startsWith('/api/') || url.pathname.startsWith('/_blob/');
-  if (!await validSession(req, pass)) return api ? new Response('Unauthorized', { status: 401 }) : loginPage();
+  const token = readCookie(req, COOKIE), who = /^[0-9a-f]{64}$/.test(token) ? await accounts.who(token) : null;
+  const body = async () => { const b = await req.json().catch(() => null); return b && typeof b === 'object' ? b : {}; };
 
-  if (url.pathname === '/api/me') return Response.json({ ok: true });
-  if (url.pathname === '/api/ws') {
-    if (foreign) return new Response('Forbidden', { status: 403 });
+  /* ---------- 建立或加入家庭（還沒有家庭也能用） ---------- */
+  if (path === '/join') return who?.house ? go('/') : joinPage(req, who && await accounts.me(who.uid), who ? (await accounts.invitesFor(who.uid)).map(i => ({ house: i.house, name: i.houseName })) : []);
+  if (path === '/api/logout' && post) {
+    if (who) { await accounts.signOut(who.uid, who.sid); if (who.house) await houseOf(who.house).kickSession(who.sid); }
+    return json({ ok: true }, { headers: { 'Set-Cookie': setCookie(COOKIE, '', 0) } });
+  }
+  if (path === '/api/peek' && post) {
+    const v = await accounts.peekDevice(cleanCode((await body()).code));
+    return v ? json({ house: v.houseName, name: (await houseOf(v.house).names())[v.k] || '孩子' }) : bad('連結已經失效，請家長再產生一次。', 404);
+  }
+  if (path === '/api/join' && post) {
+    if (who?.house) return bad('這個帳號已經屬於一個家庭。');
+    const b = await body(), name = clean(b.name);
+    let r;
+    if (b.code) {
+      const code = cleanCode(b.code), v = await accounts.peekDevice(code);
+      r = await accounts.acceptDevice(code, v ? (await houseOf(v.house).names())[v.k] || '孩子' : '');
+      if (r.error) return bad(r.error);
+      await houseOf(r.house).kick(r.k); // 換裝置時，舊的連線要斷開
+    } else {
+      if (!who) return bad('請先登入。', 401);
+      if (!name) return bad('請填你的名稱。');
+      const houseName = clean(b.houseName, 30);
+      if (!b.house && !houseName) return bad('請填家庭名稱。');
+      r = b.house ? await accounts.accept(who.uid, String(b.house), name) : await accounts.create(who.uid, houseName, name);
+      if (r.error) return bad(r.error);
+      if (b.house) { await houseOf(r.house).setName(r.k, name); await houseOf(r.house).kick(r.k); }
+      else await houseOf(r.house).start(houseName, name);
+      r.uid = who.uid;
+    }
+    // 換一組新的登入狀態，舊的作廢
+    if (who) await accounts.signOut(who.uid, who.sid);
+    return json({ ok: true }, { headers: { 'Set-Cookie': setCookie(COOKIE, await accounts.newSession(r.uid, device(ua)), 180 * 86400) } });
+  }
+
+  const api = path.startsWith('/api/') || path.startsWith('/_blob/');
+  if (!who) return api ? text('Unauthorized', 401) : loginPage(req);
+  if (!who.house) return api ? text('Unauthorized', 401) : go('/join');
+
+  /* ---------- 以下都已確認屬於 who.house，家庭編號不接受瀏覽器指定 ---------- */
+  const house = houseOf(who.house), admin = who.role === 'admin', me = { k: who.k, role: who.role, sid: who.sid };
+
+  if (path === '/api/me') return json({ k: who.k, role: who.role });
+  if (path === '/api/ws') {
     if (req.headers.get('Upgrade') !== 'websocket') return new Response('Expected WebSocket', { status: 426 });
-    return house.fetch(req);
+    const inner = new Request(req);
+    inner.headers.set('x-who', JSON.stringify(me));
+    return house.fetch(inner);
   }
-  if (url.pathname === '/api/photo' && req.method === 'POST') {
-    if (foreign) return new Response('Forbidden', { status: 403 });
+  if (path === '/api/photo' && post) {
     const type = req.headers.get('Content-Type') || '';
-    if (!PHOTO_TYPES.test(type)) return new Response('只能上傳照片', { status: 415 });
-    if (+(req.headers.get('Content-Length') || 0) > MAX_PHOTO) return new Response('照片太大', { status: 413 });
-    const body = await req.arrayBuffer();
-    if (!body.byteLength || body.byteLength > MAX_PHOTO) return new Response('照片太大', { status: 413 });
-    return Response.json({ id: await house.putPhoto(type, body) });
+    if (!PHOTO_TYPES.test(type)) return text('只能上傳照片', 415);
+    if (+(req.headers.get('Content-Length') || 0) > MAX_PHOTO) return text('照片太大', 413);
+    const data = await req.arrayBuffer();
+    if (!data.byteLength || data.byteLength > MAX_PHOTO) return text('照片太大', 413);
+    const r = await house.putPhoto(type, data);
+    return r.error ? text(r.error, 409) : json(r);
   }
-  if (url.pathname.startsWith('/_blob/')) {
-    const p = await house.getPhoto(url.pathname.slice(7));
-    return p ? new Response(p.data, { headers: { 'Content-Type': p.type, 'Cache-Control': 'private, max-age=31536000, immutable' } }) : new Response('找不到照片', { status: 404 });
+  if (path.startsWith('/_blob/')) {
+    const p = await house.getPhoto(path.slice(7));
+    return p ? new Response(p.data, { headers: { 'Content-Type': p.type, 'Cache-Control': 'private, max-age=86400' } }) : text('找不到照片', 404);
   }
-  if (api) return new Response('Not found', { status: 404 });
+
+  if (path === '/api/family') {
+    const f = await accounts.family(who.house);
+    return json({
+      k: who.k, role: who.role, name: f.name, sid: who.sid,
+      seats: f.seats.map(x => admin || x.k === who.k ? x : { ...x, email: null }), // 只有管理員看得到別人的 Email
+      invites: admin ? f.invites : f.invites.map(x => ({ ...x, email: null })),
+      sessions: await accounts.sessions(who.uid),
+      invitedTo: (await accounts.invitesFor(who.uid)).filter(i => i.house !== who.house).map(i => i.houseName),
+    });
+  }
+  if (path === '/api/session/end' && post) {
+    const sid = String((await body()).sid || '');
+    await accounts.signOut(who.uid, sid);
+    await house.kickSession(sid);
+    return json({ ok: true });
+  }
+  if (path === '/api/leave' && post) {
+    const r = await accounts.remove(who.house, who.k);
+    if (r.error) return bad(r.error);
+    await house.forgetMember(who.k);
+    return json({ ok: true }, { headers: { 'Set-Cookie': setCookie(COOKIE, '', 0) } });
+  }
+
+  if (path.startsWith('/api/admin/')) {
+    if (!admin) return bad('只有管理員可以這樣做。', 403);
+    if (path === '/api/admin/export') return json({ choresify: 1, docs: await house.exportFor(me) }, { headers: { 'Content-Disposition': 'attachment; filename="choresify-backup.json"', 'Cache-Control': 'no-store' } });
+    if (!post) return text('Not found', 404);
+    if (path === '/api/admin/import' && +(req.headers.get('Content-Length') || 0) > MAX_IMPORT) return bad('檔案太大。', 413);
+    const b = await body(), k = String(b.k || '');
+    if (path === '/api/admin/import') return Array.isArray(b.docs) ? json(await house.importFor(me, b.docs)) : bad('檔案格式不對。');
+    if (path === '/api/admin/rename') {
+      const name = clean(b.name, 30);
+      if (!name) return bad('請填家庭名稱。');
+      await accounts.rename(who.house, name);
+      await house.rename(name);
+      return json({ ok: true });
+    }
+    if (path === '/api/admin/invite') { // 給 k 是邀請名單上已有的成員，沒給就新增一位
+      const email = clean(b.email, 200).toLowerCase(), role = b.device ? 'child' : b.role, name = clean(b.name);
+      if (!b.device && !EMAIL.test(email)) return bad('Email 格式不對。');
+      if (!ROLES.includes(role)) return bad('身分不對。');
+      if (k ? !KEYS.includes(k) || k === who.k || !(await house.names())[k] : !name) return bad(k ? '找不到這位成員。' : '請填對方的名稱。');
+      if (!b.device && await accounts.known(who.house, email, k)) return bad('這個 Email 已經加入或邀請過了。');
+      const seat = k || await house.addMember(name);
+      if (!seat) return bad(`一個家庭最多 ${KEYS.length} 位成員。`);
+      const r = await accounts.invite(who.house, seat, role, b.device ? null : email);
+      return json({ ...r, k: seat });
+    }
+    if (path === '/api/admin/uninvite') { await accounts.cancelInvite(who.house, k); return json({ ok: true }); }
+    if (path === '/api/admin/role') {
+      const r = await accounts.setRole(who.house, k, b.role);
+      if (r.error) return bad(r.error);
+      await house.kick(k);
+      return json(r);
+    }
+    if (path === '/api/admin/remove') {
+      if (!KEYS.includes(k) || k === who.k) return bad('找不到這位成員。');
+      const r = await accounts.remove(who.house, k);
+      if (r.error) return bad(r.error);
+      await house.forgetMember(k);
+      return json(r);
+    }
+    if (path === '/api/admin/delete-house') {
+      if (b.confirm !== '刪除') return bad('請輸入「刪除」來確認。');
+      await accounts.removeHouse(who.house);
+      await house.destroy();
+      return json({ ok: true }, { headers: { 'Set-Cookie': setCookie(COOKIE, '', 0) } });
+    }
+  }
+  if (api) return text('Not found', 404);
   return env.ASSETS.fetch(req);
 }
 
@@ -92,79 +199,7 @@ export default {
     out.headers.set('X-Frame-Options', 'DENY');
     out.headers.set('X-Robots-Tag', 'noindex');
     out.headers.set('Referrer-Policy', 'same-origin');
+    out.headers.set('Strict-Transport-Security', 'max-age=31536000');
     return out;
   },
 };
-
-/* ---------- 共用資料（一個家一個 Durable Object） ---------- */
-export class House extends DurableObject {
-  constructor(ctx, env) {
-    super(ctx, env);
-    this.sql = ctx.storage.sql;
-    this.sql.exec(`CREATE TABLE IF NOT EXISTS docs (col TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (col, id));
-      CREATE TABLE IF NOT EXISTS photos (id TEXT PRIMARY KEY, type TEXT NOT NULL, data BLOB NOT NULL, at INTEGER NOT NULL);
-      CREATE TABLE IF NOT EXISTS tries (ip TEXT PRIMARY KEY, n INTEGER NOT NULL, since INTEGER NOT NULL);`);
-    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
-  }
-
-  // 每個 IP 15 分鐘內最多試 10 次
-  mayTry(ip) {
-    const now = Date.now();
-    this.sql.exec('DELETE FROM tries WHERE since < ?', now - 15 * 60e3);
-    this.sql.exec('INSERT INTO tries VALUES (?, 1, ?) ON CONFLICT(ip) DO UPDATE SET n = n + 1', ip, now);
-    return this.sql.exec('SELECT n FROM tries WHERE ip = ?', ip).one().n <= 10;
-  }
-  clearTries(ip) { this.sql.exec('DELETE FROM tries WHERE ip = ?', ip); }
-
-  putPhoto(type, data) {
-    const id = crypto.randomUUID();
-    this.sql.exec('INSERT INTO photos VALUES (?, ?, ?, ?)', id, type, data, Date.now());
-    return id;
-  }
-  getPhoto(id) { return this.sql.exec('SELECT type, data FROM photos WHERE id = ?', id).toArray()[0] || null; }
-
-  fetch() {
-    const [client, server] = Object.values(new WebSocketPair());
-    this.ctx.acceptWebSocket(server);
-    const cutoff = new Date(Date.now() - KEEP_DAYS * 864e5).toISOString().slice(0, 10), docs = [];
-    for (const r of this.sql.exec('SELECT col, id, data FROM docs')) {
-      const data = JSON.parse(r.data);
-      if (!DATED.has(r.col) || !(data.date < cutoff)) docs.push([r.col, r.id, data]);
-    }
-    server.send(JSON.stringify({ t: 'hello', docs }));
-    return new Response(null, { status: 101, webSocket: client });
-  }
-
-  webSocketMessage(ws, raw) {
-    let n;
-    try {
-      const m = JSON.parse(raw);
-      n = m.n;
-      const change = this.write(m);
-      // 先廣播再回覆，寫入完成時送出者的畫面資料已經是新的
-      if (change) for (const s of this.ctx.getWebSockets()) try { s.send(JSON.stringify(change)); } catch {}
-      ws.send(JSON.stringify({ t: 'ok', n }));
-    } catch (e) {
-      ws.send(JSON.stringify({ t: 'err', n, msg: String(e?.message || e) }));
-    }
-  }
-
-  write({ op, col, id, data }) {
-    if (!COLLECTIONS.has(col) || typeof id !== 'string' || !id || id.length > 200) throw Error('bad path');
-    if (op === 'delete') {
-      this.sql.exec('DELETE FROM docs WHERE col = ? AND id = ?', col, id);
-      return { t: 'del', col, id };
-    }
-    if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('bad data');
-    const old = this.sql.exec('SELECT data FROM docs WHERE col = ? AND id = ?', col, id).toArray()[0];
-    if (op === 'create' && old) return null; // 匯入時不覆蓋已有的資料
-    if (op === 'update') {
-      if (!old) throw Error('not found');
-      data = { ...JSON.parse(old.data), ...data };
-    } else if (op !== 'set' && op !== 'create') throw Error('bad op');
-    const text = JSON.stringify(data);
-    if (text.length > MAX_DOC) throw Error('too large');
-    this.sql.exec('INSERT INTO docs VALUES (?, ?, ?) ON CONFLICT(col, id) DO UPDATE SET data = excluded.data', col, id, text);
-    return { t: 'set', col, id, data };
-  }
-}

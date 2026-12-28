@@ -5,9 +5,11 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "import": "node scripts/import.mjs"
+    "test": "node --test test/app.test.mjs"
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
+    "miniflare": "5.20261217.1",
     "wrangler": "^4.177.0"
   }
 }

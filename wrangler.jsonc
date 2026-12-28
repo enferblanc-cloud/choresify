@@ -5,9 +5,11 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": false,
-  // Worker 先執行，沒有輸入家庭密碼就拿不到任何頁面
+  // GOOGLE_CLIENT_ID 設在 Cloudflare 後台；沒有這行，每次部署都會把它刪掉
+  "keep_vars": true,
+  // Worker 先執行，沒有登入就拿不到任何頁面
   "assets": { "directory": "./web/", "binding": "ASSETS", "run_worker_first": true },
-  "durable_objects": { "bindings": [{ "name": "HOUSE", "class_name": "House" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["House"] }],
+  "durable_objects": { "bindings": [{ "name": "HOUSE", "class_name": "House" }, { "name": "ACCOUNTS", "class_name": "Accounts" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["House"] }, { "tag": "v2", "new_sqlite_classes": ["Accounts"] }],
   "observability": { "enabled": true }
 }

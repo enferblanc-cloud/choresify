@@ -1,0 +1,112 @@
+// 誰能看、誰能改。所有規則都在伺服器執行，瀏覽器送來的「誰做的」一律不採信。
+export const KEYS = ['a', 'b', 'c', 'd', 'e', 'f'];
+export const ROLES = ['admin', 'adult', 'child'];
+export const COLLECTIONS = new Set(['meta', 'prefs', 'tasks', 'log', 'msgs', 'nudges', 'kudos', 'pets', 'petlog', 'kids', 'kidlog', 'xp', 'checkin', 'stickers']);
+// 記錄「誰」的欄位
+export const AUTHOR = { log: 'by', petlog: 'by', kidlog: 'by', checkin: 'by', stickers: 'by', msgs: 'from', kudos: 'from', nudges: 'from' };
+
+const deny = (msg = '沒有權限') => { throw Error(msg); };
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+
+export function visible(who, col, id, d) {
+  if (col === 'prefs') return id === who.k;
+  if (d.priv && d.priv !== who.k) return false;
+  return !(who.role === 'child' && (col === 'kids' || col === 'kidlog' || d.adult));
+}
+
+// 新加進清單的項目，一律記成送出的人
+const signed = (list, old, k) => {
+  if (!Array.isArray(list)) return [];
+  const had = new Set((old || []).map(x => JSON.stringify(x)));
+  return list.map(x => isObj(x) && !had.has(JSON.stringify(x)) ? { ...x, by: k } : x);
+};
+
+function members(who, old, d) {
+  if (!old) deny();
+  const admin = who.role === 'admin', out = { ...old, push: { ...old.push } };
+  if (admin && isObj(d.features)) out.features = Object.fromEntries(['pets', 'kids', 'photos'].map(f => [f, d.features[f] ?? old.features?.[f]]).filter(([, v]) => typeof v === 'boolean'));
+  for (const k of KEYS) {
+    const name = typeof d[k]?.name === 'string' && d[k].name.trim().slice(0, 20);
+    if (name && (admin || k === who.k)) out[k] = { name };
+  }
+  if (typeof d.push?.[who.k] === 'boolean') out.push[who.k] = d.push[who.k];
+  return out;
+}
+
+function childTask(k, old, d) {
+  if (!old) {
+    if (d.req) deny();
+    return { ...d, owners: [k] };
+  }
+  if (old.cby === k && !old.req) {
+    if (d.req || (d.owners || []).some(o => o !== k && !(old.owners || []).includes(o))) deny();
+    return d;
+  }
+  const mine = old.req?.to === k, ok = new Set(['done', 'doneBy', 'doneAt', 'prog', 'subs', 'reqlog', 'owners', 'req', ...(mine ? ['due', 'time', 'loc'] : [])]);
+  for (const f of new Set([...Object.keys(old), ...Object.keys(d)])) if (!same(old[f], d[f]) && !ok.has(f)) deny();
+  if (!same(old.req, d.req) && !(mine && !d.req)) deny();
+  const was = old.owners || [], now = d.owners || [], may = new Set([...was, k, ...(mine ? [old.req.from] : [])]);
+  if (now.some(o => !may.has(o)) || (!mine && was.some(o => o !== k && !now.includes(o)))) deny();
+  return d;
+}
+
+function task(who, old, d) {
+  const k = who.k;
+  d.cby = old ? old.cby : k;
+  if (d.cby === undefined) delete d.cby;
+  d.prog = signed(d.prog, old?.prog, k);
+  d.reqlog = signed(d.reqlog, old?.reqlog, k);
+  if (d.doneBy && d.doneBy !== old?.doneBy) d.doneBy = k;
+  if (isObj(d.req) && !same(d.req, old?.req)) d.req = { ...d.req, from: k };
+  if (d.priv) { d.owners = [k]; d.req = null; }
+  return who.role === 'child' ? childTask(k, old, d) : d;
+}
+
+// 回傳真正要存的內容；不允許就丟出錯誤。old 是現有內容，next 是套用變更後的完整內容。
+export function checkWrite(who, col, id, old, next) {
+  const k = who.k, child = who.role === 'child', author = AUTHOR[col];
+  if (old && !visible(who, col, id, old)) deny('not found');
+  if (col === 'meta') return id === 'members' ? members(who, old, next) : deny();
+  if (col === 'prefs' || col === 'xp') return id === k ? next : deny();
+  if (child && (col === 'kids' || col === 'kidlog' || col === 'pets')) deny();
+  const d = { ...next };
+  // 私人與否在建立時決定，之後不能改
+  if (old ? (old.priv || null) !== (d.priv || null) : d.priv && d.priv !== k) deny();
+  if (author) {
+    if (!old) d[author] = k;
+    else if (old[author] !== k) {
+      for (const f of new Set([...Object.keys(old), ...Object.keys(d)])) if (!same(old[f], d[f]) && f !== 'seen' && f !== 'pin') deny();
+    } else d[author] = k;
+    if (col === 'checkin' && !id.startsWith(k + '_')) deny();
+  }
+  return col === 'tasks' ? task(who, old, d) : d;
+}
+
+export function checkDelete(who, col, id, old) {
+  if (!old) return;
+  if (!visible(who, col, id, old)) deny('not found');
+  if (col === 'meta' || col === 'xp' || col === 'prefs') deny();
+  if (who.role !== 'child') { if (col === 'msgs' && old.from !== who.k && who.role !== 'admin') deny(); return; }
+  if (AUTHOR[col] ? old[AUTHOR[col]] === who.k : col === 'tasks' && old.cby === who.k) return;
+  deny();
+}
+
+// 成員離開後，把留下來的紀錄和這個人脫鉤。回傳 null 代表整筆刪除。
+export function forget(k, col, id, d) {
+  if (d.priv === k || (col === 'prefs' && id === k)) return null;
+  if (['xp', 'checkin', 'stickers'].includes(col) && (id === k || d.by === k)) return null;
+  if (col === 'meta') {
+    const out = { ...d, push: { ...d.push }, nick: { ...d.nick } };
+    delete out[k]; delete out.push[k]; delete out.nick[k];
+    return out;
+  }
+  if (col === 'prefs') { const nick = { ...d.nick }; delete nick[k]; return { ...d, nick }; }
+  const swap = v => v === k ? 'gone' : v, out = { ...d };
+  for (const f of ['by', 'from', 'to', 'to2', 'for', 'cby', 'doneBy']) if (f in out) out[f] = swap(out[f]);
+  if (Array.isArray(out.owners)) out.owners = out.owners.filter(o => o !== k);
+  if (out.req && (out.req.from === k || out.req.to === k)) out.req = null;
+  if (Array.isArray(out.subs)) out.subs = out.subs.map(s => s.owner === k ? { ...s, owner: '' } : s);
+  for (const f of ['prog', 'reqlog']) if (Array.isArray(out[f])) out[f] = out[f].map(x => ({ ...x, by: swap(x.by), ...(x.to ? { to: swap(x.to) } : {}) }));
+  return out;
+}

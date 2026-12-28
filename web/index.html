@@ -973,14 +973,17 @@ function todayView(){
     const open=items.filter(t=>!own(t).length&&!dayDone(t)).sort(ord);
     if(open.length)h+=`<button class="hint" data-a="goOpen" data-id="">${I('question','in')}<span>${open.length} 件沒人負責</span><b>›</b></button>`;
   }else{
-    const shown=new Set();
+    // 自己的家務在「我的」已經看得到，所以排最後；一起負責的仍算在自己這組
+    const shown=new Set();let mineH='';
     for(const k of [me,...os]){
       const l=tasks.filter(t=>mineT(t,k)&&!shown.has(t.id)&&(showToday(t)||(isTodayItem(t)&&dayDone(t)))).sort(ord);l.forEach(t=>shown.add(t.id));
       const todo=l.filter(showToday),dn=log.filter(x=>x.date===today()&&x.by===k).length;
-      h+=`<div class="who-h"><span class="dot" style="background:${col(k)};width:16px;height:16px"></span>${k===me?'我':esc(nm(k))}<small>${todo.length||'✓'}</small></div>`+(todo.length?`<div class="gg L${look}">${todo.map(t=>gbtn(t,k===me?'mine':'theirs')).join('')}</div>`:'');
+      const g=`<div class="who-h"><span class="dot" style="background:${col(k)};width:16px;height:16px"></span>${k===me?'我':esc(nm(k))}<small>${todo.length||'✓'}</small></div>`+(todo.length?`<div class="gg L${look}">${todo.map(t=>gbtn(t,k===me?'mine':'theirs')).join('')}</div>`:'');
+      if(k===me)mineH=g;else h+=g;
     }
     const open=items.filter(t=>!own(t).length&&!dayDone(t)).sort(ord);
     if(open.length)h+=`<div class="who-h"><span class="dot" style="background:var(--acc);width:16px;height:16px"></span>沒人負責<small>${open.length}</small></div>`+`<div class="gg L${look}">${open.map(t=>gbtn(t,'open')).join('')}</div>`;
+    h+=mineH;
   }
   if(!tasks.length)h+=`<div class="big">${btn('presets','',E('basket')+'挑選家務','pk')}${btn('addNew','',E('edit')+'自訂家務','')}</div>`;
   return h;

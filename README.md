@@ -3,6 +3,7 @@
 給家人共用的家務分工網頁：認領家務、看見彼此的進度、互相提醒與道謝。每個家庭的資料各自獨立，每位成員用自己的 Google 帳號登入。
 
 - `web/index.html`：整個介面，沒有建置步驟
+- `web/paint.js`：首頁的手繪插畫（小屋、家人、寵物），用程式畫，在背景執行；改了畫法要把 `index.html` 的 `ART_V` 加一
 - `web/runtime.js`：把頁面的資料庫與照片介面接到 Worker（在 claude.ai 上不作用）
 - `src/index.js`：Cloudflare Worker，處理登入、邀請與所有網址
 - `src/google.js`：Google 登入

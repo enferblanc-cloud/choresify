@@ -151,14 +151,13 @@ function human(k,kid,part,nt){seed=80+(kid?+k:k.charCodeAt(0));const l=layer(34,
 // 頭像：臉放大，後面刷一塊底色
 function face(type,k){seed=90+ +k;const l=layer(40,40,5),{x}=l,all=()=>true;fill(x,null,[0,0,40,40],type==='dog'?['#a9cdb4','#92bda4','#bcd8bf']:type==='kid'?['#b9d6e4','#a3c6d8','#d2e5ea']:['#f5c9b6','#f0b7a6','#f9dcc6'],90,6,22,-.4);
   x.translate(20,type==='dog'?22:21);x.scale(1.5,1.5);if(type==='kid'){x.translate(-15,-16);person(x,k,true,all)}else{x.translate(type==='dog'?-30:-24,-11.500);drawPet(x,type,k,all)}return finish(l,{wob:.3,relief:.25,mask:edge(40,40,9,1.4,1)})}
-function pill(w,nt){seed=w;const l=layer(w,28,3),{x}=l;fill(x,null,[0,0,w,28],nt?['#fff6df','#fbeecf','#fffaf0']:['#fdf8ee','#f8efe0','#fffdf6'],w*1.1,5,22,.03);return finish(l,{wob:.4,relief:.8,grain:5,mask:edge(w,28,12.500,1.1,.9)})}
 // 進度圈：底和「全部完成」的一圈分開畫，頁面只露出完成的部分，記一次家務就能立刻更新
 function ring(full,nt){seed=5;const l=layer(84,84,3),{x}=l;
   const arc=(cols,w)=>{for(let t=0;t<6.29;t+=.045)stroke(x,42+Math.cos(t)*33,42+Math.sin(t)*33,t+1.57,11,w,pick(cols),{a:.8,bend:-.45,dry:.08})};
   if(full)arc(nt?['#ffc94d','#ffd76f','#fbb93c']:['#3f7a5f','#4c8a6b','#38705a'],8);
   else{x.save();x.beginPath();x.arc(42,42,31,0,7);x.clip();fill(x,null,[8,8,68,68],nt?['#fbf1ff','#efe4fb','#fff8f2']:['#d3e3cf','#c4dac8','#e1ebd6'],80,6,24,-.2,{a:.8});x.restore();arc(nt?['#b9aeea','#c8bdf0']:['#a9cfc5','#b9d9cc','#9dc6bf'],7)}
   return finish(l,{wob:.6,relief:.6})}
-const KIND={scene,sun,tree,cloud,pet,human,face,pill,ring};
+const KIND={scene,sun,tree,cloud,pet,human,face,ring};
 return{draw:async([kind,...a])=>{const c=KIND[kind](...a);return c.convertToBlob?c.convertToBlob({type:'image/webp',quality:.92}):new Promise(ok=>c.toBlob(ok,'image/webp',.92))}};
 })();
 if(typeof document==='undefined')onmessage=async e=>{try{postMessage({key:e.data.key,blob:await GOUACHE.draw(e.data.args)})}catch(x){postMessage({key:e.data.key,error:String(x)})}};

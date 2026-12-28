@@ -37,7 +37,6 @@ h1{font-size:22px;line-height:1.3;margin:0;white-space:nowrap;overflow:hidden;te
 .hb{background:var(--card);box-shadow:0 2px 0 var(--line);min-height:40px;font-size:15px;padding:0 12px;display:inline-flex;align-items:center;gap:6px}
 .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
 .hb .svg{width:23px;height:23px}</style>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="gxr" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".09 .16" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.2" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="gxs"><feTurbulence type="fractalNoise" baseFrequency=".2" numOctaves="2" seed="2"/><feDisplacementMap in="SourceGraphic" scale="1.5" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <header><div class="in">
   <h1><svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg> <span id="homeName">Choresify<span class="sub"> 家務分工</span></span></h1>
   <div style="display:flex;gap:6px;flex:none"><button class="hb" id="whoBtn"><span class="dot" id="whoDot" style="background:#fff"></span><span id="whoName">我是誰</span></button><button class="hb bellb" id="bellBtn" data-a="notif" data-id="" aria-label="通知"><svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i id="bellN" hidden></i></button><button class="hb" data-tab="board" aria-label="留言板"><svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-6 4z"/></svg></button><button class="hb" id="setBtn" aria-label="設定"><svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div>
@@ -275,10 +274,9 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .glow{animation:glow 4s ease-in-out infinite}@keyframes glow{50%{opacity:.75}}
 .cf{animation:fall 3.2s linear infinite}@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(190px) rotate(540deg)}}
 .art{position:relative;margin-top:10px;min-height:250px;color:#fff}
-.art:not(:has(.scene)){border-radius:28px;background:linear-gradient(var(--s1),var(--s2))}.art.morning{--s1:#eda6a0;--s2:#fae0c4}.art.noon{--s1:#9acbd8;--s2:#f3efd8}.art.dusk{--s1:#e08f7c;--s2:#fbdaa4}.art.night{--s1:#4a55a6;--s2:#e3b3ca}.art.night .abig{filter:none}
+.art:not(:has(.scene)){border-radius:28px;background:linear-gradient(var(--s1),var(--s2))}.art.morning{--s1:#eda6a0;--s2:#fae0c4}.art.noon{--s1:#9acbd8;--s2:#f3efd8}.art.dusk{--s1:#e08f7c;--s2:#fbdaa4}.art.night{--s1:#4a55a6;--s2:#e3b3ca}
 .wave{transform-box:view-box;animation:wave 9s ease-in-out infinite}@keyframes wave{0%,76%,100%{transform:rotate(0)}82%,90%{transform:rotate(-128deg)}86%,94%{transform:rotate(-100deg)}}
 .face{width:68px;height:68px;margin:-2px;flex:none;display:block;border-radius:18px}span.face{background:var(--line)}
-.gxi{width:19px;height:19px;filter:url(#gxs)}.abig{filter:url(#gxr)}
 .scene{position:absolute;inset:0;width:100%;height:100%;display:block}
 .art-t{position:relative;padding:18px 18px 0;max-width:62%;text-shadow:0 1px 8px #0005}
 .art.day{color:#3d405b}.art.day .art-t{text-shadow:0 1px 10px #fff8}
@@ -288,7 +286,7 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .aring{position:absolute;left:12px;bottom:12px;width:86px;height:86px}
 .aring svg{width:100%;height:100%}
 .aring div{position:absolute;inset:0;display:grid;place-items:center;align-content:center;text-align:center;font-size:11px;color:var(--onacc);line-height:1.1}
-.aring b{display:block;font-size:20px;filter:url(#gxs)}.art.short .aring b{font-size:18px}
+.aring b{display:block;font-size:22px;line-height:1}.art.short .aring b{font-size:18px}
 .hint{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:14px;border-radius:18px;background:light-dark(#fcf1dc,#6b5a78);text-align:start;padding:0 16px;font-size:15px}
 .hint span{flex:1}.hint b{color:var(--mid)}.hint.ok{background:var(--okbg)}.hint.ok b{color:var(--ok)}
 .drow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}.drow:first-child{border:0}
@@ -332,10 +330,6 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .gb.gc2 .gm{color:var(--ik)}.gb.gc2 .gd{top:16px;left:auto;right:16px}
 .gb.gc2.late{box-shadow:inset 0 0 0 3px var(--bad)}
 .cdots{display:flex;gap:5px;margin-top:2px}.cdots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ik);opacity:.9}
-.gstrip{display:flex;gap:6px;margin-top:6px}
-.gp{display:inline-flex;align-items:center;gap:4px;min-height:29px;background:#fdf8ee;color:var(--onacc);border-radius:999px;padding:3px 11px;font-size:13px;text-shadow:none}
-.gstrip{width:max-content}.gp,.gp>*{flex:none}.gp b{font-size:15px}
-.xpb{display:inline-block;width:26px;height:7px;border-radius:9px;background:#3d405b33;overflow:hidden}.xpb i{display:block;height:100%;background:#3d405b}.gp:last-child .xpb i{background:#eeb04a}
 .stg{position:absolute;right:12px;bottom:10px;display:flex;align-items:center;gap:6px;background:#fff9;color:var(--onacc);border-radius:999px;padding:3px 10px;font-size:12px}
 .stg>i{display:block;width:54px;height:6px;border-radius:9px;background:#0002;overflow:hidden}.stg>i i{display:block;height:100%;background:#f2cc8f}
 .gb.last{animation:glow2 1.4s ease-in-out infinite}.gb.near .gr{animation:glow3 1.4s ease-in-out infinite;border-radius:50%}
@@ -941,9 +935,6 @@ function sceneSvg(h,done){
   if(!wait)return artLast=art.get(['scene',W,T,st].join('|'))?out:'';
   return artLast||''; // 還沒畫好：先用上一張，第一次則是素色的天空（.art 的漸層）
 }
-const GICON={flame:'<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 1c-.5-4 2-5 2-8 2 1 2.500 2 3 3 1-2 1.500-5 1-8z" fill="#d9533a"/><path d="M12 11c.5 2 3 3 3 6a3 3 0 0 1-6 0c0-2 2-3 3-6z" fill="#f6b843"/>',shield:'<path d="M12 3l7 2.500v6c0 5-3.500 8-7 9.500-3.500-1.500-7-4.500-7-9.500v-6z" fill="#9cc7ac" stroke="#4f8a6e" stroke-width="1.8"/>',house:'<path d="M5 11v9.500h14V11" fill="#f0a593" stroke="#b9442f" stroke-width="1.8"/><path d="M2.500 12L12 3.500 21.500 12" fill="#f0a593" stroke="#b9442f" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 20.500v-5q2-2 4 0v5z" fill="#b9442f"/>'};
-const gi=n=>`<svg class="gxi" viewBox="0 0 24 24" aria-hidden="true">${GICON[n]}</svg>`;
-const pillBg=w=>{const h=new Date().getHours(),u=artUrl('pill',w,artTime(h)==='night'?1:'');return u?`style="background:url(${u}) center/100% 100% no-repeat"`:''};
 function ringArt(pct,night){const n=night?1:'',a=artUrl('ring','',n),b=artUrl('ring',1,n),C=2*Math.PI*33;
   return a&&b?`<svg viewBox="0 0 84 84" aria-hidden="true"><mask id="rgm"><circle cx="42" cy="42" r="33" fill="none" stroke="#fff" stroke-width="15" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 42 42)"/></mask><image href="${a}" width="84" height="84"/><image href="${b}" width="84" height="84" mask="url(#rgm)"/></svg>`
    :`<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="33" fill="#e1ebd6" stroke="#b9d9cc" stroke-width="8"/><circle cx="42" cy="42" r="33" fill="none" stroke="#3f7a5f" stroke-width="8" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 42 42)"/></svg>`}
@@ -959,7 +950,7 @@ function todayView(){
   const ci=todayMode==='me'?(checkedIn(me)?1:0):MK().filter(checkedIn).length;
   const done=log.filter(l=>l.date===today()&&(todayMode==='me'?l.by===me:true)).length+ci,tot=done+remain,pct=tot?done/tot:1;
   const hr=dt.getHours(),greet=hr<5?'夜深了':hr<11?'早安':hr<14?'午安':hr<18?'午後好':'晚安';
-  let h=`<div class="art ${artTime(hr)} ${hr<6||hr>=20?'':'day'} ${look!=='a'?'short':''}">${sceneSvg(hr,tot&&done===tot)}<div class="art-t"><div class="abig">${tot===done?(tot?'完成！':'放假'):`${tot-done}<small> 件</small>`}</div>${gameStrip()}</div>
+  let h=`<div class="art ${artTime(hr)} ${hr<6||hr>=20?'':'day'} ${look!=='a'?'short':''}">${sceneSvg(hr,tot&&done===tot)}<div class="art-t"><div class="abig">${tot===done?(tot?'完成！':'放假'):`${tot-done}<small> 件</small>`}</div></div>
    <div class="aring">${ringArt(pct,artTime(hr)==='night')}<div><b>${done}/${tot}</b></div></div></div>`;
   h+=`<div class="mode"><button data-a="tmode" data-id="me" aria-pressed="${todayMode==='me'}">我的</button><button data-a="tmode" data-id="all" aria-pressed="${todayMode==='all'}">全家</button></div>`;
 
@@ -1571,7 +1562,7 @@ function streakOf(k){
   return{n,rest:!used.has(weekStart(d0))};
 }
 const xpOf=k=>xp.find(x=>x.id===k)?.n||0;
-const lvlOf=n=>Math.floor(Math.sqrt(n/3))+1,lvlAt=L=>3*(L-1)*(L-1);
+const lvlOf=n=>Math.floor(Math.sqrt(n/3))+1;
 function chime(fin){if(!soundOn)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;
   (fin?[784,988,1319]:[880,1175]).forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(actx.destination);
     const s=t+i*.09;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.16,s+.015);g.gain.exponentialRampToValueAtTime(.001,s+.35);o.start(s);o.stop(s+.4)})}catch(e){}}
@@ -1609,12 +1600,6 @@ function stickerBook(){
   return `<h2>${I('star','h')} 貼紙收藏</h2><p class="note">做家務時偶爾會掉出貼紙。</p>`+ks.map(k=>{const got=new Map();for(const s of stickers.filter(x=>x.by===k))got.set(s.k,(got.get(s.k)||0)+1);
     return `<div class="wb"><div class="who-h" style="margin:0 0 8px"><span class="dot" style="background:${col(k)};width:14px;height:14px"></span>${k===me?'我':esc(nm(k))}<small>${got.size}/${STK.length}</small></div><div class="stkg">${STK.map((s,i)=>`<span title="${esc(s[0])}">${stickerSvg(i,got.has(i))}${got.get(i)>1?`<b>×${got.get(i)}</b>`:''}</span>`).join('')}</div></div>`}).join('');
 }
-function gameStrip(){
-  const s=streakOf(me),L=lvlOf(xpOf(me)),x=xpOf(me),nx=lvlAt(L+1),pv=lvlAt(L);
-  return `<div class="gstrip"><span class="gp" ${pillBg(72)} title="連續天數">${gi('flame')}<b>${s.n}</b>${s.rest?gi('shield'):''}</span><span class="gp" ${pillBg(88)} title="等級">Lv<b>${L}</b><i class="xpb"><i style="width:${Math.min(100,(x-pv)/(nx-pv)*100)}%"></i></i></span>${stageBar()}</div>`;
-}
-function stageBar(){const s=stageInfo();if(s.next==null)return `<span class="gp" ${pillBg(80)} title="小屋">${gi('house')}<b>MAX</b></span>`;
-  return `<span class="gp" ${pillBg(80)} title="小屋升級">${gi('house')}<i class="xpb"><i style="width:${(s.n-s.prev)/(s.next-s.prev)*100}%;background:#f2cc8f"></i></i></span>`}
 $('stkOk').onclick=()=>$('stkD').close();
 
 /* ---------- 身分與設定 ---------- */

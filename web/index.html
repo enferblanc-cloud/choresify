@@ -283,7 +283,7 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .greet{font-size:15px;font-weight:bold;opacity:.95}
 .abig{font-size:32px;font-weight:bold;line-height:1.1;margin:2px 0}
 .asub{font-size:14px;opacity:.9}
-.aring{position:absolute;left:50%;top:18px;width:88px;height:88px;transform:translateX(-50%)}
+.aring{position:absolute;left:12px;bottom:12px;width:86px;height:86px}
 .aring svg{width:100%;height:100%}
 .aring div{position:absolute;inset:0;display:grid;place-items:center;align-content:center;text-align:center;font-size:11px;color:var(--onacc);line-height:1.1}
 .aring b{display:block;font-size:22px;line-height:1}.art.short .aring b{font-size:18px}
@@ -298,7 +298,7 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .bellb{position:relative;width:40px;padding:0;justify-content:center}
 .bellb i{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:999px;background:#5f627d;color:#fff;font-size:12px;font-style:normal;display:grid;place-items:center;padding:0 5px}
 .bellb i[hidden]{display:none}.bellb.hot i{background:var(--b)}.bellb.hot{color:var(--hot)}
-.abig{font-size:46px!important;line-height:1!important}.abig small{font-size:20px}.art .abig.fin{font-size:32px!important}
+.abig{font-size:46px!important;line-height:1!important}.abig small{font-size:20px}
 .art-t{padding-top:22px!important}
 .who-h small{background:var(--card);border-radius:999px;padding:0 10px;font-weight:bold;color:var(--ink)!important}
 .gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:12px}
@@ -317,7 +317,7 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .gm .svg{width:20px;height:20px;stroke-width:3.2}
 .gb.bye{animation:bye .38s ease-in forwards}@keyframes bye{to{transform:scale(.5);opacity:0}}
 .gb.bump .gr{animation:burst .45s}
-.art.short{min-height:190px}.art.short .aring{width:70px;height:70px;top:12px}.art.short .abig{font-size:38px!important}.art.short .abig.fin{font-size:30px!important}.art.short .art-t{padding-top:16px!important}
+.art.short{min-height:190px}.art.short .aring{width:68px;height:68px;bottom:8px}.art.short .abig{font-size:38px!important}.art.short .art-t{padding-top:16px!important}
 .gg.Lb{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px;margin-top:18px}
 .gb.gb2{background:transparent;box-shadow:none;min-height:0;padding:0;gap:6px}
 .gb.gb2 .gr{width:96px;height:96px}.gb.gb2 .gr .ic{width:76px;height:76px}.gb.gb2 .gr .ic .svg{width:46px;height:46px}
@@ -912,7 +912,7 @@ function sceneSvg(h,done){
   const kd=feat('kids')&&!isChild()?kids.slice(0,4):[],names=kd.map(c=>c.name),ppl=[me,...others()].filter(k=>k&&members[k]&&!names.includes(members[k].name)).map(k=>[k,k===me&&isChild()]).concat(kd.map(c=>[String(kidNo(c)),true]));
   const figs=ppl.map(([k,kid])=>[kid&&KEYS.includes(k)?String(KEYS.indexOf(k)):k,kid]);
   let pt=feat('pets')?pets.slice(0,4).map(petArt):[];if(!pt.length)pt=[['cat',0]];
-  const RX=14,gapP=Math.min(31,figs.length>1?Math.max(122,D+180)/(figs.length-1):31),x0=Math.max(RX,D+206-(figs.length-1)*gapP-24);
+  const RX=look==='a'?66:80,gapP=Math.min(24,figs.length>1?Math.max(70,D+152)/(figs.length-1):24),x0=Math.max(RX,D+206-(figs.length-1)*gapP-24);
   const people=figs.map(([k,kid],i)=>{const p=part=>im(u('human',k,kid?1:'',part,night?1:''),34,46),back=figs.length>4&&i%2,dl=(i*1.7%6).toFixed(1),hy=kid?19:14,sh=hy+9;
     return[back?0:1,at(x0+i*gapP-6,back?113:122,`<g transform="scale(1.12)">${p('body')}<g class="blink" style="animation-delay:${dl}s">${p('eyes')}</g><g class="wave" style="transform-origin:21px ${sh}px;animation-delay:${dl}s">${p('arm')}</g></g>`,'breathe',`animation-delay:${dl}s`)]}).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
   const k=Math.min(.95,2.3/pt.length),gap=35*k,px=Math.min(W-6-pt.length*gap,D+244);
@@ -950,7 +950,7 @@ function todayView(){
   const ci=todayMode==='me'?(checkedIn(me)?1:0):MK().filter(checkedIn).length;
   const done=log.filter(l=>l.date===today()&&(todayMode==='me'?l.by===me:true)).length+ci,tot=done+remain,pct=tot?done/tot:1;
   const hr=dt.getHours(),greet=hr<5?'夜深了':hr<11?'早安':hr<14?'午安':hr<18?'午後好':'晚安';
-  let h=`<div class="art ${artTime(hr)} ${hr<6||hr>=20?'':'day'} ${look!=='a'?'short':''}">${sceneSvg(hr,tot&&done===tot)}<div class="art-t"><div class="abig ${tot===done?'fin':''}">${tot===done?(tot?'完成！':'放假'):`${tot-done}<small> 件</small>`}</div></div>
+  let h=`<div class="art ${artTime(hr)} ${hr<6||hr>=20?'':'day'} ${look!=='a'?'short':''}">${sceneSvg(hr,tot&&done===tot)}<div class="art-t"><div class="abig">${tot===done?(tot?'完成！':'放假'):`${tot-done}<small> 件</small>`}</div></div>
    <div class="aring">${ringArt(pct,artTime(hr)==='night')}<div><b>${done}/${tot}</b></div></div></div>`;
   h+=`<div class="mode"><button data-a="tmode" data-id="me" aria-pressed="${todayMode==='me'}">我的</button><button data-a="tmode" data-id="all" aria-pressed="${todayMode==='all'}">全家</button></div>`;
 

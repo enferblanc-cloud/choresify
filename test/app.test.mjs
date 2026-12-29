@@ -66,10 +66,19 @@ const dad = new Browser(), mum = new Browser(), kid = new Browser(), other = new
 
 test('沒登入就拿不到頁面和資料', async () => {
   const r = await stranger.req('/');
-  assert.match(await r.text(), /使用 Google 帳號登入/);
+  const html = await r.text();
+  assert.match(html, /使用 Google 帳號登入/); assert.match(html, /一起拼完/); assert.doesNotMatch(html, /^APP$/);
+  assert.equal(r.headers.get('X-Robots-Tag'), 'noindex');
+  assert.equal((await stranger.req('/runtime.js')).headers.get('location'), '/');
+  assert.equal((await stranger.req('/index.html')).headers.get('location'), '/');
   assert.equal((await stranger.req('/api/ws', { headers: { Upgrade: 'websocket', Origin: ORIGIN } })).status, 401);
   assert.equal((await stranger.req('/_blob/x')).status, 401);
   assert.equal((await stranger.req('/api/admin/export')).status, 401);
+});
+
+test('公開頁面和圖示不用登入', async () => {
+  for (const p of ['/privacy', '/welcome', '/robots.txt', '/sitemap.xml', '/favicon.ico', '/public/logo.svg', '/public/manifest.webmanifest']) assert.equal((await stranger.req(p)).status, 200, p);
+  for (const p of ['/public/../index.html', '/public/%2e%2e/index.html', '/public/x/y.png', '/public/index.html']) assert.equal((await stranger.req(p)).status, 303, p);
 });
 
 test('Google 回傳的內容不對就拒絕', async () => {
@@ -87,6 +96,7 @@ test('新用戶登入後要先建立家庭', async () => {
   assert.equal((await dad.google('dad')).status, 303);
   assert.equal((await dad.req('/')).headers.get('location'), '/join');
   assert.match(await (await dad.req('/join')).text(), /家庭名稱/);
+  assert.match(await (await dad.req('/welcome')).text(), /打開 Choresify/);
   assert.equal((await dad.req('/api/ws', { headers: { Upgrade: 'websocket', Origin: ORIGIN } })).status, 401);
   assert.ok((await dad.post('/api/join', { name: '爸' })).error);
   assert.equal((await dad.post('/api/join', { houseName: '蜘蛛人之家', name: '爸' })).ok, true);

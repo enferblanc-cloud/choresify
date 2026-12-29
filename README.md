@@ -5,6 +5,8 @@
 - `web/index.html`：整個介面，沒有建置步驟
 - `web/paint.js`：首頁的手繪插畫（小屋、家人、寵物），用程式畫，在背景執行；改了畫法要把 `index.html` 的 `ART_V` 加一
 - `web/runtime.js`：把頁面的資料庫與照片介面接到 Worker（在 claude.ai 上不作用）
+- `src/landing.js`：沒登入時看到的入口首頁（`/`，登入後可用 `/welcome` 再看），以及隱私說明（`/privacy`）
+- `src/logo.js`、`web/public/`：標誌、手機圖示，以及首頁用的畫面截圖（假資料）；這個資料夾不用登入就看得到
 - `src/index.js`：Cloudflare Worker，處理登入、邀請與所有網址
 - `src/google.js`：Google 登入
 - `src/accounts.js`：帳號對照表、登入狀態與邀請（一個 Durable Object）
@@ -56,4 +58,7 @@ npx wrangler secret put GOOGLE_CLIENT_ID
 npx wrangler secret put GOOGLE_CLIENT_SECRET
 ```
 
-3. 部署後用 Google 登入並建立家庭。點右上角自己的名字，可以邀請家人或匯入備份。
+3. 選填，設在 Cloudflare 後台的一般變數：
+   - `CONTACT_EMAIL`：頁尾和隱私說明顯示的聯絡信箱，沒設就不顯示。
+   - `SEARCH_INDEX`：設成 `on`，搜尋引擎才會收錄首頁和隱私說明。
+4. 部署後用 Google 登入並建立家庭。點右上角自己的名字，可以邀請家人或匯入備份。

@@ -106,13 +106,13 @@ export class House extends DurableObject {
   }
 
   /* ---------- 匯出與匯入 ---------- */
-  exportFor(who) { return this.all().filter(([col, id, d]) => visible(who, col, id, d)); }
+  exportFor(who) { return this.all().filter(([col, id, d]) => col !== 'avatars' && visible(who, col, id, d)); }
   importFor(who, docs) { // 已經存在的資料不會被覆蓋
     let added = 0, skipped = 0;
     this.ctx.storage.transactionSync(() => {
       for (const x of docs) {
         const [col, id, d] = Array.isArray(x) ? x : [];
-        if (!COLLECTIONS.has(col) || typeof id !== 'string' || !id || id.length > 200 || !d || typeof d !== 'object' || Array.isArray(d)
+        if (!COLLECTIONS.has(col) || col === 'avatars' || typeof id !== 'string' || !id || id.length > 200 || !d || typeof d !== 'object' || Array.isArray(d)
           || (d.priv && d.priv !== who.k) || (col === 'prefs' && id !== who.k) || (AUTHOR[col] && typeof d[AUTHOR[col]] !== 'string')) { skipped++; continue; }
         const old = this.get(col, id);
         if (col === 'meta') {

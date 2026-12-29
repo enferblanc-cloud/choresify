@@ -1,7 +1,7 @@
 // 誰能看、誰能改。所有規則都在伺服器執行，瀏覽器送來的「誰做的」一律不採信。
 export const KEYS = ['a', 'b', 'c', 'd', 'e', 'f'];
 export const ROLES = ['admin', 'adult', 'child'];
-export const COLLECTIONS = new Set(['meta', 'prefs', 'tasks', 'log', 'msgs', 'nudges', 'kudos', 'pets', 'petlog', 'kids', 'kidlog', 'xp', 'checkin', 'stickers']);
+export const COLLECTIONS = new Set(['meta', 'prefs', 'tasks', 'log', 'msgs', 'nudges', 'kudos', 'pets', 'petlog', 'kids', 'kidlog', 'xp', 'checkin', 'stickers', 'avatars']);
 // 記錄「誰」的欄位
 export const AUTHOR = { log: 'by', petlog: 'by', kidlog: 'by', checkin: 'by', stickers: 'by', msgs: 'from', kudos: 'from', nudges: 'from' };
 
@@ -21,6 +21,9 @@ const signed = (list, old, k) => {
   const had = new Set((old || []).map(x => JSON.stringify(x)));
   return list.map(x => isObj(x) && !had.has(JSON.stringify(x)) ? { ...x, by: k } : x);
 };
+
+// 頭像：縮小過的圖片直接存在資料裡，只能換自己的
+const AVATAR = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/, MAX_AVATAR = 60_000;
 
 function members(who, old, d) {
   if (!old) deny();
@@ -69,6 +72,7 @@ export function checkWrite(who, col, id, old, next) {
   if (old && !visible(who, col, id, old)) deny('not found');
   if (col === 'meta') return id === 'members' ? members(who, old, next) : deny();
   if (col === 'prefs' || col === 'xp') return id === k ? next : deny();
+  if (col === 'avatars') return id === k && typeof next.img === 'string' && next.img.length <= MAX_AVATAR && AVATAR.test(next.img) ? { img: next.img } : deny();
   if (child && (col === 'kids' || col === 'kidlog' || col === 'pets')) deny();
   const d = { ...next };
   // 私人與否在建立時決定，之後不能改
@@ -87,6 +91,7 @@ export function checkDelete(who, col, id, old) {
   if (!old) return;
   if (!visible(who, col, id, old)) deny('not found');
   if (col === 'meta' || col === 'xp' || col === 'prefs') deny();
+  if (col === 'avatars') { if (id !== who.k && who.role !== 'admin') deny(); return; }
   if (who.role !== 'child') { if (col === 'msgs' && old.from !== who.k && who.role !== 'admin') deny(); return; }
   if (AUTHOR[col] ? old[AUTHOR[col]] === who.k : col === 'tasks' && old.cby === who.k) return;
   deny();
@@ -94,7 +99,7 @@ export function checkDelete(who, col, id, old) {
 
 // 成員離開後，把留下來的紀錄和這個人脫鉤。回傳 null 代表整筆刪除。
 export function forget(k, col, id, d) {
-  if (d.priv === k || (col === 'prefs' && id === k)) return null;
+  if (d.priv === k || (['prefs', 'avatars'].includes(col) && id === k)) return null;
   if (['xp', 'checkin', 'stickers'].includes(col) && (id === k || d.by === k)) return null;
   if (col === 'meta') {
     const out = { ...d, push: { ...d.push }, nick: { ...d.nick } };

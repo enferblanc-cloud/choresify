@@ -35,13 +35,13 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--a)}
 <style>
 header{background:var(--bg);color:var(--ink);padding:12px 16px 4px}
 header .in{max-width:760px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
-h1{font-size:22px;line-height:1.3;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}@media(max-width:430px){h1 .sub{display:none}}@media(max-width:350px){#whoName{display:none}header .in{gap:4px}}
+h1{font-size:22px;line-height:1.3;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}@media(max-width:430px){h1 .sub{display:none}}@media(max-width:430px){.hb{padding:0 9px!important}header .in>div{gap:5px!important}}@media(max-width:350px){#whoName{display:none}header .in{gap:4px}}
 .hb{background:var(--card);box-shadow:0 4px 14px var(--shade);min-height:40px;font-size:15px;padding:0 12px;display:inline-flex;align-items:center;gap:6px}
 .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
 .hb .svg{width:23px;height:23px}</style>
 <header><div class="in">
   <h1><svg class="logo" viewBox="44 16 1242 1026" aria-hidden="true"><path fill="#e07a5f" d="M289 171C350 171 392 228 392 294C392 368 345 430 281 430C219 430 177 372 177 304C177 230 225 171 289 171ZM54 980C54 700 62 500 262 464C400 440 500 378 566 304C590 276 602 229 645 229C668 229 679 248 679 272C679 312 660 334 628 363L402 560C376 583 363 600 363 625V802C318 760 284 704 263 648C257 635 241 640 246 655C270 745 342 880 546 922C572 924 602 899 632 899C650 899 652 918 641 930C634 938 620 942 620 946C640 958 722 948 722 987C722 1018 676 1033 632 1033C480 1033 290 960 215 865C195 840 185 820 167 795C159 782 147 791 153 803C195 885 262 942 350 988C360 993 363 996 363 1006V1012C363 1026 356 1033 342 1033H100C72 1033 54 1012 54 980Z"/><path fill="#81b29a" d="M692 236C716 230 728 260 745 284C792 352 850 392 918 425C926 432 931 452 943 470C966 506 998 526 1030 526C1052 526 1068 516 1075 504C1050 510 1018 511 990 494C950 470 932 420 932 371C932 308 978 261 1038 261C1090 261 1126 294 1146 342C1166 392 1176 445 1228 463C1236 466 1236 472 1233 478C1222 508 1196 532 1164 542C1260 632 1275 760 1275 980C1275 1012 1256 1033 1228 1033H986C973 1033 966 1026 966 1012V1006C966 996 969 993 979 988C1062 944 1128 884 1169 808C1176 795 1161 790 1153 801C1085 905 990 990 726 1030C748 1006 752 966 716 948C700 941 682 936 682 915C682 904 690 899 700 900C728 903 752 924 781 922C950 895 1040 800 1078 675C1083 660 1066 657 1060 670C1038 725 1010 768 966 805V625C966 600 953 583 927 560L688 352C678 344 678 344 684 334C704 300 706 270 692 236Z"/><path fill="none" stroke="#f2cc8f" stroke-width="60" stroke-linecap="round" stroke-linejoin="round" d="M539 698L631 794L808 597"/><path fill="#f2cc8f" d="M658 36Q664 20 670 36C677 72 698 92 732 100Q748 106 732 112C698 122 678 142 670 178Q664 194 658 178C650 142 632 122 597 112Q580 106 597 100C632 92 650 72 658 36Z"/></svg> <span id="homeName">Choresify<span class="sub"> 家務分工</span></span></h1>
-  <div style="display:flex;gap:6px;flex:none"><button class="hb" id="whoBtn" aria-label="我是誰"><span class="dot" id="whoDot" style="background:#fff"></span><span id="whoName">我是誰</span></button><button class="hb bellb" id="bellBtn" data-a="notif" data-id="" aria-label="通知"><svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i id="bellN" hidden></i></button><button class="hb" data-tab="board" aria-label="留言板"><svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-6 4z"/></svg></button><button class="hb" id="setBtn" aria-label="設定"><svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div>
+  <div style="display:flex;gap:6px;flex:none"><button class="hb" id="whoBtn" aria-label="我是誰"><span id="whoDot"></span><span id="whoName">我是誰</span></button><button class="hb bellb" id="bellBtn" data-a="notif" data-id="" aria-label="通知"><svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i id="bellN" hidden></i></button><button class="hb" data-tab="board" aria-label="留言板"><svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-6 4z"/></svg></button><button class="hb" id="setBtn" aria-label="設定"><svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div>
 </div></header>
 
 <style>
@@ -125,7 +125,7 @@ details summary{cursor:pointer;color:var(--soft);padding:10px 0;min-height:44px}
 .cal small{font-size:11px;color:var(--ok)}.cal button.td small{color:var(--onacc)}
 .mh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px}
 .who2{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-.nrow{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0}.nrow .dot{width:16px;height:16px}
+.nrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0}.nrow .dot{width:16px;height:16px}
 .reqh{font-size:14px;color:var(--soft);margin-top:6px}.reqh div{padding:2px 0}
 .box{background:var(--card);border-radius:28px;padding:14px;box-shadow:0 6px 20px var(--shade)}.box .tt{display:flex;align-items:center;gap:8px}.box .face{width:44px;height:44px;margin:0;border-radius:50%}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -281,7 +281,7 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 
 .whob{display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--bg);border:2px solid var(--line);border-radius:24px;padding:14px;min-width:120px;font-size:18px}
 .star{transform-origin:center;transform-box:fill-box;animation:star 3.4s ease-in-out infinite}@keyframes star{50%{transform:scale(1.18) rotate(8deg)}}
-.face{width:68px;height:68px;margin:-2px;flex:none;display:block;border-radius:18px}span.face{background:var(--line)}
+.face{width:68px;height:68px;margin:-2px;flex:none;display:block;border-radius:50%;object-fit:cover}.hb .face{width:26px;height:26px;margin:0 0 0 -4px}.nrow .face{width:34px;height:34px;margin:0}.drow>.face{width:44px;height:44px;margin:0}.myav{display:flex;align-items:center;gap:14px}.myav .face{width:76px;height:76px;margin:0}
 .scene{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:28px}
 .art-t{position:relative;padding:18px 18px 0;max-width:62%;}
 .art.day{color:#3d405b}
@@ -291,7 +291,7 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .aring{position:absolute;left:12px;bottom:12px;width:86px;height:86px}
 .aring svg{width:100%;height:100%}
 .aring div{position:absolute;inset:0;display:grid;place-items:center;align-content:center;text-align:center;font-size:11px;color:var(--onacc);line-height:1.1}
-.aring b{display:block;font-size:22px;line-height:1}.art.short .aring b{font-size:18px}
+.aring b{display:block;font-size:22px;line-height:1}
 .hint{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:14px;border-radius:18px;background:var(--sand);text-align:start;padding:0 16px;font-size:15px}
 .hint span{flex:1}.hint b{color:var(--mid)}.hint.ok{background:var(--okbg)}.hint.ok b{color:var(--ok)}
 .drow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}.drow:first-child{border:0}
@@ -316,27 +316,12 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .gr>svg{position:absolute;inset:0;width:100%;height:100%}
 .gr .ic{width:68px;height:68px;border-radius:50%}.gr .ic .svg{width:42px;height:42px}
 .gn{font-size:15px;font-weight:bold;line-height:1.25;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:0 4px}
-.gc{position:absolute;top:8px;left:0;right:0;text-align:center;font-size:15px;line-height:20px;font-weight:bold;color:var(--ink);pointer-events:none}.gg:has(.gc) .gb:not(.gc2){padding-top:32px}
+.gc{position:absolute;top:8px;left:0;right:0;text-align:center;font-size:15px;line-height:20px;font-weight:bold;color:var(--ink);pointer-events:none}.gg:has(.gc) .gb{padding-top:32px}
 .gd{position:absolute;top:11px;left:12px;width:10px;height:10px;border-radius:50%}
 .gm{position:absolute;top:0;right:0;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:transparent;color:var(--soft);display:grid;place-items:center}
 .gm .svg{width:20px;height:20px;stroke-width:3.2}
 .gb.bye{animation:bye .38s ease-in forwards}@keyframes bye{to{transform:scale(.5);opacity:0}}
 .gb.bump .gr{animation:burst .45s}
-.art.short{min-height:190px}.art.short .aring{width:68px;height:68px;bottom:8px}.art.short .abig{font-size:38px!important}.art.short .art-t{padding-top:16px!important}
-.gg.Lb{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px;margin-top:18px}
-.gb.gb2{background:transparent;box-shadow:none;min-height:0;padding:0;gap:6px}
-.gb.gb2 .gr{width:96px;height:96px}.gb.gb2 .gr .ic{width:76px;height:76px}.gb.gb2 .gr .ic .svg{width:46px;height:46px}
-.gb.gb2 .gn{font-size:15px}.gb.gb2.late{box-shadow:none}.gb.gb2.late .gr .ic{box-shadow:0 0 0 3px var(--bad)}
-.gb.gb2 .gm{top:-12px;right:-6px}.gb.gb2 .gc{top:0}.gg:has(.gc) .gb.gb2{padding-top:23px}.gb.gb2 .gd{top:0;left:10px}
-.gg.Lc{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.gb.gc2{background:var(--ib);color:var(--ik);box-shadow:none;min-height:140px;align-items:flex-start;justify-content:flex-end;padding:14px 16px;gap:4px;border-radius:26px}
-.gb.gc2 .ci{position:absolute;top:14px;left:14px}.gb.gc2 .ci .svg{width:54px;height:54px;stroke-width:1.6;fill:color-mix(in srgb,currentColor 16%,transparent)}
-.gb.gc2 .gn{font-size:18px;text-align:start;padding:0;color:var(--ik)}
-.gb.gc2 .gm{color:var(--ik)}.gb.gc2 .gd{top:16px;left:auto;right:16px}
-.gb.gc2.late{box-shadow:inset 0 0 0 3px var(--bad)}
-.cdots{display:flex;gap:5px;margin-top:2px}.cdots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ik);opacity:.9}
-.stg{position:absolute;right:12px;bottom:10px;display:flex;align-items:center;gap:6px;background:#fff9;color:var(--onacc);border-radius:999px;padding:3px 10px;font-size:12px}
-.stg>i{display:block;width:54px;height:6px;border-radius:9px;background:#0002;overflow:hidden}.stg>i i{display:block;height:100%;background:#f2cc8f}
 .gb.last{animation:glow2 1.4s ease-in-out infinite}.gb.near .gr{animation:glow3 1.4s ease-in-out infinite;border-radius:50%}
 @keyframes glow2{50%{box-shadow:0 0 0 4px var(--acc),0 0 22px var(--acc)}}@keyframes glow3{50%{filter:drop-shadow(0 0 8px var(--acc))}}
 .burstfx{position:fixed;width:0;height:0;z-index:20;pointer-events:none}
@@ -353,7 +338,7 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .stkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:12px;justify-items:center}
 .stkg span{position:relative}.stkg b{position:absolute;right:-6px;bottom:-4px;background:var(--btn);color:var(--onbtn);border-radius:999px;font-size:11px;padding:0 6px}
 .stkbig{display:grid;place-items:center;padding:10px 0}.stkbig .stk{width:120px;height:120px;animation:pop2 .6s}.stkbig .svg{width:64px;height:64px}
-.gper.r{color:var(--bad);font-weight:bold}.gb.gc2 .gper.r{color:inherit}
+.gper.r{color:var(--bad);font-weight:bold}
 /* 今天頁：寵物的一句話、今天的成果、家人動態、收工畫面 */
 .say{display:flex;align-items:center;gap:10px;margin-top:10px}.say .face{width:52px;height:52px;margin:0}
 .say p{position:relative;margin:0;flex:1;background:var(--card);border-radius:18px;padding:10px 14px;font-size:15px;line-height:1.4;box-shadow:0 6px 20px var(--shade)}
@@ -478,6 +463,7 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 
 <dialog id="setup"><form id="sfrm">
   <h2 style="margin-top:0">設定</h2>
+  <div id="avBox"><label class="l">我的頭像</label><div class="myav"><span id="avNow"></span><div class="acts"><button type="button" class="sm" id="avPick">上傳照片</button><button type="button" class="sm" id="avDel">拿掉照片</button></div></div><p class="note" style="margin:8px 0 0">選好就會換上，家人都看得到。沒有照片時會用你的顏色和笑臉。</p></div>
   <div id="featBox"><label class="l">家裡有（會多出對應的分頁）</label>
   <div class="ck"><label><input type="checkbox" id="fPets">寵物</label><label><input type="checkbox" id="fKids">小朋友</label><label id="fPhotosL"><input type="checkbox" id="fPhotos">照片</label></div>
   <p class="note" id="featNote">小朋友的健康紀錄和照片比較敏感，需要時再打開。</p></div>
@@ -490,8 +476,6 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
   <div class="ck"><label><input type="checkbox" id="sPush">允許別人分派任務給我</label></div>
   <p class="note" id="pushState"></p>
   </div>
-  <label class="l" for="sLook">首頁樣式（只影響你自己）</label>
-  <select id="sLook"><option value="a">A　格子卡片</option><option value="b">B　圓形泡泡</option><option value="c">C　彩色方塊</option></select>
   <div class="ck" style="margin-top:12px"><label><input type="checkbox" id="sSound">完成音效</label></div>
   <label class="l">瀏覽器通知</label>
   <button type="button" id="notifBtn" class="sm">開啟通知（頁面開著時有效）</button>
@@ -533,6 +517,7 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
   <label class="l" for="pText">進度</label><textarea id="pText" rows="3" maxlength="300" placeholder="例如：已約好 1/5 早上 10 點去 Bunnings 退木條"></textarea>
   <div class="dl"><button type="button" id="pCancel2">取消</button><button type="submit" class="pk">更新</button></div>
 </form></dialog>
+<input type="file" id="avIn" accept="image/*" hidden>
 <input type="file" id="photoIn" accept="image/*" capture="environment" hidden>
 <div class="toast" id="toast" role="status"></div>
 
@@ -558,7 +543,7 @@ const TABS=[['today','今天','house'],['chores','家務','list'],['pets','寵�
 const feat=k=>members?.features?.[k]??(k!=='kids');
 const tabsList=()=>TABS.filter(t=>t[0]==='pets'?feat('pets'):t[0]==='kids'?feat('kids')&&!isChild():true);
 
-let careTab='pets',filt='mine',pets=[],petlog=[],kids=[],kidlog=[],xp=[],checks=[],stickers=[],lastEl=null,db=null,assets=null,me=null,members=null,tasks=[],msgs=[],log=[],nudges=[],kudos=[],photoTask=null,progTask=null,kudoTo=null,calMonth=today().slice(0,8)+'01',calSel=today(),tab='today',editing=null,asking=null,subs=[],loaded={m:false,t:false},notified=new Set();
+let avatars={},careTab='pets',filt='mine',pets=[],petlog=[],kids=[],kidlog=[],xp=[],checks=[],stickers=[],lastEl=null,db=null,assets=null,me=null,members=null,tasks=[],msgs=[],log=[],nudges=[],kudos=[],photoTask=null,progTask=null,kudoTo=null,calMonth=today().slice(0,8)+'01',calSel=today(),tab='today',editing=null,asking=null,subs=[],loaded={m:false,t:false},notified=new Set();
 let acct=null,prefs={}; // acct：用帳號登入時才有；在 claude.ai 上是 null
 const isAdmin=()=>!acct||acct.role==='admin',isChild=()=>acct?.role==='child',pics=()=>assets&&feat('photos');
 try{me=localStorage.getItem('chores.me')}catch(e){}
@@ -778,15 +763,10 @@ function ringBtn(t,act){
 function gbtn(t,mode,fx=''){
   const s=stat(t),m=multi(t),n=m?Math.max(1,Math.min(12,t.n||1)):1,ls=m?perLogs(t):[],c=ls.length;
   const bad=!s.done&&(s.late?s.label:s.urgent?'要加快':''),per=bad?`<small class="gper r">${bad}</small>`:perName(t)&&!weekLater(t)?`<small class="gper">${perName(t)}</small>`:''; // 和今天的家務排在一起時，標出次數是整週（月）的
-  if(look==='c'){const k=ICC[ico(t)]||6,o=own(t);
-    return `<div class="gb gc2 k${k} ${fx} ${(s.late||s.urgent)&&!s.done?'late':''}" role="button" tabindex="0" data-a="${mode==='mine'?'gdo':'det'}" data-id="${esc(t.id)}" aria-label="${esc(t.title)}${m?`，${perName(t)}${c}/${n}`:''}${bad?'，'+bad:''}">
-     ${mode!=='mine'?`<span class="gd" style="background:${o.length===1?tint(o[0]):'var(--acc)'}"></span>`:`<button class="gm" data-a="det" data-id="${esc(t.id)}" aria-label="詳細">${I('more')}</button>`}
-     <span class="ci">${E(ico(t))}</span><span class="gn">${esc(t.title)}</span>${per}
-     ${m?`<span class="cdots">${Array.from({length:n},(_,i)=>`<i style="${ls[i]?`background:${col(ls[i].by)};border-color:${col(ls[i].by)}`:''}"></i>`).join('')}</span>`:''}</div>`}
   const R=29,C=2*Math.PI*R,seg=C/n,gap=n>1?6:0;
   let arcs='';for(let i=0;i<n;i++){const l=ls[i];arcs+=`<circle cx="34" cy="34" r="${R}" fill="none" stroke="${l?arcCol(l.by):'var(--line)'}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${Math.max(.1,seg-gap)} ${C}" stroke-dashoffset="${-i*seg}" transform="rotate(-90 34 34)"/>`}
   const act=mode==='mine'?'gdo':'det',o=own(t);
-  return `<div class="gb ${look==='b'?'gb2':''} ${fx} ${(s.late||s.urgent)&&!s.done?'late':''}" role="button" tabindex="0" data-a="${act}" data-id="${esc(t.id)}" aria-label="${esc(t.title)}${m?`，${perName(t)}${c}/${n}`:''}${bad?'，'+bad:''}">
+  return `<div class="gb ${fx} ${(s.late||s.urgent)&&!s.done?'late':''}" role="button" tabindex="0" data-a="${act}" data-id="${esc(t.id)}" aria-label="${esc(t.title)}${m?`，${perName(t)}${c}/${n}`:''}${bad?'，'+bad:''}">
    ${mode!=='mine'?`<span class="gd" style="background:${o.length===1?tint(o[0]):'var(--acc)'}"></span>`:''}
    ${m?`<span class="gc">${c}/${n}</span>`:''}
    ${mode==='mine'?`<button class="gm" data-a="det" data-id="${esc(t.id)}" aria-label="詳細">${I('more')}</button>`:''}
@@ -834,7 +814,7 @@ function render(){
     if(k==='today'&&todoN)b=`<span class="badge">${todoN}</span>`;
     if(k==='chores'&&reqN)b=`<span class="badge">${reqN}</span>`;
     return `<button data-tab="${k}" aria-pressed="${k===tab}">${E(e)}${l}${b}</button>`}).join('');
-  if(members&&me){$('whoName').textContent=nm(me);$('whoDot').style.background=tint(me);$('whoBtn').ariaLabel='目前是 '+nm(me)}
+  if(members&&me){$('whoName').textContent=nm(me);$('whoDot').innerHTML=face('adult',me);$('whoBtn').ariaLabel='目前是 '+nm(me)}
   if(!members)return;
   renderAlerts();
   const m=$('main'),keep={},foc=document.activeElement?.id;
@@ -908,20 +888,13 @@ $('spfrm').addEventListener('submit',async e=>{e.preventDefault();const ti=$('sp
   post(`${nm(me)} 新增特別任務「${ti}」${dt.slice(5).replace('-','/')}${spWho?'，由 '+nm(spWho)+' 負責':''}`,true);
   $('spD').close();toast('已建立特別任務')});
 /* ---------- 插畫 ----------
-   人物就是標誌裡的小人：圓頭、鐘形身體，用成員自己的顏色；房子、樹、寵物用同一組品牌色和同樣的乾淨色塊。 */
+   房子、樹、寵物用同一組品牌色和同樣的乾淨色塊。 */
 const FIG={a:'#81b29a',b:'#e07a5f',c:'#a99ad6',d:'#7fb4cf',e:'#c9b75c',f:'#ea9bb0'},FIGK=['#f2cc8f','#8fc4d6','#f0a58f','#b3cf95'],NAVY='#3d405b';
 const CATS=['#eda07f','#6d719c','#c9cbdc','#f5d9a8'],DOGS=['#d3a172','#f3dfc2','#a9745a'];
 const PALS={morning:['#fbdccf','#a9cdb6','#c6dfc9','#f2b95f'],noon:['#c9e6e8','#9fcab0','#c3e0c6','#f5c566'],dusk:['#f6bd9f','#a9b98c','#cdd3a6','#e07a5f'],night:['#6a6fbd','#6da3a8','#5b8f98','#f8dc9c']};
-const EDGE='stroke="#fffaf3" stroke-width="1.300" paint-order="stroke"'; // 像標誌一樣，人和人之間留一圈亮邊
 const n2=v=>+v.toFixed(2),ell=(x,y,r,q=r,c,o=1)=>`<ellipse cx="${n2(x)}" cy="${n2(y)}" rx="${r}" ry="${q}" fill="${c}" opacity="${o}"/>`,bar=(x,y,w,h,r,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`,
   pth=(d,c,o=1)=>`<path d="${d}" fill="${c}" opacity="${o}"/>`,lin=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,mv=(s,x,y)=>`<g transform="translate(${x} ${y})">${s}</g>`;
 const STAR='M0-8Q.7-9.500 1.400-8C2-3.600 3.800-1.600 8-.9Q9.600 0 8 .9C3.800 1.600 2 3.600 1.400 8Q.7 9.500 0 8C-.6 3.600-2.400 1.600-6.600.9Q-8.200 0-6.600-.9C-2.400-1.600-.6-3.600 0-8Z';
-function human(k,kid,part){
-  const c=kid?FIGK[+k%4]:FIG[k]||FIG.a,hy=kid?18:10.6,r=kid?6.6:6.9,s=hy+r+1.6,w=kid?7.6:8.8;
-  if(part==='eyes')return ell(12.6,hy+.6,.95,1.15,NAVY)+ell(17.4,hy+.6,.95,1.15,NAVY);
-  return ell(15,40,w+1,1.5,NAVY,.14)+pth(`M${15-w} 37.600C${15-w} ${n2(s+11)} ${n2(15-w*.8)} ${s} 15 ${s}S${15+w} ${n2(s+11)} ${15+w} 37.600Q${15+w} 40 ${n2(15+w-2.4)} 40H${n2(15-w+2.4)}Q${15-w} 40 ${15-w} 37.600Z`,c).replace('/>',` ${EDGE}/>`)
-    +ell(15,hy,r,r*1.06,c).replace('/>',` ${EDGE}/>`)+ell(10.6,hy+2.9,1.4,.9,'#fff',.4)+ell(19.4,hy+2.9,1.4,.9,'#fff',.4)+lin(`M13.200 ${n2(hy+2.9)}Q15 ${n2(hy+4.8)} 16.800 ${n2(hy+2.9)}`,NAVY,.95);
-}
 function pet(type,k,part){
   const dog=type==='dog',c=(dog?DOGS:CATS)[k%(dog?3:4)],dim=!dog&&k%4===1,ink=dim?'#fffaf3':NAVY,lt='#fffaf3';
   if(dog){
@@ -943,9 +916,10 @@ function backdrop(W,T,st){
   if(st>=5&&!nt)o+=['#e07a5f','#f2b95f','#f7e0ae','#81b29a','#8fbfd6'].map((c,i)=>`<path d="M${n2(168+D*.8-76+i*6)} 140a${76-i*6} ${74-i*6} 0 0 1 ${152-i*12} 0" fill="none" stroke="${c}" stroke-width="6.200"/>`).join('');
   o+=pth(`M-4 134Q${W*.22} 100 ${W*.52} 134Q${W*.8} 106 ${W+4} 124V184H-4z`,p[1])+pth(`M-4 148Q${W*.32} 134 ${W*.6} 146T${W+4} 146V184H-4z`,p[2]);
   // 小屋：屋頂、牆、門窗都是品牌色
-  let h=bar(285,91,9,24,2.5,'#c2624a')+bar(238,112,60,48,5,nt?'#f6efff':'#fffaf3')+pth('M264.500 88.200Q268 85.400 271.500 88.200L306.500 116Q310 121 304 121H232Q226 121 229.500 116Z','#e07a5f')
+  let hs=bar(285,91,9,24,2.5,'#c2624a')+bar(238,112,60,48,5,nt?'#f6efff':'#fffaf3')+pth('M264.500 88.200Q268 85.400 271.500 88.200L306.500 116Q310 121 304 121H232Q226 121 229.500 116Z','#e07a5f')
     +bar(245,127,16,16,4,lit?'#ffd98a':'#bfe0e4')+lin('M253 128V142M246 135H260',nt?'#f6efff':'#fffaf3',1.7)+pth('M271.500 160V145.500A7.750 7.750 0 0 1 287 145.500V160Z',NAVY)+ell(283.600,150,1.1,1.1,'#f2cc8f')+(nt?ell(266,163,34,4,'#ffe08a',.3):'');
-  if(st>=3)h+=lin('M238 122.500Q268 131 299 122.500',nt?'#fff3d6':NAVY,.8)+[[245,124],[253,125.6],[261,126.5],[269,126.7],[277,126.4],[285,125.4],[292,124]].map(([x,y],i)=>pth(`M${x-2.4} ${y}h4.800l-2.400 4.900z`,['#f2cc8f','#81b29a','#e07a5f'][i%3])).join('');
+  if(st>=3)hs+=lin('M238 122.500Q268 131 299 122.500',nt?'#fff3d6':NAVY,.8)+[[245,124],[253,125.6],[261,126.5],[269,126.7],[277,126.4],[285,125.4],[292,124]].map(([x,y],i)=>pth(`M${x-2.4} ${y}h4.800l-2.400 4.900z`,['#f2cc8f','#81b29a','#e07a5f'][i%3])).join('');
+  let h=`<g style="transform-box:view-box" transform="translate(268 160) scale(.8) translate(-268 -160)">${hs}</g>`; // 小屋以門口的地面為準縮小
   if(st>=2){h+=bar(305,154,48,2.6,1.3,'#fffaf3');for(let x=308;x<350;x+=7)h+=bar(x,149,4,16,2,'#fffaf3')}
   const fl=[[326,168,'#e07a5f'],[342,170,'#f2cc8f'],[222,166,'#f2cc8f'],[334,173,'#fffaf3'],[264,170,'#fffaf3']].slice(0,st>=1?5:2);
   h+=fl.map(([x,y,c])=>lin(`M${x} ${y}V${y+7}`,nt?'#3f6f74':'#4a7c64',1.1)+[0,1,2,3,4].map(i=>ell(x+Math.cos(i*1.257-1.57)*2,y+Math.sin(i*1.257-1.57)*2,1.6,1.6,c)).join('')+ell(x,y,1.1,1.1,c==='#f2cc8f'?'#fffaf3':'#f2b95f')).join('');
@@ -956,18 +930,20 @@ const treeArt=(nt,k)=>bar(20.2,28,3.6,22,1.6,nt?'#565a8c':'#a9745a')+ell(22,19,1
 const cloudArt='<path d="M8 18a5 5 0 0 1 1-9.900a8 8 0 0 1 15-2.100a6 6 0 0 1 9 3a4.600 4.600 0 0 1 2 9z" fill="#fff"/>';
 const petArt=p=>{const dog=p.type==='dog';return[dog?'dog':'cat',Math.max(0,pets.filter(x=>(x.type==='dog')===dog).indexOf(p))]};
 const kidNo=c=>Math.max(0,kids.indexOf(c));
-const face=(type,k)=>{const who=type==='adult'||type==='kid',parts=who?['body','eyes'].map(q=>human(k,type==='kid',q)):['body','eyes'].map(q=>pet(type,k,q));
-  const bg=who?{'#81b29a':'#dcebe2','#e07a5f':'#fbdccf','#a99ad6':'#e8e3f6','#7fb4cf':'#dcedf5','#c9b75c':'#f3edcc','#ea9bb0':'#fbe3e9','#f2cc8f':'#fdf0d9','#8fc4d6':'#def0f5','#f0a58f':'#fde6de','#b3cf95':'#e9f2df'}[type==='kid'?FIGK[+k%4]:FIG[k]||FIG.a]:type==='dog'?'#dcebe2':'#fbe8c8';
-  return `<svg class="face" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="${bg}"/><g transform="${type==='kid'?'translate(20 20) scale(1.75) translate(-15 -20)':who?'translate(20 20) scale(1.7) translate(-15 -13)':type==='dog'?'translate(20 21) scale(1.5) translate(-31 -11)':'translate(20 21) scale(1.65) translate(-20 -10.500)'}">${parts.join('')}</g></svg>`};
+// 成員：有上傳頭像就用照片，沒有就是一個笑臉圖示。小朋友用同樣的笑臉
+const AVA=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+const smile=c=>`<svg class="face" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="${c}"/>${ell(14.4,17.6,1.9,2.4,NAVY)+ell(25.6,17.6,1.9,2.4,NAVY)+lin('M14 25Q20 30.500 26 25',NAVY,2.2)}</svg>`;
+const face=(type,k)=>type==='adult'?AVA.test(avatars[k])?`<img class="face" src="${avatars[k]}" alt="">`:smile(FIG[k]||'#c9cbdc'):type==='kid'?smile(FIGK[+k%4])
+  :`<svg class="face" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="${type==='dog'?'#dcebe2':'#fbe8c8'}"/><g transform="${type==='dog'?'translate(20 21) scale(1.5) translate(-31 -11)':'translate(20 21) scale(1.65) translate(-20 -10.500)'}">${pet(type,k,'body')+pet(type,k,'eyes')}</g></svg>`;
 window.caches?.keys().then(l=>l.forEach(k=>k.startsWith('art-')&&caches.delete(k))).catch(()=>{}); // 清掉以前存在裝置上的手繪圖
 const artTime=h=>h<6||h>=20?'night':h<11?'morning':h<17?'noon':'dusk';
-const artWidth=()=>{const w=Math.min(760,document.documentElement.clientWidth)-32;return Math.max(200,Math.round(180*w/(look==='a'?250:190)/20)*20)};
+const artWidth=()=>{const w=Math.min(760,document.documentElement.clientWidth)-32;return Math.max(200,Math.round(180*w/250/20)*20)};
 let artSize=0,artT;addEventListener('resize',()=>{clearTimeout(artT);artT=setTimeout(()=>{if(artSize&&artWidth()!==artSize&&tab==='today'&&loaded.m&&loaded.t)render()},250)});
 function sceneSvg(h,done){
   const st=stageInfo().st,cheer=Date.now()-cheerAt<4000,T=artTime(h),night=T==='night',W=artSize=artWidth(),D=W-353; // D：畫面比手機寬多少，小屋靠右
   const at=(x,y,inner,c='',s='')=>`<g transform="translate(${(+x).toFixed(1)} ${(+y).toFixed(1)})"><g class="${c}" style="${s}">${inner}</g></g>`;
   // 場景裡固定一隻貓、一隻狗，不畫人
-  const animals=[['cat',Math.max(D+172,look==='a'?71:80),1.25],['dog',D+284,1.2]].map(([type,x,k],i)=>{const p=part=>mv(pet(type,0,part),3,3),dog=type==='dog';
+  const animals=[['cat',Math.max(D+172,71),1],['dog',D+284,.96]].map(([type,x,k],i)=>{const p=part=>mv(pet(type,0,part),3,3),dog=type==='dog';
     return at(x,174-38*k,`<g transform="scale(${k})"><g class="${done?'joy':dog?'hop':'breathe'}" style="animation-delay:${i*.5}s"><g class="wag ${dog?'':'slow'}" style="transform-origin:${dog?'11px 23px':'13px 33px'}">${p('tail')}</g>${p('body')}<g class="blink" style="animation-delay:${i*1.3}s">${p('eyes')}</g></g></g>`)}).join('');
   const bg=backdrop(W,T,st),sun=at(258+D,-6,sunArt(T),'sun'),tree=n=>treeArt(night,n);
   const sky=night?[[104,30,1.4,1.2],[146,14,1.8,.6],[196,34,1.5,2],[236,14,1.8,1.6],[176,60,1.3,.3],[130,48,1.6,2.4],[326,86,1.5,1],[216,78,1.4,1.9]].map(([x,y,r,d])=>`<path class="tw" style="animation-delay:${d}s" transform="translate(${x*W/353} ${y}) scale(${r})" d="M0-2.400Q.3-.4 2.200 0 .3.4 0 2.400-.3.4-2.200 0-.3-.4 0-2.400z" fill="#ffe79a"/>`).join('')
@@ -975,10 +951,10 @@ function sceneSvg(h,done){
   const fly=night?[[.3,116,0],[.42,104,-3],[.56,112,-5],[.88,120,-2],[.7,168,-4]].map(([x,y,d])=>`<g class="ff" style="animation-delay:${d}s"><circle cx="${x*W}" cy="${y}" r="3.6" fill="#ffe08a" opacity=".35"/><circle cx="${x*W}" cy="${y}" r="1.7" fill="#fff0b0"/></g>`).join('')
     :`<g class="bfly"><g transform="translate(108 88)"><path class="wing" d="M0 0C-5-7-10-3-7 1-9 5-4 6 0 1 4 6 9 5 7 1 10-3 5-7 0 0z" fill="#e07a5f"/><path d="M0-3v6" stroke="#3d405b" stroke-width="1.1" stroke-linecap="round"/></g></g>`;
   const confetti=done?[[60,'#f2cc8f',0],[110,'#e07a5f',.6],[170,'#fff6e6',1.2],[230,'#81b29a',.3],[140,'#f2cc8f',1.8],[200,'#fff6e6',.9],[85,'#81b29a',1.4],[255,'#e07a5f',2.1]].map(([x,c,d])=>`<g transform="translate(${x*W/353} -6)"><path class="cf" style="animation-delay:${d}s" d="M0 1q4-2 8 0l-1 3q-3-1-6 1z" fill="${c}"/></g>`).join(''):'';
-  const out=`<svg class="scene" viewBox="0 0 ${W} 180" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${bg}${sun}<g transform="translate(${268+D} 76)"><path class="star" d="${STAR}" fill="#f2cc8f" stroke="${night?'none':'#fffaf3'}" stroke-width="1.600" paint-order="stroke"/></g>
+  const out=`<svg class="scene" viewBox="0 0 ${W} 180" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${bg}${sun}<g transform="translate(${268+D} 92.800) scale(.8)" style="transform-box:view-box"><path class="star" d="${STAR}" fill="#f2cc8f" stroke="${night?'none':'#fffaf3'}" stroke-width="1.600" paint-order="stroke"/></g>
   ${sky}${confetti}
   ${st>=5&&night?`<path class="shoot" d="M${120+D*.5} 18l36 12" stroke="#fff6dc" stroke-width="2" stroke-linecap="round"/>`:''}
-  ${[0,1.2,2.4].map(d=>`<circle class="sm1" style="animation-delay:${d}s" cx="${290+D}" cy="88" r="3" fill="${night?'#efe2f7':'#fff8ee'}"/>`).join('')}
+  ${[0,1.2,2.4].map(d=>`<circle class="sm1" style="animation-delay:${d}s" cx="${285.6+D}" cy="102" r="3" fill="${night?'#efe2f7':'#fff8ee'}"/>`).join('')}
   ${st>=4?at(311+D,103,tree(1),'tree','animation-delay:-2s'):''}${at(186+D,102,tree(0),'tree')}
   ${fly}${animals}
   ${cheer?[0,1,2,3].map(i=>`<g transform="translate(${150+D*.8+i*14} 118)"><path class="hrt" style="animation-delay:${i*.35}s" d="M0 3c-2-2-5 0-3 3l3 3 3-3c2-3-1-5-3-3z" fill="#e2607a"/></g>`).join(''):''}</svg>`;
@@ -1019,7 +995,6 @@ function openGot(id){
   $('gotBody').innerHTML=`<div class="dtop"><h2 style="margin:0">${esc(l.title)}</h2><button data-a="closeGot" data-id="" aria-label="關閉" style="width:44px;padding:0;display:grid;place-items:center">${I('close','in')}</button></div><p class="note">${mine?'你':esc(nm(l.by))+' '}在${new Date(l.at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}${l.cover?'幫忙做完':'做完'}</p><div class="acts">${mine?btn('gotUndo',l.id,I('undo','in')+' 按錯了，撤銷','pk'):heartBtn(l)}${t?btn('gotDet',t.id,'看這件家務'):''}</div>`;
   $('gotD').showModal();
 }
-let look='a';try{look=localStorage.getItem('chores.look')||'a'}catch(e){}
 function todayView(){
   const dt=new Date(),os=others();
   const items=tasks.filter(isTodayItem);
@@ -1031,7 +1006,7 @@ function todayView(){
   const done=log.filter(l=>l.date===today()&&(todayMode==='me'?l.by===me:true)).length+ci,tot=done+remain,pct=tot?done/tot:+!!tasks.length;
   const hr=dt.getHours(),greet=hr<5?'夜深了':hr<11?'早安':hr<14?'午安':hr<18?'午後好':'晚安';
   const logsT=log.filter(l=>l.date===today()&&(todayMode==='me'?l.by===me:true)).sort((a,b)=>b.at-a.at),fin=!remain&&logsT.length>0;
-  let h=`<div class="art ${artTime(hr)} ${hr<6||hr>=20?'':'day'} ${look!=='a'?'short':''}">${sceneSvg(hr,fin)}<div class="art-t"><div class="greet">${greet}，${todayMode==='me'?esc(nm(me)):'大家'}</div><div class="abig">${!remain?(fin?'完成！':tasks.length?'放假':'歡迎！'):`${tot-done}<small> 件</small>`}</div></div>
+  let h=`<div class="art ${artTime(hr)} ${hr<6||hr>=20?'':'day'}">${sceneSvg(hr,fin)}<div class="art-t"><div class="greet">${greet}，${todayMode==='me'?esc(nm(me)):'大家'}</div><div class="abig">${!remain?(fin?'完成！':tasks.length?'放假':'歡迎！'):`${tot-done}<small> 件</small>`}</div></div>
    <div class="aring">${ringArt(pct,artTime(hr)==='night')}<div><b>${done}/${tot}</b></div></div></div>`;
   h+=`<div class="mode"><button data-a="tmode" data-id="me" aria-pressed="${todayMode==='me'}">我的</button><button data-a="tmode" data-id="all" aria-pressed="${todayMode==='all'}">全家</button></div>`+petSay(remain,fin,hr);
 
@@ -1043,7 +1018,7 @@ function todayView(){
   if(fin)h+=finCard(logsT);
   if(todayMode==='me'){
     const mine=tasks.filter(t=>mineT(t,me)&&todayPart(t)).sort(ord);
-    h+=(mine.length?`<div class="gg L${look}">${mine.map(t=>gbtn(t,'mine',mine.length===1?'last':multi(t)&&perLogs(t).length===(t.n||1)-1?'near':'')).join('')}</div>`:'')+(mine.length||fin||!tasks.length?'':`<p class="empty">${E('sparkle')}今天沒有你的家務</p>`);
+    h+=(mine.length?`<div class="gg">${mine.map(t=>gbtn(t,'mine',mine.length===1?'last':multi(t)&&perLogs(t).length===(t.n||1)-1?'near':'')).join('')}</div>`:'')+(mine.length||fin||!tasks.length?'':`<p class="empty">${E('sparkle')}今天沒有你的家務</p>`);
     const open=items.filter(t=>!own(t).length&&!dayDone(t)).sort(ord);
     if(open.length)h+=`<button class="hint" data-a="goOpen" data-id="">${I('question','in')}<span>${open.length} 件沒人負責</span><b>›</b></button>`;
   }else{
@@ -1052,19 +1027,19 @@ function todayView(){
     for(const k of [me,...os]){
       const l=tasks.filter(t=>mineT(t,k)&&!shown.has(t.id)&&(todayPart(t)||(isTodayItem(t)&&dayDone(t)))).sort(ord);l.forEach(t=>shown.add(t.id));
       const todo=l.filter(todayPart),dn=log.filter(x=>x.date===today()&&x.by===k).length;
-      const g=`<div class="who-h"><span class="dot" style="background:${tint(k)};width:16px;height:16px"></span>${k===me?'我':esc(nm(k))}<small>${todo.length||'✓'}</small></div>`+(todo.length?`<div class="gg L${look}">${todo.map(t=>gbtn(t,k===me?'mine':'theirs')).join('')}</div>`:'');
+      const g=`<div class="who-h"><span class="dot" style="background:${tint(k)};width:16px;height:16px"></span>${k===me?'我':esc(nm(k))}<small>${todo.length||'✓'}</small></div>`+(todo.length?`<div class="gg">${todo.map(t=>gbtn(t,k===me?'mine':'theirs')).join('')}</div>`:'');
       if(fin)continue; // 全家都做完：上面的收工畫面已經說了
       if(k===me)mineH=g;else h+=g;
     }
     const open=items.filter(t=>!own(t).length&&!dayDone(t)).sort(ord);
-    if(open.length)h+=`<div class="who-h"><span class="dot" style="background:var(--acc);width:16px;height:16px"></span>沒人負責<small>${open.length}</small></div>`+`<div class="gg L${look}">${open.map(t=>gbtn(t,'open')).join('')}</div>`;
+    if(open.length)h+=`<div class="who-h"><span class="dot" style="background:var(--acc);width:16px;height:16px"></span>沒人負責<small>${open.length}</small></div>`+`<div class="gg">${open.map(t=>gbtn(t,'open')).join('')}</div>`;
     h+=mineH;
   }
   h+=gotRow(logsT);
   if(spSoon.length)h+=`<div class="who-h wk-h">${I('star','in')}快到的特別任務</div>`+spSoon.map(spCard).join('');
   // 本週還要做：不算進今天的件數，想先做也可以直接點；「全家」一樣把自己的排最後
   const later=tasks.filter(t=>own(t).length&&inScope(t)&&weekLater(t)).sort((a,b)=>(mineT(a,me)-mineT(b,me))||own(a)[0].localeCompare(own(b)[0])||ord(a,b));
-  if(later.length)h+=`<div class="who-h wk-h">${I('calendar','in')}本週還要做<small>剩 ${diffD(addD(weekStart(today()),6),today())+1} 天</small></div><div class="gg L${look}">${later.map(t=>gbtn(t,mineT(t,me)?'mine':'theirs')).join('')}</div>`;
+  if(later.length)h+=`<div class="who-h wk-h">${I('calendar','in')}本週還要做<small>剩 ${diffD(addD(weekStart(today()),6),today())+1} 天</small></div><div class="gg">${later.map(t=>gbtn(t,mineT(t,me)?'mine':'theirs')).join('')}</div>`;
   if(todayMode==='me')h+=feedHtml();
   if(spRest>0)h+=`<button class="hint" data-a="goSp" data-id="">${I('star','in')}<span>之後還有 ${spRest} 件特別任務</span><b>›</b></button>`;
   if(!tasks.length)h+=`<div class="big">${btn('presets','',E('basket')+'挑選家務','pk')}${btn('addNew','',E('edit')+'自訂家務','')}</div>`;
@@ -1716,16 +1691,24 @@ $('whoOpts').addEventListener('click',e=>{const k=e.target.closest('[data-who]')
 $('whoBtn').onclick=()=>acct?openFamily():pickWho();
 let sNames=[];
 function drawNames(){$('sNames').innerHTML=sNames.map((x,i)=>{const lock=!isAdmin()&&x.k!==me,del=acct?isAdmin()&&!members?.[x.k]?.name:i>1;
-  return `<div class="nrow"><span class="dot" style="background:${tint(x.k)}"></span><input data-ni="${i}" value="${esc(x.name)}" maxlength="20" aria-label="成員名字" placeholder="名字" ${lock?'disabled':''}>${del?`<button type="button" class="sm" data-nd="${i}" style="color:var(--bad)">移除</button>`:'<span></span>'}</div>`}).join('');$('sAdd').hidden=!isAdmin()||sNames.length>=KEYS.length}
+  return `<div class="nrow">${face('adult',x.k)}<input data-ni="${i}" value="${esc(x.name)}" maxlength="20" aria-label="成員名字" placeholder="名字" ${lock?'disabled':''}>${del?`<button type="button" class="sm" data-nd="${i}" style="color:var(--bad)">移除</button>`:'<span></span>'}</div>`}).join('');$('sAdd').hidden=!isAdmin()||sNames.length>=KEYS.length}
 $('sNames').addEventListener('input',e=>{const i=e.target.dataset.ni;if(i!==undefined)sNames[+i].name=e.target.value});
 $('sNames').addEventListener('click',e=>{const i=e.target.closest('[data-nd]')?.dataset.nd;if(i===undefined)return;const b=e.target.closest('[data-nd]');
   if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='確定？';return}sNames.splice(+i,1);drawNames()});
 $('sAdd').onclick=()=>{const k=KEYS.find(k=>!sNames.some(x=>x.k===k));if(!k)return;sNames.push({k,name:''});drawNames();$('sNames').querySelector(`[data-ni="${sNames.length-1}"]`).focus()};
+/* 頭像：在手機上先裁成小的正方形再存 */
+function drawAvatar(){$('avBox').hidden=!me;if(!me)return;const has=!!avatars[me];$('avNow').innerHTML=face('adult',me);$('avPick').textContent=has?'換一張':'上傳照片';$('avDel').hidden=!has}
+$('avPick').onclick=()=>{$('avIn').value='';$('avIn').click()};
+$('avIn').onchange=async()=>{const f=$('avIn').files[0];if(!f||!me)return;
+  let img;try{const b=await createImageBitmap(f),n=Math.min(b.width,b.height),c=document.createElement('canvas'),g=c.getContext('2d');c.width=c.height=192;g.fillStyle='#fff';g.fillRect(0,0,192,192);g.imageSmoothingQuality='high';
+    g.drawImage(b,(b.width-n)/2,(b.height-n)/2,n,n,0,0,192,192);img=c.toDataURL('image/jpeg',.85)}catch(e){toast('這張圖片打不開，請換一張');return}
+  try{await db.doc('avatars/'+me).set({img});toast('頭像換好了')}catch(e){toast('儲存失敗，請再試一次')}};
+$('avDel').onclick=async()=>{try{await db.doc('avatars/'+me).delete();toast('頭像已拿掉')}catch(e){toast('沒有成功，請再試一次')}};
 function openSettings(){
   sNames=MK().map(k=>({k,name:members[k].name}));if(!acct&&sNames.length<2)sNames=[{k:'a',name:''},{k:'b',name:''}];drawNames();
   $('featBox').hidden=!isAdmin();$('fPhotosL').hidden=$('featNote').hidden=!acct;$('fPhotos').checked=feat('photos');
-  $('pushBox').hidden=!me;$('nickBox').hidden=!me;$('sLook').value=look;$('sSound').checked=soundOn;$('fPets').checked=feat('pets');$('fKids').checked=feat('kids');
-  $('sNicks').innerHTML=others().map(k=>`<div class="nrow"><span class="dot" style="background:${tint(k)}"></span><input data-nk="${k}" value="${esc(myNick()?.[k]||'')}" maxlength="12" placeholder="${esc(members?.[k]?.name||'')}" aria-label="稱呼 ${esc(members?.[k]?.name||'')}"><span class="note" style="margin:0">${esc(members?.[k]?.name||'')}</span></div>`).join('');
+  drawAvatar();$('pushBox').hidden=!me;$('nickBox').hidden=!me;$('sSound').checked=soundOn;$('fPets').checked=feat('pets');$('fKids').checked=feat('kids');
+  $('sNicks').innerHTML=others().map(k=>`<div class="nrow">${face('adult',k)}<input data-nk="${k}" value="${esc(myNick()?.[k]||'')}" maxlength="12" placeholder="${esc(members?.[k]?.name||'')}" aria-label="稱呼 ${esc(members?.[k]?.name||'')}"><span class="note" style="margin:0">${esc(members?.[k]?.name||'')}</span></div>`).join('');
   $('sPush').checked=canAssign(me);
   $('pushState').textContent='目前不接受分派的人：'+(MK().filter(k=>!canAssign(k)).map(nm).join('、')||'沒有');
   $('setup').showModal();
@@ -1734,13 +1717,13 @@ $('setBtn').onclick=()=>{if(members)openSettings()};
 $('sCancel').onclick=()=>$('setup').close();
 $('notifBtn').onclick=async()=>{try{const r=await Notification.requestPermission();toast(r==='granted'?'已開啟通知':'瀏覽器不允許通知，請看頁面上的提醒')}catch(e){toast('這裡無法開啟瀏覽器通知，請看頁面上的提醒')}};
 $('sfrm').addEventListener('submit',async e=>{e.preventDefault();
-  look=$('sLook').value;soundOn=$('sSound').checked;try{localStorage.setItem('chores.look',look);localStorage.setItem('chores.sound',soundOn?'1':'0')}catch(_){}
+  soundOn=$('sSound').checked;try{localStorage.setItem('chores.sound',soundOn?'1':'0')}catch(_){}
   if(acct){
     const nick={};for(const i of $('sNicks').querySelectorAll('[data-nk]')){const v=i.value.trim();if(v)nick[i.dataset.nk]=v}
     const m={...members,push:{...members.push,[me]:$('sPush').checked}};
     if(isAdmin())m.features={pets:$('fPets').checked,kids:$('fKids').checked,photos:$('fPhotos').checked};
     for(const x of sNames){const n=x.name.trim();if(n)m[x.k]={name:n}}
-    try{await db.doc('prefs/'+me).set({look,sound:soundOn,nick});await db.doc('meta/members').set(m);$('setup').close();render()}catch(_){toast('儲存失敗，請再試一次')}
+    try{await db.doc('prefs/'+me).set({sound:soundOn,nick});await db.doc('meta/members').set(m);$('setup').close();render()}catch(_){toast('儲存失敗，請再試一次')}
     return}
   const push={...(members?.push||{})};if(me&&!$('pushBox').hidden)push[me]=$('sPush').checked;
   const nick={...(members?.nick||{})};if(me&&!$('nickBox').hidden){nick[me]={};for(const i of $('sNicks').querySelectorAll('[data-nk]')){const v=i.value.trim();if(v)nick[me][i.dataset.nk]=v}}
@@ -1774,7 +1757,7 @@ function drawFamily(){
   h+=`<div class="drow"><span class="dn">${esc(fam.name)}<br><small>家庭名稱</small></span>${adm?fb('rename','','改名'):''}</div>`;
   h+=MK().map(k=>{const s=fam.seats.find(x=>x.k===k),v=!s&&fam.invites.find(x=>x.k===k),self=k===fam.k,mail=(s||v)?.email;
     const st=s?ROLE[s.role]+(s.device?'，沒有 Google 帳號':''):v?`已邀請，${day(v.exp)} 前有效`:'還沒有帳號';
-    return `<div class="drow"><span class="dot" style="background:${tint(k)}"></span><span class="dn">${esc(nm(k))}${self?'（我）':''}<br><small>${st}${mail?`<br><span style="overflow-wrap:anywhere">${esc(mail)}</span>`:''}</small></span>${adm&&!self?`${s?`<select data-fr="${k}" aria-label="${esc(nm(k))} 的身分" style="width:auto">${roleOpts(s.role)}</select>`:''}${s&&!s.device?'':fb('invite',k,s?'換裝置':v?'重新邀請':'邀請')}${fb('remove',k,'移除',BADS)}`:''}</div>`}).join('');
+    return `<div class="drow">${face('adult',k)}<span class="dn">${esc(nm(k))}${self?'（我）':''}<br><small>${st}${mail?`<br><span style="overflow-wrap:anywhere">${esc(mail)}</span>`:''}</small></span>${self?fb('avatar','','換頭像'):''}${adm&&!self?`${s?`<select data-fr="${k}" aria-label="${esc(nm(k))} 的身分" style="width:auto">${roleOpts(s.role)}</select>`:''}${s&&!s.device?'':fb('invite',k,s?'換裝置':v?'重新邀請':'邀請')}${fb('remove',k,'移除',BADS)}`:''}</div>`}).join('');
   if(adm)h+=famForm?formBox():MK().length<KEYS.length?`<div class="acts" style="margin-top:12px"><button type="button" class="pk" data-f="add" data-k="">${I('plus','in')}邀請新成員</button></div>`:'';
   h+=`<h3>我登入的裝置</h3>`+fam.sessions.map(s=>`<div class="drow"><span class="dn">${esc(s.label)}${s.sid===fam.sid?'（這台）':''}<br><small>${day(s.at)} 登入，最近使用 ${day(s.seen)}</small></span>${s.sid===fam.sid?fb('logout','','登出'):fb('end',s.sid,'登出')}</div>`).join('');
   if(adm)h+=`<h3>資料</h3><div class="acts">${fb('export','','匯出備份')}${fb('import','','匯入備份')}</div><p class="note">備份包含文字紀錄，不包含照片和其他人的私人項目。匯入不會覆蓋已有的資料。</p>`;
@@ -1803,6 +1786,7 @@ $('famBody').addEventListener('click',async e=>{const b=e.target.closest('[data-
   try{
     if(a==='add'||a==='invite'){const v=fam.invites.find(x=>x.k===k),s=fam.seats.find(x=>x.k===k);if(s?.device){await sendInvite(k,'','device','');return}
       famForm={k,role:v?(v.device?'device':v.role):'adult',email:v?.email||''};famLink=null;drawFamily();$('famF').scrollIntoView({block:'center'});$(k?'fiMail':'fiName').focus()}
+    else if(a==='avatar'){$('famD').close();openSettings()}
     else if(a==='noform'){famForm=null;drawFamily()}
     else if(a==='rename'){b.closest('.drow').innerHTML=`<input id="hnIn" maxlength="30" value="${esc(fam.name)}" aria-label="家庭名稱" style="flex:1">${fb('renameGo','','儲存')}`;$('hnIn').focus()}
     else if(a==='renameGo'){await call('admin/rename',{name:$('hnIn').value});toast('已改名');loadFamily()}
@@ -1835,7 +1819,7 @@ setInterval(()=>{if(loaded.m&&loaded.t&&!document.querySelector('dialog[open]'))
   db=await claude.use('db');clearTimeout(timer);
   if(!db){fail();return}
   acct=window.choresify?.who||null;
-  if(acct){me=acct.k;db.doc('prefs/'+me).onSnapshot(s=>{prefs=s.data()||{};if(prefs.look)look=prefs.look;if(typeof prefs.sound==='boolean')soundOn=prefs.sound;if(loaded.m)render()},()=>{})}
+  if(acct){me=acct.k;db.doc('prefs/'+me).onSnapshot(s=>{prefs=s.data()||{};if(typeof prefs.sound==='boolean')soundOn=prefs.sound;if(loaded.m)render()},()=>{})}
   const cutoff=addD(today(),-62);
   db.doc('meta/members').onSnapshot(s=>{
     if(s.exists){members=s.data();if(members.house){$('homeName').textContent=members.house;$('homeName').className='hn'}if(!acct&&me&&!members[me]?.name)me=null;loaded.m=true;ready();if(!me&&!$('whoD').open&&!$('setup').open)pickWho()}
@@ -1847,6 +1831,7 @@ setInterval(()=>{if(loaded.m&&loaded.t&&!document.querySelector('dialog[open]'))
   db.collection('xp').onSnapshot(s=>{xp=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m&&tab==='today')render()},()=>{});
   db.collection('checkin').where('date','>=',today()).onSnapshot(s=>{checks=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m&&tab==='today')render()},()=>{});
   db.collection('stickers').onSnapshot(s=>{stickers=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m&&tab==='stats')render()},()=>{});
+  db.collection('avatars').onSnapshot(s=>{avatars=Object.fromEntries(s.docs.map(d=>[d.id,d.data().img]));if($('setup').open){drawAvatar();drawNames()}if(loaded.m)render()},()=>{});
   db.collection('kids').onSnapshot(s=>{kids=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.created||0)-(b.created||0));if(loaded.m)render()},()=>{});
   db.collection('kidlog').where('date','>=',cutoff).onSnapshot(s=>{kidlog=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m&&tab==='kids')render()},()=>{});
   db.collection('pets').onSnapshot(s=>{pets=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.created||0)-(b.created||0));if(loaded.m)render()},()=>{});

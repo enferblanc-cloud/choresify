@@ -194,6 +194,21 @@ test('私人項目和個人設定只有本人看得到，連管理員也看不�
   assert.ok(!JSON.stringify(await (await dad.req('/api/admin/export')).json()).includes('驚喜禮物'));
 });
 
+test('頭像只能換自己的，備份不含頭像', async () => {
+  const m = await mum.ws(), d = await dad.ws(), img = 'data:image/jpeg;base64,/9j/4AAQ';
+  assert.equal(await m.send('set', 'avatars/b', { img, x: 1 }), 'ok');
+  await settle();
+  assert.deepEqual(d.docs.get('avatars/b'), { img });
+  assert.notEqual(await m.send('set', 'avatars/a', { img }), 'ok');
+  assert.notEqual(await d.send('set', 'avatars/b', { img }), 'ok');
+  for (const bad of ['https://x.test/a.jpg', 'data:image/svg+xml;base64,AAAA', 'data:image/jpeg;base64,"><b>', 'data:image/jpeg;base64,' + 'A'.repeat(60_000), 5]) assert.notEqual(await m.send('set', 'avatars/b', { img: bad }), 'ok');
+  await d.send('set', 'avatars/a', { img });
+  assert.notEqual(await m.send('delete', 'avatars/a'), 'ok');
+  assert.equal(await d.send('delete', 'avatars/a'), 'ok');
+  assert.ok(!JSON.stringify(await (await dad.req('/api/admin/export')).json()).includes(img));
+  assert.equal(await m.send('delete', 'avatars/b'), 'ok');
+});
+
 test('孩子的權限', async () => {
   const d = await dad.ws(), k = await kid.ws();
   await d.send('set', 'kidlog/k1', { id: 'k1', kidId: 'x', date: '2026-12-28', health: ['發燒'] });

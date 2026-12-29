@@ -8,7 +8,7 @@ const DESC = '和家人一起分配家務的網頁。誰負責、做完沒、還
 /* 顏色來自品牌設計圖：陶土橘、鼠尾草綠、奶油黃、深藍灰，底色是暖米白。登入後的畫面也用同一組。 */
 const { coral: C, sage: G, butter: Y, navy: N } = THEME;
 const STYLE = `
-:root{color-scheme:light dark;--bg:light-dark(#fdfaf4,#23243a);--card:light-dark(#fff,#2e3050);--ink:light-dark(${N},#f7efe8);--soft:light-dark(#5f627d,#b9bbd3);--line:light-dark(#eee4d4,#454868);--link:light-dark(#a8452e,#f5a991);--shade:light-dark(#3d405b1f,#0000004d);--navy:${N}}
+:root{color-scheme:light dark;--bg:light-dark(#fdfaf4,#363a66);--card:light-dark(#fff,#464c80);--ink:light-dark(${N},#fff8ef);--soft:light-dark(#5f627d,#d9daf0);--line:light-dark(#eee4d4,#5f659c);--link:light-dark(#a8452e,#f5a991);--shade:light-dark(#3d405b1f,#1f214540);--navy:${N}}
 *{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,nav,.btn,.menu,summary,.pill{font-family:Huninn,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
@@ -49,13 +49,13 @@ a{color:inherit}img{display:block;max-width:100%;height:auto}[hidden]{display:no
 .feat{padding-bottom:36px}.feat .card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);overflow:hidden}.feat.flip .txt{order:2}
 .feat .txt{padding:60px 48px;align-self:center}.feat .txt>p{margin:18px 0 26px;font-size:18px}.feat dl{margin:0;display:grid;gap:18px}.feat dt{font-weight:700}.feat dd{margin:0;color:var(--soft)}
 .f1{--c:${C}}.f2{--c:${G}}.f3{--c:${Y}}.shots{display:flex;justify-content:center;gap:22px;padding:52px 32px;background:var(--c)}.shots figure{margin:0;flex:0 1 250px}.shots figure+figure{margin-top:48px}
-.shots img{width:100%;border-radius:28px;border:6px solid ${N};background:#fdf8f4}
+.shots img{width:100%;border-radius:28px;border:6px solid ${N};background:#fdfaf4}
 
 .start{padding:72px 0 80px}.start ol{list-style:none;padding:0;margin:38px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;counter-reset:s}
 .start li{counter-increment:s}.start li::before{content:counter(s);display:grid;place-items:center;width:56px;height:56px;border-radius:18px;font:27px/1 Huninn,system-ui,sans-serif;color:${N};margin-bottom:16px;background:var(--c)}
 .start li:nth-child(1){--c:${C}}.start li:nth-child(2){--c:${G}}.start li:nth-child(3){--c:${Y}}.start h3{margin-bottom:8px}
 .invite{margin-top:48px;padding:32px 36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px 36px}
-.privacy{background:light-dark(#dcebe2,#2f4a4a);padding:80px 0}.privacy .in,.faq .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:36px}
+.privacy{background:light-dark(#dcebe2,#41707a);padding:80px 0}.privacy .in,.faq .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:36px}
 .privacy ul{margin:0;padding:0;list-style:none;display:grid;gap:22px}.privacy li b{display:block;font-size:19px}.privacy a{color:var(--ink)}.privacy a,.invite a,.faq a,.doc a{text-underline-offset:4px}.invite a,.faq a,.doc a{color:var(--link)}
 .faq{padding:80px 0}.faq details{border-bottom:2px solid var(--line)}.faq details:first-child{border-top:2px solid var(--line)}
 .faq summary{cursor:pointer;padding:18px 40px 18px 0;font-size:20px;line-height:1.4;list-style:none;position:relative}.faq summary::-webkit-details-marker{display:none}
@@ -63,7 +63,7 @@ a{color:inherit}img{display:block;max-width:100%;height:auto}[hidden]{display:no
 .faq details p{padding:0 40px 20px 0}
 .last{padding:0 0 88px}.last .in>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:52px;align-items:center;justify-content:center;max-width:860px;margin:auto}.last .tile{width:230px;height:230px;display:block;border-radius:52px;box-shadow:0 12px 30px var(--shade)}.last h2{margin-bottom:26px}
 
-footer{background:light-dark(${N},#191a2b);color:#fff;padding:60px 0 32px}footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px}
+footer{background:light-dark(${N},#2a2d52);color:#fff;padding:60px 0 32px}footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px}
 footer .brand{color:#fff;margin-bottom:12px}footer p{color:#ffffffd9;font-size:16px;max-width:22em}footer h2{font-size:17px;margin:12px 0 6px}
 footer ul{list-style:none;margin:0;padding:0}footer li a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:5px;overflow-wrap:anywhere}footer small{display:block;margin-top:40px;color:#ffffffd9;font-size:14px}
 
@@ -116,7 +116,7 @@ function shell(o, { title, desc, path, body, sections = false, home = '/' }) {
   const nonce = crypto.randomUUID(), at = sections ? '' : home, enter = o.signedIn ? '<a class="btn" href="/">打開 Choresify</a>' : '<a class="btn" href="/login">登入</a>';
   const ld = sections ? `<script type="application/ld+json" nonce="${nonce}">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Choresify', alternateName: 'Choresify 家務分工', url: o.origin + '/', description: desc, applicationCategory: 'LifestyleApplication', operatingSystem: 'Web', inLanguage: 'zh-Hant', image: o.origin + '/public/og.png' }).replace(/</g, '\\u003c')}</script>` : '';
   const html = `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><meta name="description" content="${desc}"><link rel="canonical" href="${o.origin}${path}">
-<meta name="theme-color" content="#fdfaf4" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#23243a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fdfaf4" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#363a66" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Choresify"><meta property="og:locale" content="zh_TW"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${o.origin}${path}"><meta property="og:image" content="${o.origin}/public/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Choresify 標誌：兩個人一起撐起一個家"><meta name="twitter:card" content="summary_large_image">
 ${ICONS}${ld}<style nonce="${nonce}">${STYLE}</style></head><body>
 <a class="skip" href="#main">跳到主要內容</a>

@@ -12,7 +12,7 @@
 <style>
 /* 陶土橘、鼠尾草綠、奶油黃、深藍灰。文字與底色的對比都在 4.5:1 以上。
    --on：放在 --ok／--bad 上的字；--onacc：放在 --acc 上的字；--hot：陶土橘的文字；--mid：「留意」的文字 */
-:root{color-scheme:light dark;--bg:light-dark(#fdf8f4,#23243a);--card:light-dark(#ffffff,#2e3050);--ink:light-dark(#3d405b,#f7efe8);--soft:light-dark(#5f627d,#b9bbd3);--line:light-dark(#f1e3d8,#454868);--acc:#f2cc8f;--onacc:#3d405b;--a:#4a7c64;--b:#c2553c;--hot:light-dark(#a8452e,#f5a991);--mid:light-dark(#8a5a0b,#f2cc8f);--bad:light-dark(#b3263e,#ff9aa5);--ok:light-dark(#3a7558,#8fd6b0);--okbg:light-dark(#e6f0ea,#2a4040);--on:light-dark(#ffffff,#23243a);--focus:light-dark(#c2553c,#f2cc8f)}
+:root{color-scheme:light dark;--bg:light-dark(#fdf8f4,#353a70);--card:light-dark(#ffffff,#454b88);--ink:light-dark(#3d405b,#fff8ef);--soft:light-dark(#5f627d,#d6d8f4);--line:light-dark(#f1e3d8,#5d64a6);--acc:#f2cc8f;--onacc:#3d405b;--a:#4a7c64;--b:#c2553c;--hot:light-dark(#a8452e,#ffc2ad);--mid:light-dark(#8a5a0b,#ffdc94);--bad:light-dark(#b3263e,#ffbac1);--ok:light-dark(#3a7558,#a5eac5);--okbg:light-dark(#e6f0ea,#3d6b78);--on:light-dark(#ffffff,#23243a);--focus:light-dark(#c2553c,#f2cc8f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Huninn,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
@@ -24,7 +24,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--a)}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px 24px}
 .svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none}
 .svg.in{width:18px;height:18px}.svg.h{width:26px;height:26px}.svg.xl{width:56px;height:56px;display:block;margin:0 auto 8px;color:var(--soft)}
-.k1{--ib:light-dark(#e6f0ea,#2b4440);--ik:light-dark(#3c7259,#9fd3b8)}.k2{--ib:light-dark(#fcf1dc,#453f3f);--ik:light-dark(#85590f,#f2cc8f)}.k3{--ib:light-dark(#fce8e1,#4a3442);--ik:light-dark(#b0482f,#f5a991)}.k4{--ib:light-dark(#e9e9f3,#3a3c60);--ik:light-dark(#4f5382,#c3c6ee)}.k5{--ib:light-dark(#eef2dd,#3a4238);--ik:light-dark(#5c6b24,#cdd998)}.k6{--ib:light-dark(#f7ebe0,#443a45);--ik:light-dark(#87562f,#e6c09c)}
+.k1{--ib:light-dark(#cdebd9,#a9e3c4);--ik:light-dark(#2c6a4e,#1f5a40)}.k2{--ib:light-dark(#ffe3a3,#ffdb8a);--ik:light-dark(#7d5007,#6e4504)}.k3{--ib:light-dark(#ffd0c0,#ffb8a2);--ik:light-dark(#a63f27,#8f3019)}.k4{--ib:light-dark(#d5d8fa,#c9ccff);--ik:light-dark(#474c8f,#3b3f86)}.k5{--ib:light-dark(#e0ecae,#d5e692);--ik:light-dark(#50601a,#465611)}.k6{--ib:light-dark(#f8dabb,#f5cda6);--ik:light-dark(#7d4b24,#6e3e19)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="/runtime.js"></script>
@@ -36,8 +36,7 @@ header .in{max-width:760px;margin:0 auto;display:flex;justify-content:space-betw
 h1{font-size:22px;line-height:1.3;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}@media(max-width:430px){h1 .sub{display:none}}
 .hb{background:var(--card);box-shadow:0 2px 0 var(--line);min-height:40px;font-size:15px;padding:0 12px;display:inline-flex;align-items:center;gap:6px}
 .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
-</style>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="gxr" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".09 .16" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="gxs"><feTurbulence type="fractalNoise" baseFrequency=".2" numOctaves="2" seed="2"/><feDisplacementMap in="SourceGraphic" scale="1.5" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+.hb .svg{width:23px;height:23px}</style>
 <header><div class="in">
   <h1><svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg> <span id="homeName">Choresify<span class="sub"> 家務分工</span></span></h1>
   <div style="display:flex;gap:6px;flex:none"><button class="hb" id="whoBtn"><span class="dot" id="whoDot" style="background:#fff"></span><span id="whoName">我是誰</span></button><button class="hb bellb" id="bellBtn" data-a="notif" data-id="" aria-label="通知"><svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i id="bellN" hidden></i></button><button class="hb" data-tab="board" aria-label="留言板"><svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-6 4z"/></svg></button><button class="hb" id="setBtn" aria-label="設定"><svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button></div>
@@ -73,9 +72,9 @@ h3{font-size:17px;margin:16px 0 6px}
 .tile.late{box-shadow:inset 6px 0 0 var(--bad),0 2px 0 var(--line)}
 .tile.done{background:var(--okbg);box-shadow:none}
 .tile.done .tt{text-decoration:line-through;text-decoration-thickness:2px;color:var(--soft)}
-.ic{flex:none;width:56px;height:56px;border-radius:18px;display:grid;place-items:center;padding:0;background:var(--ib,light-dark(#f7ebe0,#443a45));color:var(--ik,var(--ink));position:relative}
-.ic .svg{width:30px;height:30px;stroke-width:1.7}
-.ic:has(.k1){--ib:light-dark(#e6f0ea,#2b4440);--ik:light-dark(#3c7259,#9fd3b8)}.ic:has(.k2){--ib:light-dark(#fcf1dc,#453f3f);--ik:light-dark(#85590f,#f2cc8f)}.ic:has(.k3){--ib:light-dark(#fce8e1,#4a3442);--ik:light-dark(#b0482f,#f5a991)}.ic:has(.k4){--ib:light-dark(#e9e9f3,#3a3c60);--ik:light-dark(#4f5382,#c3c6ee)}.ic:has(.k5){--ib:light-dark(#eef2dd,#3a4238);--ik:light-dark(#5c6b24,#cdd998)}.ic:has(.k6){--ib:light-dark(#f7ebe0,#443a45);--ik:light-dark(#87562f,#e6c09c)}
+.ic{flex:none;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;padding:0;background:var(--ib,light-dark(#f8dabb,#f5cda6));color:var(--ik,var(--ink));position:relative}
+.ic .svg{width:42px;height:42px;stroke-width:1.7}.ic .svg:not(.in){fill:color-mix(in srgb,currentColor 16%,transparent)}
+.ic:has(.k1){--ib:light-dark(#cdebd9,#a9e3c4);--ik:light-dark(#2c6a4e,#1f5a40)}.ic:has(.k2){--ib:light-dark(#ffe3a3,#ffdb8a);--ik:light-dark(#7d5007,#6e4504)}.ic:has(.k3){--ib:light-dark(#ffd0c0,#ffb8a2);--ik:light-dark(#a63f27,#8f3019)}.ic:has(.k4){--ib:light-dark(#d5d8fa,#c9ccff);--ik:light-dark(#474c8f,#3b3f86)}.ic:has(.k5){--ib:light-dark(#e0ecae,#d5e692);--ik:light-dark(#50601a,#465611)}.ic:has(.k6){--ib:light-dark(#f8dabb,#f5cda6);--ik:light-dark(#7d4b24,#6e3e19)}
 .ic i{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;border:3px solid var(--card)}
 .tx{flex:1;cursor:pointer}
 .tt{font-size:19px;font-weight:bold;line-height:1.3}
@@ -87,7 +86,7 @@ h3{font-size:17px;margin:16px 0 6px}
 .burst{animation:burst .5s}@keyframes burst{50%{transform:scale(1.3) rotate(-8deg)}}
 .rb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:52px;width:52px;padding:0;border-radius:50%;font-size:0;line-height:1}
 .rb .svg{width:22px;height:22px}
-.rb.bl{background:light-dark(#fce8e1,#4a3442)}.rb.gr{background:light-dark(#e6f0ea,#2b4440)}.rb.yl{background:light-dark(#fcf1dc,#453f3f)}
+.rb.bl{background:light-dark(#fce8e1,#6a4a84)}.rb.gr{background:light-dark(#e6f0ea,#3d6b78)}.rb.yl{background:light-dark(#fcf1dc,#6b5a78)}
 .pdots{display:inline-flex;gap:3px;margin-top:4px}
 .pdots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--soft)}
 .pdots i.f{background:var(--ok);border-color:var(--ok)}
@@ -104,9 +103,9 @@ h3{font-size:17px;margin:16px 0 6px}
 .pa{background:var(--a);color:#fff}.pb{background:var(--b);color:#fff}.pk{background:var(--acc);color:var(--onacc)}.pg{background:var(--ok);color:var(--on)}
 .sm{min-height:40px;padding:0 14px;font-size:15px}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
-.reqc{background:light-dark(#fff5ee,#4a3442);border:3px solid var(--b);border-radius:22px;padding:12px;margin:8px 0}
+.reqc{background:light-dark(#fff5ee,#6a4a84);border:3px solid var(--b);border-radius:22px;padding:12px;margin:8px 0}
 .msg{background:var(--card);border-radius:20px;padding:12px 14px;margin:8px 0;border-left:8px solid var(--line)}
-.msg.pin{background:light-dark(#fcf1dc,#453f3f)}
+.msg.pin{background:light-dark(#fcf1dc,#6b5a78)}
 .msg small{color:var(--soft);font-size:13px;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
 .sys{font-size:14px;color:var(--soft);padding:3px 14px;margin:2px 0}
 .addrow{display:flex;gap:8px;margin-top:10px}.addrow input{flex:1}
@@ -121,7 +120,7 @@ details summary{cursor:pointer;color:var(--soft);padding:10px 0;min-height:44px}
 .cal button{min-height:58px;border-radius:12px;background:var(--card);padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15px}
 .cal button.out{opacity:.35}.cal button.td{background:var(--acc);color:var(--onacc)}.cal button.sel{outline:3px solid var(--ink)}
 .cal .dd{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}.cal .dd i{width:7px;height:7px;border-radius:50%}
-.cal small{font-size:11px;color:var(--ok)}
+.cal small{font-size:11px;color:var(--ok)}.cal button.td small{color:var(--onacc)}
 .mh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px}
 .who2{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .nrow{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0}.nrow .dot{width:16px;height:16px}
@@ -140,8 +139,8 @@ details summary{cursor:pointer;color:var(--soft);padding:10px 0;min-height:44px}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:2px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 .nav .row{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 .nav button{background:transparent;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;padding:4px 0;font-size:13px;color:var(--soft);position:relative}
-.nav button .svg{width:26px;height:26px}
-.nav button[aria-pressed=true]{background:light-dark(#fce8e1,#4a3442);color:var(--hot);font-weight:bold}
+.nav button .svg{width:30px;height:30px}
+.nav button[aria-pressed=true]{background:light-dark(#ffd9cc,#6a4a84);color:var(--hot);font-weight:bold}
 .badge{position:absolute;top:2px;left:calc(50% + 6px);background:var(--b);color:#fff;border-radius:999px;font-size:12px;padding:0 6px;line-height:18px}
 </style>
 <nav class="nav" aria-label="分頁"><div class="row" id="tabs"></div></nav>
@@ -157,13 +156,13 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .subrow{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:6px;margin:6px 0}
 .subrow button{padding:0}
 .icons{display:flex;flex-wrap:wrap;gap:6px}
-.icons button{width:48px;height:48px;padding:0;border-radius:14px;background:var(--ib);color:var(--ik);display:grid;place-items:center}.icons button .svg{width:26px;height:26px}.icons button:has(.k1){--ib:light-dark(#e6f0ea,#2b4440);--ik:light-dark(#3c7259,#9fd3b8)}.icons button:has(.k2){--ib:light-dark(#fcf1dc,#453f3f);--ik:light-dark(#85590f,#f2cc8f)}.icons button:has(.k3){--ib:light-dark(#fce8e1,#4a3442);--ik:light-dark(#b0482f,#f5a991)}.icons button:has(.k4){--ib:light-dark(#e9e9f3,#3a3c60);--ik:light-dark(#4f5382,#c3c6ee)}.icons button:has(.k5){--ib:light-dark(#eef2dd,#3a4238);--ik:light-dark(#5c6b24,#cdd998)}.icons button:has(.k6){--ib:light-dark(#f7ebe0,#443a45);--ik:light-dark(#87562f,#e6c09c)}
-.icons button[aria-pressed=true]{outline:3px solid var(--a);background:light-dark(#e6f0ea,#2b4440)}
+.icons button{width:48px;height:48px;padding:0;border-radius:14px;background:var(--ib);color:var(--ik);display:grid;place-items:center}.icons button .svg{width:26px;height:26px}.icons button:has(.k1){--ib:light-dark(#cdebd9,#a9e3c4);--ik:light-dark(#2c6a4e,#1f5a40)}.icons button:has(.k2){--ib:light-dark(#ffe3a3,#ffdb8a);--ik:light-dark(#7d5007,#6e4504)}.icons button:has(.k3){--ib:light-dark(#ffd0c0,#ffb8a2);--ik:light-dark(#a63f27,#8f3019)}.icons button:has(.k4){--ib:light-dark(#d5d8fa,#c9ccff);--ik:light-dark(#474c8f,#3b3f86)}.icons button:has(.k5){--ib:light-dark(#e0ecae,#d5e692);--ik:light-dark(#50601a,#465611)}.icons button:has(.k6){--ib:light-dark(#f8dabb,#f5cda6);--ik:light-dark(#7d4b24,#6e3e19)}
+.icons button[aria-pressed=true]{outline:3px solid var(--a);background:light-dark(#e6f0ea,#3d6b78)}
 .freqs{display:flex;flex-wrap:wrap;gap:6px}
 .freqs button{background:var(--bg);border:2px solid var(--line)}
 .freqs button[aria-pressed=true]{background:var(--a);color:#fff;border-color:var(--a)}
 #detD{padding:0;overflow:hidden}
-.dh{padding:18px 20px 12px;display:flex;gap:14px;align-items:center;background:light-dark(#fce8e1,#4a3442)}
+.dh{padding:18px 20px 12px;display:flex;gap:14px;align-items:center;background:light-dark(#fce8e1,#6a4a84)}
 .dh .ic{width:72px;height:72px}.dh .ic .svg{width:42px;height:42px}
 .db{padding:12px 20px 20px;overflow:auto;max-height:calc(90vh - 110px)}
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:12px}
@@ -181,7 +180,7 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .pbody{overflow:auto;max-height:calc(90vh - 160px);padding:0 18px 12px}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .pt{background:var(--bg);border-radius:20px;border:3px solid transparent;padding:10px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;position:relative}
-.pt.on{border-color:var(--a);background:light-dark(#e6f0ea,#2b4440)}
+.pt.on{border-color:var(--a);background:light-dark(#e6f0ea,#3d6b78)}
 .pt.has{opacity:.45}
 .pt>button{background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:4px 0;min-height:0}
 .pt>button>.svg{width:46px;height:46px;padding:9px;border-radius:16px;box-sizing:content-box;background:var(--ib);color:var(--ik);stroke-width:1.6}
@@ -222,7 +221,7 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border-radius:999px;padding:4px;margin-top:14px;border:2px solid var(--line)}
 .mode button{background:transparent;min-height:44px;font-size:16px}
 .mode button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:bold}
-.pinl{display:flex;gap:8px;align-items:center;background:light-dark(#fcf1dc,#453f3f);border-radius:14px;padding:8px 12px;margin-top:10px;font-size:15px}
+.pinl{display:flex;gap:8px;align-items:center;background:light-dark(#fcf1dc,#6b5a78);border-radius:14px;padding:8px 12px;margin-top:10px;font-size:15px}
 .who-h{display:flex;align-items:center;gap:8px;margin:20px 0 6px;font-size:18px;font-weight:bold}
 .who-h small{font-weight:normal;color:var(--soft);font-size:14px}
 .tile{flex-wrap:wrap}
@@ -274,22 +273,21 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .ff{animation:ff 7s ease-in-out infinite alternate}@keyframes ff{0%{transform:translate(0,0);opacity:.2}50%{opacity:1}100%{transform:translate(26px,-14px);opacity:.3}}
 .glow{animation:glow 4s ease-in-out infinite}@keyframes glow{50%{opacity:.75}}
 .cf{animation:fall 3.2s linear infinite}@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(190px) rotate(540deg)}}
-.art{position:relative;margin-top:10px;min-height:196px;color:#fff}
-.art:not(:has(.scene)){border-radius:28px;background:linear-gradient(var(--s1),var(--s2))}.art.morning{--s1:#eda6a0;--s2:#fae0c4}.art.noon{--s1:#9acbd8;--s2:#f3efd8}.art.dusk{--s1:#e08f7c;--s2:#fbdaa4}.art.night{--s1:#262a52;--s2:#727aa8}
+.art{position:relative;margin-top:10px;min-height:250px;color:#fff}
+.art:not(:has(.scene)){border-radius:28px;background:linear-gradient(var(--s1),var(--s2))}.art.morning{--s1:#eda6a0;--s2:#fae0c4}.art.noon{--s1:#9acbd8;--s2:#f3efd8}.art.dusk{--s1:#e08f7c;--s2:#fbdaa4}.art.night{--s1:#4a55a6;--s2:#e3b3ca}
 .wave{transform-box:view-box;animation:wave 9s ease-in-out infinite}@keyframes wave{0%,76%,100%{transform:rotate(0)}82%,90%{transform:rotate(-128deg)}86%,94%{transform:rotate(-100deg)}}
 .face{width:68px;height:68px;margin:-2px;flex:none;display:block;border-radius:18px}span.face{background:var(--line)}
-.gxi{width:19px;height:19px;filter:url(#gxs)}.abig{filter:url(#gxr)}
 .scene{position:absolute;inset:0;width:100%;height:100%;display:block}
 .art-t{position:relative;padding:18px 18px 0;max-width:62%;text-shadow:0 1px 8px #0005}
 .art.day{color:#3d405b}.art.day .art-t{text-shadow:0 1px 10px #fff8}
 .greet{font-size:15px;font-weight:bold;opacity:.95}
 .abig{font-size:32px;font-weight:bold;line-height:1.1;margin:2px 0}
 .asub{font-size:14px;opacity:.9}
-.aring{position:absolute;left:12px;bottom:10px;width:78px;height:78px}
+.aring{position:absolute;left:12px;bottom:12px;width:86px;height:86px}
 .aring svg{width:100%;height:100%}
 .aring div{position:absolute;inset:0;display:grid;place-items:center;align-content:center;text-align:center;font-size:11px;color:var(--onacc);line-height:1.1}
-.aring b{display:block;font-size:20px;filter:url(#gxs)}.art.short .aring b{font-size:14px}
-.hint{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:14px;border-radius:18px;background:light-dark(#fcf1dc,#453f3f);text-align:start;padding:0 16px;font-size:15px}
+.aring b{display:block;font-size:22px;line-height:1}.art.short .aring b{font-size:18px}
+.hint{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:14px;border-radius:18px;background:light-dark(#fcf1dc,#6b5a78);text-align:start;padding:0 16px;font-size:15px}
 .hint span{flex:1}.hint b{color:var(--mid)}.hint.ok{background:var(--okbg)}.hint.ok b{color:var(--ok)}
 .drow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}.drow:first-child{border:0}
 .drow .dn{flex:1;font-weight:bold;font-size:16px;min-width:6em}.drow .dn small{font-weight:normal;color:var(--soft)}
@@ -309,34 +307,29 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .gb:active{transform:scale(.95)}
 .gb:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .gb.late{box-shadow:inset 0 0 0 3px var(--bad),0 3px 0 var(--line)}
-.gr{position:relative;width:68px;height:68px;display:grid;place-items:center}
+.gr{position:relative;width:88px;height:88px;display:grid;place-items:center}
 .gr>svg{position:absolute;inset:0;width:100%;height:100%}
-.gr .ic{width:48px;height:48px;border-radius:50%}.gr .ic .svg{width:26px;height:26px}
+.gr .ic{width:68px;height:68px;border-radius:50%}.gr .ic .svg{width:42px;height:42px}
 .gn{font-size:15px;font-weight:bold;line-height:1.25;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:0 4px}
-.gc{position:absolute;top:9px;left:12px;font-size:13px;font-weight:bold;color:var(--soft)}
+.gc{position:absolute;top:8px;left:0;right:0;text-align:center;font-size:15px;line-height:20px;font-weight:bold;color:var(--ink);pointer-events:none}.gg:has(.gc) .gb:not(.gc2){padding-top:32px}
 .gd{position:absolute;top:11px;left:12px;width:10px;height:10px;border-radius:50%}
-.gd+.gc{left:28px}
 .gm{position:absolute;top:4px;right:4px;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:transparent;color:var(--soft);display:grid;place-items:center}
 .gm .svg{width:20px;height:20px;stroke-width:3.2}
 .gb.bye{animation:bye .38s ease-in forwards}@keyframes bye{to{transform:scale(.5);opacity:0}}
 .gb.bump .gr{animation:burst .45s}
-.art.short{min-height:148px}.art.short .aring{width:50px;height:50px;bottom:5px}.art.short .abig{font-size:38px!important}.art.short .art-t{padding-top:16px!important}
+.art.short{min-height:190px}.art.short .aring{width:68px;height:68px;bottom:8px}.art.short .abig{font-size:38px!important}.art.short .art-t{padding-top:16px!important}
 .gg.Lb{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px;margin-top:18px}
 .gb.gb2{background:transparent;box-shadow:none;min-height:0;padding:0;gap:6px}
-.gb.gb2 .gr{width:96px;height:96px}.gb.gb2 .gr .ic{width:72px;height:72px}.gb.gb2 .gr .ic .svg{width:36px;height:36px}
+.gb.gb2 .gr{width:96px;height:96px}.gb.gb2 .gr .ic{width:76px;height:76px}.gb.gb2 .gr .ic .svg{width:46px;height:46px}
 .gb.gb2 .gn{font-size:15px}.gb.gb2.late{box-shadow:none}.gb.gb2.late .gr .ic{box-shadow:0 0 0 3px var(--bad)}
-.gb.gb2 .gm{top:-6px;right:2px}.gb.gb2 .gc{top:-4px;left:6px}.gb.gb2 .gd{top:0;left:10px}
+.gb.gb2 .gm{top:-6px;right:2px}.gb.gb2 .gc{top:0}.gg:has(.gc) .gb.gb2{padding-top:23px}.gb.gb2 .gd{top:0;left:10px}
 .gg.Lc{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.gb.gc2{background:var(--ib);color:var(--ik);box-shadow:none;min-height:128px;align-items:flex-start;justify-content:flex-end;padding:14px 16px;gap:4px;border-radius:26px}
-.gb.gc2 .ci{position:absolute;top:14px;left:14px}.gb.gc2 .ci .svg{width:40px;height:40px;stroke-width:1.6}
-.gb.gc2 .gn{font-size:18px;text-align:start;padding:0;color:var(--ink)}
+.gb.gc2{background:var(--ib);color:var(--ik);box-shadow:none;min-height:140px;align-items:flex-start;justify-content:flex-end;padding:14px 16px;gap:4px;border-radius:26px}
+.gb.gc2 .ci{position:absolute;top:14px;left:14px}.gb.gc2 .ci .svg{width:54px;height:54px;stroke-width:1.6;fill:color-mix(in srgb,currentColor 16%,transparent)}
+.gb.gc2 .gn{font-size:18px;text-align:start;padding:0;color:var(--ik)}
 .gb.gc2 .gm{color:var(--ik)}.gb.gc2 .gd{top:16px;left:auto;right:16px}
 .gb.gc2.late{box-shadow:inset 0 0 0 3px var(--bad)}
 .cdots{display:flex;gap:5px;margin-top:2px}.cdots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ik);opacity:.9}
-.gstrip{display:flex;gap:6px;margin-top:6px}
-.gp{display:inline-flex;align-items:center;gap:4px;min-height:29px;background:#fdf8ee;color:var(--onacc);border-radius:999px;padding:3px 11px;font-size:13px;text-shadow:none}
-.gstrip{width:max-content}.gp,.gp>*{flex:none}.gp b{font-size:15px}
-.xpb{display:inline-block;width:26px;height:7px;border-radius:9px;background:#3d405b33;overflow:hidden}.xpb i{display:block;height:100%;background:#3d405b}.gp:last-child .xpb i{background:#eeb04a}
 .stg{position:absolute;right:12px;bottom:10px;display:flex;align-items:center;gap:6px;background:#fff9;color:var(--onacc);border-radius:999px;padding:3px 10px;font-size:12px}
 .stg>i{display:block;width:54px;height:6px;border-radius:9px;background:#0002;overflow:hidden}.stg>i i{display:block;height:100%;background:#f2cc8f}
 .gb.last{animation:glow2 1.4s ease-in-out infinite}.gb.near .gr{animation:glow3 1.4s ease-in-out infinite;border-radius:50%}
@@ -551,6 +544,7 @@ const other=()=>others()[0]||(me==='a'?'b':'a');
 const myNick=()=>acct?prefs.nick:members?.nick?.[me];
 const nm=k=>(k!==me&&myNick()?.[k])||members?.[k]?.name||'成員';
 const col=k=>PAL[k]||'var(--line)';
+const arcCol=k=>`light-dark(${col(k)},color-mix(in srgb,${col(k)} 45%,#fff))`; // 進度圈：深色模式要亮一點才看得見
 const canAssign=k=>members?.push?.[k]!==false;
 const ownersExcept=t=>own(t).filter(k=>k!==me);
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('show'),2400)}
@@ -750,7 +744,7 @@ const todayPart=t=>showToday(t)&&!weekLater(t);
 const perName=t=>t.kind==='week'?'本週':t.kind==='month'?'本月':'';
 function ringBtn(t,act){
   const n=Math.max(1,Math.min(12,t.n||1)),ls=perLogs(t),c=ls.length,R=23,C=2*Math.PI*R,seg=C/n,gap=n>1?5:0;
-  let arcs='';for(let i=0;i<n;i++){const l=ls[i];arcs+=`<circle cx="28" cy="28" r="${R}" fill="none" stroke="${l?col(l.by):'var(--line)'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${Math.max(.1,seg-gap)} ${C}" stroke-dashoffset="${-i*seg}" transform="rotate(-90 28 28)"/>`}
+  let arcs='';for(let i=0;i<n;i++){const l=ls[i];arcs+=`<circle cx="28" cy="28" r="${R}" fill="none" stroke="${l?arcCol(l.by):'var(--line)'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${Math.max(.1,seg-gap)} ${C}" stroke-dashoffset="${-i*seg}" transform="rotate(-90 28 28)"/>`}
   return `<button class="rng" data-a="${act}" data-id="${esc(t.id)}" aria-label="${esc(t.title)}，已做 ${c} 次，共 ${n} 次，按一下記一次"><svg viewBox="0 0 56 56" aria-hidden="true">${arcs}</svg><b>${Math.min(c,99)}<small>/${n}</small></b></button>`;
 }
 function gbtn(t,mode,fx=''){
@@ -762,7 +756,7 @@ function gbtn(t,mode,fx=''){
      <span class="ci">${E(ico(t))}</span><span class="gn">${esc(t.title)}</span>${per}
      ${m?`<span class="cdots">${Array.from({length:n},(_,i)=>`<i style="${ls[i]?`background:${col(ls[i].by)};border-color:${col(ls[i].by)}`:''}"></i>`).join('')}</span>`:''}</div>`}
   const R=29,C=2*Math.PI*R,seg=C/n,gap=n>1?6:0;
-  let arcs='';for(let i=0;i<n;i++){const l=ls[i];arcs+=`<circle cx="34" cy="34" r="${R}" fill="none" stroke="${l?col(l.by):'var(--line)'}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${Math.max(.1,seg-gap)} ${C}" stroke-dashoffset="${-i*seg}" transform="rotate(-90 34 34)"/>`}
+  let arcs='';for(let i=0;i<n;i++){const l=ls[i];arcs+=`<circle cx="34" cy="34" r="${R}" fill="none" stroke="${l?arcCol(l.by):'var(--line)'}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${Math.max(.1,seg-gap)} ${C}" stroke-dashoffset="${-i*seg}" transform="rotate(-90 34 34)"/>`}
   const act=mode==='mine'?'gdo':'det',o=own(t);
   return `<div class="gb ${look==='b'?'gb2':''} ${fx} ${(s.late||s.urgent)&&!s.done?'late':''}" role="button" tabindex="0" data-a="${act}" data-id="${esc(t.id)}" aria-label="${esc(t.title)}${m?`，${perName(t)}${c}/${n}`:''}">
    ${mode!=='mine'?`<span class="gd" style="background:${o.length===1?col(o[0]):'var(--acc)'}"></span>`:''}
@@ -885,7 +879,7 @@ $('spfrm').addEventListener('submit',async e=>{e.preventDefault();const ti=$('sp
   $('spD').close();toast('已建立特別任務')});
 /* ---------- 手繪插畫 ----------
    畫圖的程式在 paint.js，在背景畫好再換上來，畫過的圖存在這台裝置。改了畫法要把 ART_V 加一。 */
-const ART_V=1,art=new Map();let artJobs=0,artW=null,artLast=null;
+const ART_V=2,art=new Map();let artJobs=0,artW=null,artLast=null;
 const artBox=(async()=>{try{for(const k of await caches.keys())if(k.startsWith('art-')&&k!=='art-'+ART_V)await caches.delete(k);return await caches.open('art-'+ART_V)}catch(e){return null}})();
 const artDraw=(()=>{ // 交給背景執行；不行的話就在頁面上畫，每張之間讓畫面喘口氣
   const wait=new Map();let main=null;
@@ -912,7 +906,7 @@ const petArt=p=>{const dog=p.type==='dog';return[dog?'dog':'cat',Math.max(0,pets
 const kidNo=c=>Math.max(0,kids.indexOf(c));
 const face=(...a)=>{const u=artUrl('face',...a);return u?`<img class="face" src="${u}" alt="">`:'<span class="face"></span>'};
 const artTime=h=>h<6||h>=20?'night':h<11?'morning':h<17?'noon':'dusk';
-const artWidth=()=>{const w=Math.min(760,document.documentElement.clientWidth)-32;return Math.max(260,Math.round(180*w/(look==='a'?196:148)/20)*20)};
+const artWidth=()=>{const w=Math.min(760,document.documentElement.clientWidth)-32;return Math.max(260,Math.round(180*w/(look==='a'?250:190)/20)*20)};
 let artSize=0,artT;addEventListener('resize',()=>{clearTimeout(artT);artT=setTimeout(()=>{if(artSize&&artWidth()!==artSize&&tab==='today'&&loaded.m&&loaded.t)render()},250)});
 function sceneSvg(h,done){
   const st=stageInfo().st,cheer=Date.now()-cheerAt<4000,T=artTime(h),night=T==='night',W=artSize=artWidth(),D=W-353; // D：畫面比手機寬多少，小屋靠右
@@ -923,32 +917,29 @@ function sceneSvg(h,done){
   const kd=feat('kids')&&!isChild()?kids.slice(0,4):[],names=kd.map(c=>c.name),ppl=[me,...others()].filter(k=>k&&members[k]&&!names.includes(members[k].name)).map(k=>[k,k===me&&isChild()]).concat(kd.map(c=>[String(kidNo(c)),true]));
   const figs=ppl.map(([k,kid])=>[kid&&KEYS.includes(k)?String(KEYS.indexOf(k)):k,kid]);
   let pt=feat('pets')?pets.slice(0,4).map(petArt):[];if(!pt.length)pt=[['cat',0]];
-  const gapP=Math.min(24,(figs.length>1?112/(figs.length-1):24)),x0=Math.max(90,D*.8+204-(figs.length-1)*gapP-24);
+  const RX=look==='a'?66:80,gapP=Math.min(24,figs.length>1?Math.max(70,D+152)/(figs.length-1):24),x0=Math.max(RX,D+206-(figs.length-1)*gapP-24);
   const people=figs.map(([k,kid],i)=>{const p=part=>im(u('human',k,kid?1:'',part,night?1:''),34,46),back=figs.length>4&&i%2,dl=(i*1.7%6).toFixed(1),hy=kid?19:14,sh=hy+9;
-    return[back?0:1,at(x0+i*gapP-5,back?119:127,`${p('body')}<g class="blink" style="animation-delay:${dl}s">${p('eyes')}</g><g class="wave" style="transform-origin:21px ${sh}px;animation-delay:${dl}s">${p('arm')}</g>`,'breathe',`animation-delay:${dl}s`)]}).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
-  const k=Math.min(.82,2.3/pt.length),gap=38*k,px=Math.min(W-8-pt.length*gap,D*.8+226+D*.2);
+    return[back?0:1,at(x0+i*gapP-6,back?113:122,`<g transform="scale(1.12)">${p('body')}<g class="blink" style="animation-delay:${dl}s">${p('eyes')}</g><g class="wave" style="transform-origin:21px ${sh}px;animation-delay:${dl}s">${p('arm')}</g></g>`,'breathe',`animation-delay:${dl}s`)]}).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
+  const k=Math.min(.95,2.3/pt.length),gap=35*k,px=Math.min(W-6-pt.length*gap,D+244);
   const animals=pt.map(([type,n],i)=>{const p=part=>im(u('pet',type,n,part,night?1:''),48,42),dog=type==='dog';
     return at(px+i*gap,176-38*k,`<g transform="scale(${k.toFixed(3)})"><g class="${dog?'hop':'breathe'}" style="animation-delay:${i*.5}s"><g class="wag ${dog?'':'slow'}" style="transform-origin:${dog?'11px 23px':'13px 33px'}">${p('tail')}</g>${p('body')}<g class="blink" style="animation-delay:${i*1.3}s">${p('eyes')}</g></g></g>`)}).join('');
-  const bg=im(u('scene',W,T,st),W,180),sun=at(256+D,0,im(u('sun',T),84,84),'sun'),tree=n=>im(u('tree',night?1:'',n),44,52);
-  const sky=night?[[70,20,1.5,0],[112,34,1.1,1.2],[160,22,1.4,.6],[205,40,1.1,2],[238,20,1.5,1.6],[186,70,1,.3],[130,62,1.1,2.4]].map(([x,y,r,d])=>`<path class="tw" style="animation-delay:${d}s" transform="translate(${x*W/353} ${y}) scale(${r})" d="M0-2.400Q.3-.4 2.200 0 .3.4 0 2.400-.3.4-2.200 0-.3-.4 0-2.400z" fill="#fff3cf"/>`).join('')
+  const bg=im(u('scene',W,T,st),W,180),sun=at(258+D,-6,im(u('sun',T),84,84),'sun'),tree=n=>im(u('tree',night?1:'',n),44,52);
+  const sky=night?[[70,14,1.9,0],[104,30,1.4,1.2],[146,14,1.8,.6],[196,34,1.5,2],[236,14,1.8,1.6],[176,60,1.3,.3],[130,48,1.6,2.4],[326,86,1.5,1],[18,56,1.3,.8],[216,78,1.4,1.9]].map(([x,y,r,d])=>`<path class="tw" style="animation-delay:${d}s" transform="translate(${x*W/353} ${y}) scale(${r})" d="M0-2.400Q.3-.4 2.200 0 .3.4 0 2.400-.3.4-2.200 0-.3-.4 0-2.400z" fill="#ffe79a"/>`).join('')
     :at(160+D,16,im(u('cloud',1),42,20),'cl2')+at(92+D*.5,52,im(u('cloud',2),30,14),'cl3')+at(26,34,im(u('cloud',3),34,16),'cl1');
   const birds=night?'':`<g class="birds"><g class="bd"><path d="M0 0q3-3 6 0q3-3 6 0" stroke="#3d405b" stroke-width="1.4" fill="none" stroke-linecap="round"/></g><g class="bd" style="animation-delay:.25s" transform="translate(14 -6) scale(.8)"><path d="M0 0q3-3 6 0q3-3 6 0" stroke="#3d405b" stroke-width="1.4" fill="none" stroke-linecap="round"/></g></g>`;
-  const fly=night?[[110,130,0],[180,122,-3]].map(([x,y,d])=>`<g class="ff" style="animation-delay:${d}s"><circle cx="${x}" cy="${y}" r="1.7" fill="#ffe08a"/></g>`).join('')
+  const fly=night?[[.3,116,0],[.42,104,-3],[.56,112,-5],[.88,120,-2],[.7,168,-4]].map(([x,y,d])=>`<g class="ff" style="animation-delay:${d}s"><circle cx="${x*W}" cy="${y}" r="3.6" fill="#ffe08a" opacity=".35"/><circle cx="${x*W}" cy="${y}" r="1.7" fill="#fff0b0"/></g>`).join('')
     :`<g class="bfly"><g transform="translate(100 118)"><path class="wing" d="M0 0C-5-7-10-3-7 1-9 5-4 6 0 1 4 6 9 5 7 1 10-3 5-7 0 0z" fill="#f0b83f" stroke="#c98a2a" stroke-width=".6"/><path d="M0-3v6" stroke="#5a3a24" stroke-width="1.1" stroke-linecap="round"/></g></g>`;
   const confetti=done?[[60,'#f2b84a',0],[110,'#e07a5f',.6],[170,'#fff6e6',1.2],[230,'#7fae8f',.3],[140,'#f2b84a',1.8],[200,'#fff6e6',.9],[85,'#7fae8f',1.4],[255,'#e07a5f',2.1]].map(([x,c,d])=>`<g transform="translate(${x*W/353} -6)"><path class="cf" style="animation-delay:${d}s" d="M0 1q4-2 8 0l-1 3q-3-1-6 1z" fill="${c}"/></g>`).join(''):'';
   const out=`<svg class="scene" viewBox="0 0 ${W} 180" preserveAspectRatio="none" aria-hidden="true">${bg}${sun}
   ${sky}${birds}${confetti}
   ${st>=5&&night?`<path class="shoot" d="M${120+D*.5} 18l36 12" stroke="#fff6dc" stroke-width="2" stroke-linecap="round"/>`:''}
-  ${[0,1.2,2.4].map(d=>`<circle class="sm1" style="animation-delay:${d}s" cx="${290+D}" cy="88" r="3" fill="${night?'#aab0d0':'#fff8ee'}"/>`).join('')}
+  ${[0,1.2,2.4].map(d=>`<circle class="sm1" style="animation-delay:${d}s" cx="${290+D}" cy="88" r="3" fill="${night?'#efe2f7':'#fff8ee'}"/>`).join('')}
   ${st>=4?at(311+D,103,tree(1),'tree','animation-delay:-2s'):''}${at(186+D,102,tree(0),'tree')}
   ${fly}${people}${animals}
   ${cheer?[0,1,2,3].map(i=>`<g transform="translate(${150+D*.8+i*14} 118)"><path class="hrt" style="animation-delay:${i*.35}s" d="M0 3c-2-2-5 0-3 3l3 3 3-3c2-3-1-5-3-3z" fill="#e2607a"/></g>`).join(''):''}</svg>`;
   if(!wait)return artLast=art.get(['scene',W,T,st].join('|'))?out:'';
   return artLast||''; // 還沒畫好：先用上一張，第一次則是素色的天空（.art 的漸層）
 }
-const GICON={flame:'<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 1c-.5-4 2-5 2-8 2 1 2.500 2 3 3 1-2 1.500-5 1-8z" fill="#d9533a"/><path d="M12 11c.5 2 3 3 3 6a3 3 0 0 1-6 0c0-2 2-3 3-6z" fill="#f6b843"/>',shield:'<path d="M12 3l7 2.500v6c0 5-3.500 8-7 9.500-3.500-1.500-7-4.500-7-9.500v-6z" fill="#9cc7ac" stroke="#4f8a6e" stroke-width="1.8"/>',house:'<path d="M5 11v9.500h14V11" fill="#f0a593" stroke="#b9442f" stroke-width="1.8"/><path d="M2.500 12L12 3.500 21.500 12" fill="#f0a593" stroke="#b9442f" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 20.500v-5q2-2 4 0v5z" fill="#b9442f"/>'};
-const gi=n=>`<svg class="gxi" viewBox="0 0 24 24" aria-hidden="true">${GICON[n]}</svg>`;
-const pillBg=w=>{const h=new Date().getHours(),u=artUrl('pill',w,artTime(h)==='night'?1:'');return u?`style="background:url(${u}) center/100% 100% no-repeat"`:''};
 function ringArt(pct,night){const n=night?1:'',a=artUrl('ring','',n),b=artUrl('ring',1,n),C=2*Math.PI*33;
   return a&&b?`<svg viewBox="0 0 84 84" aria-hidden="true"><mask id="rgm"><circle cx="42" cy="42" r="33" fill="none" stroke="#fff" stroke-width="15" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 42 42)"/></mask><image href="${a}" width="84" height="84"/><image href="${b}" width="84" height="84" mask="url(#rgm)"/></svg>`
    :`<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="33" fill="#e1ebd6" stroke="#b9d9cc" stroke-width="8"/><circle cx="42" cy="42" r="33" fill="none" stroke="#3f7a5f" stroke-width="8" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 42 42)"/></svg>`}
@@ -964,7 +955,7 @@ function todayView(){
   const ci=todayMode==='me'?(checkedIn(me)?1:0):MK().filter(checkedIn).length;
   const done=log.filter(l=>l.date===today()&&(todayMode==='me'?l.by===me:true)).length+ci,tot=done+remain,pct=tot?done/tot:1;
   const hr=dt.getHours(),greet=hr<5?'夜深了':hr<11?'早安':hr<14?'午安':hr<18?'午後好':'晚安';
-  let h=`<div class="art ${artTime(hr)} ${hr<6||hr>=20?'':'day'} ${look!=='a'?'short':''}">${sceneSvg(hr,tot&&done===tot)}<div class="art-t"><div class="abig">${tot===done?(tot?'完成！':'放假'):`${tot-done}<small> 件</small>`}</div>${gameStrip()}</div>
+  let h=`<div class="art ${artTime(hr)} ${hr<6||hr>=20?'':'day'} ${look!=='a'?'short':''}">${sceneSvg(hr,tot&&done===tot)}<div class="art-t"><div class="abig">${tot===done?(tot?'完成！':'放假'):`${tot-done}<small> 件</small>`}</div></div>
    <div class="aring">${ringArt(pct,artTime(hr)==='night')}<div><b>${done}/${tot}</b></div></div></div>`;
   h+=`<div class="mode"><button data-a="tmode" data-id="me" aria-pressed="${todayMode==='me'}">我的</button><button data-a="tmode" data-id="all" aria-pressed="${todayMode==='all'}">全家</button></div>`;
 
@@ -1582,7 +1573,7 @@ function streakOf(k){
   return{n,rest:!used.has(weekStart(d0))};
 }
 const xpOf=k=>xp.find(x=>x.id===k)?.n||0;
-const lvlOf=n=>Math.floor(Math.sqrt(n/3))+1,lvlAt=L=>3*(L-1)*(L-1);
+const lvlOf=n=>Math.floor(Math.sqrt(n/3))+1;
 function chime(fin){if(!soundOn)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;
   (fin?[784,988,1319]:[880,1175]).forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(actx.destination);
     const s=t+i*.09;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.16,s+.015);g.gain.exponentialRampToValueAtTime(.001,s+.35);o.start(s);o.stop(s+.4)})}catch(e){}}
@@ -1620,12 +1611,6 @@ function stickerBook(){
   return `<h2>${I('star','h')} 貼紙收藏</h2><p class="note">做家務時偶爾會掉出貼紙。</p>`+ks.map(k=>{const got=new Map();for(const s of stickers.filter(x=>x.by===k))got.set(s.k,(got.get(s.k)||0)+1);
     return `<div class="wb"><div class="who-h" style="margin:0 0 8px"><span class="dot" style="background:${col(k)};width:14px;height:14px"></span>${k===me?'我':esc(nm(k))}<small>${got.size}/${STK.length}</small></div><div class="stkg">${STK.map((s,i)=>`<span title="${esc(s[0])}">${stickerSvg(i,got.has(i))}${got.get(i)>1?`<b>×${got.get(i)}</b>`:''}</span>`).join('')}</div></div>`}).join('');
 }
-function gameStrip(){
-  const s=streakOf(me),L=lvlOf(xpOf(me)),x=xpOf(me),nx=lvlAt(L+1),pv=lvlAt(L);
-  return `<div class="gstrip"><span class="gp" ${pillBg(72)} title="連續天數">${gi('flame')}<b>${s.n}</b>${s.rest?gi('shield'):''}</span><span class="gp" ${pillBg(88)} title="等級">Lv<b>${L}</b><i class="xpb"><i style="width:${Math.min(100,(x-pv)/(nx-pv)*100)}%"></i></i></span>${stageBar()}</div>`;
-}
-function stageBar(){const s=stageInfo();if(s.next==null)return `<span class="gp" ${pillBg(80)} title="小屋">${gi('house')}<b>MAX</b></span>`;
-  return `<span class="gp" ${pillBg(80)} title="小屋升級">${gi('house')}<i class="xpb"><i style="width:${(s.n-s.prev)/(s.next-s.prev)*100}%;background:#f2cc8f"></i></i></span>`}
 $('stkOk').onclick=()=>$('stkD').close();
 
 /* ---------- 身分與設定 ---------- */

@@ -1,8 +1,10 @@
 import { DurableObject } from 'cloudflare:workers';
 import { AUTHOR, COLLECTIONS, KEYS, checkDelete, checkWrite, forget, visible } from './access.js';
+import { dayOf, addDays, kindOf } from './usage.js';
 
 const DATED = new Set(['log', 'petlog', 'kidlog', 'checkin']); // 只送最近的紀錄給瀏覽器
 const KEEP_DAYS = 70;
+const FLUSH = 10 * 60e3;
 const MAX_DOC = 100_000;
 const MAX_HOUSE = 800_000_000; // 免費方案一個資料庫上限 1 GB，留一些給文字資料
 
@@ -17,6 +19,7 @@ export class House extends DurableObject {
   setup() {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS docs (col TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (col, id));
       CREATE TABLE IF NOT EXISTS photos (id TEXT PRIMARY KEY, type TEXT NOT NULL, data BLOB NOT NULL, at INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS counts (day TEXT NOT NULL, k TEXT NOT NULL, what TEXT NOT NULL, house TEXT NOT NULL, n INTEGER NOT NULL, at INTEGER NOT NULL, dirty INTEGER NOT NULL, PRIMARY KEY (day, k, what)) WITHOUT ROWID;
       DROP TABLE IF EXISTS tries;`); // 舊版把登入的 IP 存在 tries
   }
 
@@ -71,8 +74,35 @@ export class House extends DurableObject {
   }
   async destroy() {
     this.kick();
+    await this.flush().catch(e => console.error('usage', e));
+    await this.ctx.storage.deleteAlarm();
     await this.ctx.storage.deleteAll();
     this.setup();
+  }
+
+  /* ---------- 使用次數：只數次數，不含內容。先記在這裡，每 10 分鐘合併送出一次 ---------- */
+  count(who, what) { // 統計出錯不能影響使用
+    try {
+      const now = Date.now();
+      this.sql.exec('INSERT INTO counts VALUES (?, ?, ?, ?, 1, ?, 1) ON CONFLICT DO UPDATE SET n = n + 1, at = excluded.at, dirty = 1', dayOf(now, this.env.STATS_TZ), who.k, what, who.house, now);
+      this.ctx.waitUntil(this.flushLater().catch(e => console.error('usage', e)));
+    } catch (e) { console.error('usage', e); }
+  }
+  opened(who) { // 半小時內重新連線算同一次
+    const last = this.sql.exec('SELECT MAX(at) at FROM counts WHERE k = ?', who.k).one().at;
+    if (!(Date.now() - last < 30 * 60e3)) this.count(who, 'open');
+  }
+  async flushLater() { if (await this.ctx.storage.getAlarm() === null) await this.ctx.storage.setAlarm(Date.now() + FLUSH); }
+  alarm() { return this.flush(); }
+  async flush() {
+    const rows = this.sql.exec('SELECT day, k, what, house, n FROM counts WHERE dirty = 1').toArray();
+    if (!rows.length) return;
+    const today = dayOf(Date.now(), this.env.STATS_TZ), size = { day: today, k: '', what: 'size', n: this.sql.databaseSize };
+    await this.env.ACCOUNTS.get(this.env.ACCOUNTS.idFromName('all')).record(rows[0].house, [...rows, size]);
+    // 送出期間又增加的，留到下次
+    for (const r of rows) this.sql.exec('UPDATE counts SET dirty = 0 WHERE day = ? AND k = ? AND what = ? AND n = ?', r.day, r.k, r.what, r.n);
+    this.sql.exec('DELETE FROM counts WHERE day < ? AND dirty = 0', addDays(today, -1));
+    if (this.sql.exec('SELECT 1 FROM counts WHERE dirty = 1 LIMIT 1').toArray().length) await this.flushLater();
   }
 
   /* ---------- 匯出與匯入 ---------- */
@@ -101,11 +131,12 @@ export class House extends DurableObject {
   }
 
   /* ---------- 照片 ---------- */
-  putPhoto(type, data) {
+  putPhoto(type, data, who) {
     if (this.get('meta', 'members')?.features?.photos === false) return { error: '這個家庭沒有開啟照片功能' };
     if (this.sql.databaseSize > MAX_HOUSE) return { error: '照片空間已滿' };
     const id = crypto.randomUUID();
     this.sql.exec('INSERT INTO photos VALUES (?, ?, ?, ?)', id, type, data, Date.now());
+    this.count(who, 'photo');
     return { id };
   }
   getPhoto(id) { return this.sql.exec('SELECT type, data FROM photos WHERE id = ?', id).toArray()[0] || null; }
@@ -125,6 +156,7 @@ export class House extends DurableObject {
   fetch(req) { // 只有 Worker 能呼叫，x-who 由 Worker 填寫
     const who = JSON.parse(req.headers.get('x-who'));
     this.moveNicknames();
+    if (!new URL(req.url).searchParams.has('bg')) this.opened(who); // 背景分頁自動重連不算打開
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment(who);
@@ -135,16 +167,19 @@ export class House extends DurableObject {
   }
 
   webSocketMessage(ws, raw) {
+    const who = ws.deserializeAttachment();
     let n;
     try {
-      const m = JSON.parse(raw), who = ws.deserializeAttachment();
+      const m = JSON.parse(raw);
       n = m.n;
-      const { change, see } = this.write(who, m);
+      const { change, see, what } = this.write(who, m);
       // 先廣播再回覆，寫入完成時送出者的畫面資料已經是新的
       if (change) this.tell(change, see);
       ws.send(JSON.stringify({ t: 'ok', n }));
+      if (what) this.count(who, what);
     } catch (e) {
       ws.send(JSON.stringify({ t: 'err', n, msg: String(e?.message || e) }));
+      this.count(who, 'err');
     }
   }
 
@@ -162,6 +197,6 @@ export class House extends DurableObject {
     if (op !== 'set' && op !== 'update') throw Error('bad op');
     const next = checkWrite(who, col, id, old, op === 'update' ? { ...old, ...data } : data);
     this.put(col, id, next);
-    return { change: { t: 'set', col, id, data: next }, see: next };
+    return { change: { t: 'set', col, id, data: next }, see: next, what: kindOf(col, old, next) };
   }
 }

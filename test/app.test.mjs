@@ -13,7 +13,7 @@ before(async () => {
   mf = new Miniflare(convertV4MiniflareOptions({
     modules: true, script: out.outputFiles[0].text, compatibilityDate: '2026-12-01',
     durableObjects: { HOUSE: { className: 'House', useSQLite: true }, ACCOUNTS: { className: 'Accounts', useSQLite: true } },
-    bindings: { GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'secret' },
+    bindings: { GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'secret', ADMIN_EMAILS: 'boss@example.com, Dad@gmail.com' },
     serviceBindings: { ASSETS: () => new Response('APP') },
     outboundService: async req => {
       assert.equal(new URL(req.url).href, 'https://oauth2.googleapis.com/token');
@@ -220,6 +220,53 @@ test('匯出再匯入不會覆蓋已有資料', async () => {
   const r = await dad.post('/api/admin/import', { docs: [['tasks', 'new', { title: '匯入' }], ['tasks', 't2', { title: '蓋掉' }], ['evil', 'x', {}], ['tasks', 'z', { priv: 'b' }]] });
   assert.deepEqual([r.added, r.skipped], [1, 3]);
   assert.equal((await dad.ws()).docs.get('tasks/t2').title, '洗碗');
+});
+
+const stub = async (ns, name) => { const n = await mf.getDurableObjectNamespace(ns); return n.get(n.idFromName(name)); };
+const plus = (day, n) => new Date(Date.parse(day) + n * 864e5).toISOString().slice(0, 10);
+
+test('使用狀況頁只有整個程式的管理者能開', async () => {
+  const page = await dad.req('/usage');
+  assert.match(await page.text(), /<h1>使用狀況/);
+  assert.equal(page.headers.get('cache-control'), 'no-store');
+  assert.equal((await (await dad.req('/api/family')).json()).usage, true);
+  // 別家的家庭管理員、一般成員、孩子、沒登入的人：和不存在的網址沒有差別
+  for (const b of [other, mum, kid, new Browser()]) assert.equal((await (await b.req('/usage')).text()).replace(/nonce="[^"]*"/g, ''), (await (await b.req('/no-such-page')).text()).replace(/nonce="[^"]*"/g, ''));
+  assert.equal((await (await other.req('/api/family')).json()).usage, undefined);
+  assert.equal((await stranger.req('/usage')).headers.get('location'), '/join');
+});
+
+test('使用次數只有次數，沒有任何內容', async () => {
+  const accounts = await stub('ACCOUNTS', 'all'), { house } = await accounts.who(dad.jar.choresify_session), h = await stub('HOUSE', house);
+  await h.flush();
+  const before = await accounts.usage(7, null), f = (r, label) => r.features.find(x => x.label === label);
+  assert.equal(before.cur.new, 2); assert.equal(before.cur.join, 1); assert.equal(before.cur.device, 1);
+  assert.ok(before.cur.fail > 0); assert.ok(before.cur.err > 0); assert.ok(before.total.bytes > 0);
+  assert.equal(f(before, '上傳照片').n, 1); assert.equal(f(before, '孩子紀錄').houses, 1);
+
+  const d = await dad.ws();
+  await d.send('set', 'tasks/u1', { id: 'u1', title: '祕密標題', owners: [] });
+  await d.send('update', 'tasks/u1', { title: '祕密標題二' }); // 修改不算新增
+  await d.send('update', 'tasks/u1', { req: { to: 'b' } });
+  await d.send('set', 'log/u1', { id: 'u1', date: '2026-12-29' });
+  await d.send('set', 'msgs/u1', { id: 'u1', text: '祕密留言' });
+  await d.send('set', 'msgs/u2', { id: 'u2', text: '系統訊息', sys: true });
+  await settle(); await h.flush(); await h.flush(); // 重送不會重複計算
+  const after = await accounts.usage(7, null);
+  for (const [label, n] of [['新增家務', 1], ['分派給家人', 1], ['完成家務', 1], ['留言', 1], ['道謝', 0]]) assert.equal(f(after, label).n - f(before, label).n, n, label);
+  assert.equal(after.cur.open, before.cur.open); // 半小時內重新連線不重複算
+  const html = await (await dad.req('/usage')).text() + JSON.stringify(after);
+  for (const secret of ['祕密', '蜘蛛人', '鋼鐵人', '爸', '媽', 'gmail', house]) assert.ok(!html.includes(secret), secret);
+  assert.equal((await accounts.usage(7, house)).cur.done, 0);
+});
+
+test('回訪比例只算已經過完的週，刪除的家庭也算', async () => {
+  const accounts = await stub('ACCOUNTS', 'all'), { today } = await accounts.usage(7, null), born = plus(today, -21);
+  await accounts.record('old-1', [{ day: born, k: 'a', what: 'new', n: 1 }, { day: plus(born, 8), k: 'a', what: 'open', n: 1 }]);
+  await accounts.record('old-2', [{ day: born, k: 'a', what: 'new', n: 1 }, { day: plus(born, 6), k: 'a', what: 'done', n: 3 }]);
+  const r = await accounts.usage(30, null), c = r.cohorts.find(x => x.size === 2 && x.back[0]);
+  assert.deepEqual(c.back, [{ of: 2, n: 1 }, { of: 2, n: 0 }, null, null]);
+  assert.equal(r.start.done, 2); assert.equal(r.daily.length, 30); assert.equal(r.daily[0].people, undefined); assert.equal(r.prev, null);
 });
 
 test('登出單一裝置、移除成員會立刻生效', async () => {

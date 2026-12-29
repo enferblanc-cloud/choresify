@@ -12,6 +12,7 @@
 - `src/accounts.js`：帳號對照表、登入狀態與邀請（一個 Durable Object）
 - `src/house.js`：家庭資料、照片與即時同步（一個家庭一個 Durable Object）
 - `src/access.js`：誰能看、誰能改
+- `src/usage.js`、`src/usage-page.js`：使用次數的統計規則，以及 `/usage` 使用狀況頁
 
 ## 帳號與家庭
 
@@ -23,6 +24,7 @@
 - 邀請：對方的 Email，7 天後失效並刪除。
 - 登入狀態：權杖的雜湊、裝置種類、登入與最近使用日期。
 - 家庭內容：任務、留言、照片等。部署者技術上看得到這些內容。
+- 使用次數：哪一天、哪個家庭編號、哪位成員代號、哪種動作、幾次，保留 400 天。不含家務、留言等內容。刪除家庭後次數仍保留，但家庭編號已經對不到任何資料。
 - 不保存 Google 權杖、大頭照或 IP。
 
 ## 身分
@@ -61,4 +63,10 @@ npx wrangler secret put GOOGLE_CLIENT_SECRET
 3. 選填，設在 Cloudflare 後台的一般變數：
    - `CONTACT_EMAIL`：頁尾和隱私說明顯示的聯絡信箱，沒設就不顯示。
    - `SEARCH_INDEX`：設成 `on`，搜尋引擎才會收錄首頁和隱私說明。
-4. 部署後用 Google 登入並建立家庭。點右上角自己的名字，可以邀請家人或匯入備份。
+4. 要看全體使用狀況的話，把自己的 Google 帳號 Email 設成 `ADMIN_EMAILS`，不要寫進程式碼。沒設定時，`/usage` 對所有人都不存在。這和家庭裡的「管理員」是兩回事。日期預設以 `Australia/Sydney` 時區計算，可以用 `STATS_TZ` 改（例如 `Asia/Taipei`）。
+
+```sh
+npx wrangler secret put ADMIN_EMAILS
+```
+
+5. 部署後用 Google 登入並建立家庭。點右上角自己的名字，可以邀請家人或匯入備份。

@@ -2,6 +2,8 @@ import { KEYS, ROLES } from './access.js';
 import { begin, finish } from './google.js';
 import { landingPage, privacyPage } from './landing.js';
 import { joinPage, loginPage } from './pages.js';
+import { RANGES, isOperator } from './usage.js';
+import { usagePage } from './usage-page.js';
 export { Accounts } from './accounts.js';
 export { House } from './house.js';
 
@@ -55,6 +57,7 @@ async function handle(req, env) {
     const drop = setCookie(OAUTH, '', 0, '/auth');
     const user = await finish(env, url.origin, url.searchParams, readCookie(req, OAUTH));
     if (!user) {
+      if (readCookie(req, OAUTH)) await accounts.failed();
       const r = loginPage(req, '登入沒有完成，請再試一次。', 401);
       r.headers.append('Set-Cookie', drop);
       return r;
@@ -106,12 +109,19 @@ async function handle(req, env) {
     return json({ ok: true }, { headers: { 'Set-Cookie': setCookie(COOKIE, await accounts.newSession(r.uid, device(ua)), 180 * 86400) } });
   }
 
+  /* ---------- 使用狀況：只有整個程式的管理者能看。其他人得到的回應和不存在的網址一樣 ---------- */
+  const operator = async () => !!who && isOperator(env, (await accounts.me(who.uid))?.email);
+  if (path === '/usage' && !post && await operator()) {
+    const days = RANGES.find(d => d === +url.searchParams.get('days')) || 30, own = url.searchParams.get('own') !== '0';
+    return usagePage(await accounts.usage(days, own ? null : who.house), { days, own, hasHouse: !!who.house });
+  }
+
   const api = path.startsWith('/api/') || path.startsWith('/_blob/');
   if (!who) return api ? text('Unauthorized', 401) : go('/');
   if (!who.house) return api ? text('Unauthorized', 401) : go('/join');
 
   /* ---------- 以下都已確認屬於 who.house，家庭編號不接受瀏覽器指定 ---------- */
-  const house = houseOf(who.house), admin = who.role === 'admin', me = { k: who.k, role: who.role, sid: who.sid };
+  const house = houseOf(who.house), admin = who.role === 'admin', me = { k: who.k, role: who.role, sid: who.sid, house: who.house };
 
   if (path === '/api/me') return json({ k: who.k, role: who.role });
   if (path === '/api/ws') {
@@ -126,7 +136,7 @@ async function handle(req, env) {
     if (+(req.headers.get('Content-Length') || 0) > MAX_PHOTO) return text('照片太大', 413);
     const data = await req.arrayBuffer();
     if (!data.byteLength || data.byteLength > MAX_PHOTO) return text('照片太大', 413);
-    const r = await house.putPhoto(type, data);
+    const r = await house.putPhoto(type, data, me);
     return r.error ? text(r.error, 409) : json(r);
   }
   if (path.startsWith('/_blob/')) {
@@ -142,6 +152,7 @@ async function handle(req, env) {
       invites: admin ? f.invites : f.invites.map(x => ({ ...x, email: null })),
       sessions: await accounts.sessions(who.uid),
       invitedTo: (await accounts.invitesFor(who.uid)).filter(i => i.house !== who.house).map(i => i.houseName),
+      ...(await operator() ? { usage: true } : {}),
     });
   }
   if (path === '/api/session/end' && post) {

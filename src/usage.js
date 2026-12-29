@@ -10,7 +10,7 @@ const ACTIVE = `what IN ('open', ${Object.keys(FEATURES).map(x => `'${x}'`).join
 // 名單放在 Cloudflare 的 ADMIN_EMAILS（可用逗號分開多個）；沒設定就沒有人能看
 export const isOperator = (env, email) => !!email && String(env.ADMIN_EMAILS || '').toLowerCase().split(/[\s,;]+/).includes(email.toLowerCase());
 
-export const dayOf = (ms, tz) => new Intl.DateTimeFormat('en-CA', { timeZone: tz || 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms);
+export const dayOf = (ms, tz) => new Intl.DateTimeFormat('en-CA', { timeZone: tz || 'Australia/Sydney', year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms);
 export const addDays = (day, n) => new Date(Date.parse(day) + n * 864e5).toISOString().slice(0, 10);
 const gap = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 
@@ -63,7 +63,7 @@ export function report(sql, today, days, skip, now, tz) {
   }));
 
   return {
-    today, since, at: now, tz: tz || 'Asia/Taipei', daily, features, start, cohorts,
+    today, since, at: now, tz: tz || 'Australia/Sydney', daily, features, start, cohorts,
     cur: span(from, today),
     prev: addDays(from, -days) >= since ? span(addDays(from, -days), addDays(from, -1)) : null,
     total: {

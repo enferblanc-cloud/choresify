@@ -58,7 +58,7 @@ npx wrangler secret put GOOGLE_CLIENT_ID
 npx wrangler secret put GOOGLE_CLIENT_SECRET
 ```
 
-3. 要看全體使用狀況的話，把自己的 Google 帳號 Email 設成 `ADMIN_EMAILS`，不要寫進程式碼。沒設定時，`/usage` 對所有人都不存在。這和家庭裡的「管理員」是兩回事。日期預設以台北時間計算，可以用 `STATS_TZ` 改（例如 `Australia/Sydney`）。
+3. 要看全體使用狀況的話，把自己的 Google 帳號 Email 設成 `ADMIN_EMAILS`，不要寫進程式碼。沒設定時，`/usage` 對所有人都不存在。這和家庭裡的「管理員」是兩回事。日期預設以 `Australia/Sydney` 時區計算，可以用 `STATS_TZ` 改（例如 `Asia/Taipei`）。
 
 ```sh
 npx wrangler secret put ADMIN_EMAILS

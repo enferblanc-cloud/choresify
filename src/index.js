@@ -38,7 +38,7 @@ async function handle(req, env) {
     if (r.ok) out.headers.set('Cache-Control', 'public, max-age=86400');
     return out;
   }
-  if (path === '/robots.txt') return text(`User-agent: *\nDisallow: /api/\nDisallow: /auth/\nDisallow: /join\n${indexable(env) ? `\nSitemap: ${url.origin}/sitemap.xml\n` : ''}`, 200);
+  if (path === '/robots.txt') return text(`User-agent: *\nDisallow: /api/\nDisallow: /auth/\nDisallow: /join\nDisallow: /login\n${indexable(env) ? `\nSitemap: ${url.origin}/sitemap.xml\n` : ''}`, 200);
   if (path === '/sitemap.xml') return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${url.origin}/</loc></url><url><loc>${url.origin}/privacy</loc></url></urlset>`, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
   // 設定不完整時一律不開放
   if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return text('尚未設定 Google 登入（GOOGLE_CLIENT_ID、GOOGLE_CLIENT_SECRET）', 503);
@@ -71,6 +71,7 @@ async function handle(req, env) {
 
   /* ---------- 公開頁面：/ 沒登入時是入口首頁，登入後是應用程式；/welcome 隨時都看得到首頁 ---------- */
   const site = { origin: url.origin, signedIn: !!who, contact: EMAIL.test(env.CONTACT_EMAIL || '') ? env.CONTACT_EMAIL : '' };
+  if (path === '/login') return who ? go('/') : loginPage(req);
   if (path === '/privacy') return privacyPage(req, site);
   if (path === '/welcome' || (path === '/' && !who)) return landingPage(req, site);
 

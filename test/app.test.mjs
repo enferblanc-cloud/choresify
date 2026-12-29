@@ -67,7 +67,7 @@ const dad = new Browser(), mum = new Browser(), kid = new Browser(), other = new
 test('沒登入就拿不到頁面和資料', async () => {
   const r = await stranger.req('/');
   const html = await r.text();
-  assert.match(html, /使用 Google 帳號登入/); assert.match(html, /一起拼完/); assert.doesNotMatch(html, /^APP$/);
+  assert.match(html, /href="\/login"/); assert.match(await (await stranger.req('/login')).text(), /使用 Google 帳號登入/); assert.match(html, /一起拼完/); assert.doesNotMatch(html, /^APP$/);
   assert.equal(r.headers.get('X-Robots-Tag'), 'noindex');
   assert.equal((await stranger.req('/runtime.js')).headers.get('location'), '/');
   assert.equal((await stranger.req('/index.html')).headers.get('location'), '/');

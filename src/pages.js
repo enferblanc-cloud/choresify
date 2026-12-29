@@ -18,13 +18,13 @@ const inapp = req => INAPP.test(req.headers.get('User-Agent') || '') ? '<p class
 
 function page(body, script = '', status = 200) {
   const nonce = crypto.randomUUID();
-  return new Response(`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Choresify 家務分工</title>${ICONS}<style nonce="${nonce}">${STYLE}h1{display:flex;align-items:center;gap:10px}.mark{width:43px;height:40px;flex:none}.mark path:first-child{fill:light-dark(${THEME.p[0]},${THEME.p1dark})}</style></head><body><main><h1>${MARK}Choresify 家務分工</h1>${body}</main>${script ? `<script nonce="${nonce}">${script}</script>` : ''}${FONT}</body></html>`, {
+  return new Response(`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Choresify 家務分工</title>${ICONS}<style nonce="${nonce}">${STYLE}h1{display:flex;align-items:center;gap:10px}.mark{width:43px;height:40px;flex:none}.soft a{color:inherit}.mark path:first-child{fill:light-dark(${THEME.p[0]},${THEME.p1dark})}</style></head><body><main><h1>${MARK}Choresify 家務分工</h1>${body}</main>${script ? `<script nonce="${nonce}">${script}</script>` : ''}${FONT}</body></html>`, {
     status,
     headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': `default-src 'none'; style-src 'nonce-${nonce}' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; manifest-src 'self'; script-src 'nonce-${nonce}'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'` },
   });
 }
 
-export const loginPage = (req, msg = '', status = 200) => page(`<p>和家人一起分工、安排行事曆，看見彼此的付出。每個家庭有自己的空間，只有成員看得到。</p>${GOOGLE}${inapp(req)}${msg ? `<p class="err" role="alert">${msg}</p>` : ''}${PRIVACY}<p class="soft">收到邀請？請用收到邀請的那個 Email 登入。</p>`, '', status);
+export const loginPage = (req, msg = '', status = 200) => page(`<p>和家人一起分工、安排行事曆，看見彼此的付出。每個家庭有自己的空間，只有成員看得到。</p>${GOOGLE}${inapp(req)}${msg ? `<p class="err" role="alert">${msg}</p>` : ''}${PRIVACY}<p class="soft">收到邀請？請用收到邀請的那個 Email 登入。</p><p class="soft"><a href="/">回首頁</a></p>`, '', status);
 
 const SCRIPT = `
 const $=i=>document.getElementById(i);

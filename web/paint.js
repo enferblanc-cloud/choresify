@@ -149,8 +149,8 @@ const drawPet=(x,type,k,on)=>type==='dog'?dog(x,DOGS[k%3],on):cat(x,CATS[k%4],on
 function pet(type,k,part,nt){seed=70+k;const l=layer(48,42,5),{x}=l;x.translate(3,3);if(part==='body')shadow(x,18,34,15);drawPet(x,type,k,p=>p===part);if(part!=='eyes')shade(x,nt);return finish(l,{wob:.25,relief:.22})}
 function human(k,kid,part,nt){seed=80+(kid?+k:k.charCodeAt(0));const l=layer(34,46,5),{x}=l;x.translate(2,4);if(part==='body')shadow(x,15,39.5,9);person(x,k,kid,p=>p===part);if(part!=='eyes')shade(x,nt);return finish(l,{wob:.22,relief:.22})}
 // 頭像：臉放大，後面刷一塊底色
-function face(type,k){seed=90+ +k;const l=layer(40,40,5),{x}=l,all=()=>true;fill(x,null,[0,0,40,40],type==='dog'?['#a9cdb4','#92bda4','#bcd8bf']:type==='kid'?['#b9d6e4','#a3c6d8','#d2e5ea']:['#f5c9b6','#f0b7a6','#f9dcc6'],90,6,22,-.4);
-  x.translate(20,type==='dog'?22:21);x.scale(1.5,1.5);if(type==='kid'){x.translate(-15,-16);person(x,k,true,all)}else{x.translate(type==='dog'?-30:-24,-11.500);drawPet(x,type,k,all)}return finish(l,{wob:.3,relief:.25,mask:edge(40,40,9,1.4,1)})}
+function face(type,k){seed=90+(type==='adult'?k.charCodeAt(0):+k);const l=layer(40,40,5),{x}=l,all=()=>true;fill(x,null,[0,0,40,40],type==='dog'?['#a9cdb4','#92bda4','#bcd8bf']:type==='kid'||type==='adult'?['#b9d6e4','#a3c6d8','#d2e5ea']:['#f5c9b6','#f0b7a6','#f9dcc6'],90,6,22,-.4);
+  x.translate(20,type==='dog'?22:21);x.scale(1.5,1.5);if(type==='kid'){x.translate(-15,-16);person(x,k,true,all)}else if(type==='adult'){x.translate(-15,-11);person(x,k,false,all)}else{x.translate(type==='dog'?-30:-24,-11.500);drawPet(x,type,k,all)}return finish(l,{wob:.3,relief:.25,mask:edge(40,40,9,1.4,1)})}
 // 進度圈：底和「全部完成」的一圈分開畫，頁面只露出完成的部分，記一次家務就能立刻更新
 function ring(full,nt){seed=5;const l=layer(84,84,3),{x}=l;
   const arc=(cols,w)=>{for(let t=0;t<6.29;t+=.045)stroke(x,42+Math.cos(t)*33,42+Math.sin(t)*33,t+1.57,11,w,pick(cols),{a:.8,bend:-.45,dry:.08})};

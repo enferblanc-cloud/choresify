@@ -1,4 +1,4 @@
-import { ICONS, MARK } from './logo.js';
+import { ICONS, MARK, THEME } from './logo.js';
 
 const STYLE = `:root{color-scheme:light dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:light-dark(#fdf8f4,#23243a);color:light-dark(#3d405b,#f7efe8);font:16px/1.6 Huninn,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;padding:16px}
 main{background:light-dark(#fff,#2e3050);border-radius:24px;padding:28px 24px;width:100%;max-width:360px}h1{margin:0 0 12px;font-size:24px}p{margin:0 0 14px}label{display:block;margin-bottom:6px}[hidden]{display:none!important}
@@ -18,7 +18,7 @@ const inapp = req => INAPP.test(req.headers.get('User-Agent') || '') ? '<p class
 
 function page(body, script = '', status = 200) {
   const nonce = crypto.randomUUID();
-  return new Response(`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Choresify 家務分工</title>${ICONS}<style nonce="${nonce}">${STYLE}h1{display:flex;align-items:center;gap:10px}.mark{width:43px;height:40px;flex:none}</style></head><body><main><h1>${MARK}Choresify 家務分工</h1>${body}</main>${script ? `<script nonce="${nonce}">${script}</script>` : ''}${FONT}</body></html>`, {
+  return new Response(`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Choresify 家務分工</title>${ICONS}<style nonce="${nonce}">${STYLE}h1{display:flex;align-items:center;gap:10px}.mark{width:43px;height:40px;flex:none}.mark path:first-child{fill:light-dark(${THEME.p[0]},${THEME.p1dark})}</style></head><body><main><h1>${MARK}Choresify 家務分工</h1>${body}</main>${script ? `<script nonce="${nonce}">${script}</script>` : ''}${FONT}</body></html>`, {
     status,
     headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': `default-src 'none'; style-src 'nonce-${nonce}' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; manifest-src 'self'; script-src 'nonce-${nonce}'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'` },
   });

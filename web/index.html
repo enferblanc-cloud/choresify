@@ -225,7 +225,7 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border-radius:20px;padding:4px;margin-top:14px;border:2px solid var(--line)}
 .mode button{background:transparent;min-height:44px;font-size:16px}
 .mode button[aria-pressed=true]{background:var(--btn);color:var(--onbtn);font-weight:bold}
-.pinl{display:flex;gap:8px;align-items:center;background:var(--sand);border-radius:14px;padding:8px 12px;margin-top:10px;font-size:15px}
+
 .who-h{display:flex;align-items:center;gap:8px;margin:20px 0 6px;font-size:18px;font-weight:bold}
 .who-h small{font-weight:normal;color:var(--soft);font-size:14px}
 .tile{flex-wrap:wrap}
@@ -341,8 +341,10 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .gper.r{color:var(--bad);font-weight:bold}
 /* 今天頁：寵物的一句話、今天的成果、家人動態、收工畫面 */
 .say{display:flex;align-items:center;gap:10px;margin-top:10px}.say .face{width:52px;height:52px;margin:0}
-.say p{position:relative;margin:0;flex:1;background:var(--card);border-radius:18px;padding:10px 14px;font-size:15px;line-height:1.4;box-shadow:0 6px 20px var(--shade)}
-.say p::before{content:'';position:absolute;left:-6px;top:50%;width:14px;height:14px;margin-top:-7px;background:var(--card);transform:rotate(45deg);border-radius:3px}
+.say{position:relative}.sayb{position:relative;flex:1;background:var(--card);border-radius:20px;padding:10px 48px 12px 16px;box-shadow:0 6px 20px var(--shade)}.say.nt .sayb,.say.nt .sayb::before{background:var(--sand)}
+.sayb::before{content:'';position:absolute;left:-6px;top:50%;width:14px;height:14px;margin-top:-7px;background:var(--card);transform:rotate(45deg);border-radius:3px}
+.sayt{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--hot);line-height:1.3}.sayt small{color:var(--soft);font-size:13px}.say.nt .sayt,.say.nt .sayt small{color:var(--ink)}
+.say p{margin:2px 0 0;font-size:17px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-line;text-wrap:pretty}.say button{position:absolute;right:2px;top:2px;width:44px;height:44px;padding:0;background:none;color:var(--soft);display:grid;place-items:center}.say.nt button{color:var(--ink)}
 .got{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px 6px;margin-top:10px}
 .got button{background:transparent;border-radius:18px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;line-height:1.25;animation:pop .3s}
 .got .ic,.tmr .ic{width:54px;height:54px;border-radius:50%}.got .ic .svg,.tmr .ic .svg{width:32px;height:32px}
@@ -362,6 +364,7 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 @keyframes pop2{0%{transform:scale(.2) rotate(-30deg)}70%{transform:scale(1.15) rotate(8deg)}100%{transform:scale(1)}}
 </style>
 
+<dialog id="ntD"><form id="ntF"><h2 style="margin-top:0">公告欄</h2><p class="note">寫給全家看的事，會取代貓貓、狗狗語錄。每位家人都能貼、都能換。</p><label class="l" for="ntIn">公告內容</label><textarea id="ntIn" rows="3" maxlength="120" required placeholder="例如：星期六早上大掃除，九點開始"></textarea><div class="dl"><button type="button" id="ntBack" style="margin-right:auto">改回語錄</button><button type="button" id="ntCancel">取消</button><button type="submit" class="pk">貼出公告</button></div></form></dialog>
 <dialog id="gotD"><div id="gotBody"></div></dialog>
 <dialog id="notifD"><div class="dtop"><h2 style="margin:0">通知</h2><button data-a="closeNotif" data-id="" aria-label="關閉" style="width:44px;padding:0;display:grid;place-items:center"><svg class="svg in" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="notifBody"></div></dialog>
 <dialog id="spD"><form id="spfrm">
@@ -967,17 +970,27 @@ const ago=at=>{const m=Math.max(0,Math.round((Date.now()-at)/6e4));return m<1?'�
 const thanked=l=>kudos.some(k=>k.from===me&&k.logId===l.id);
 const heartBtn=l=>thanked(l)?`<span class="chip lk on" style="min-height:44px">${I('heart','in')}已謝謝</span>`:`<button class="lk" data-a="heart" data-id="${esc(l.id)}" aria-label="謝謝 ${esc(nm(l.by))} 做 ${esc(l.title)}">${I('heart','in')}謝謝</button>`;
 const logIco=l=>E(ico(T(l.taskId)||{title:l.title}));
-const pickLine=a=>a[(pd(today()).getDate()+new Date().getHours())%a.length]; // 同一個小時內不會一直換
-function petSay(remain,fin,hr){
-  const own1=feat('pets')&&pets.length?pets[pd(today()).getDate()%pets.length]:null,dog=own1?.type==='dog',late=tasks.find(t=>mineT(t,me)&&stat(t).late&&todayPart(t));
-  const line=!tasks.length?'先挑幾件家務，我陪你一起做！'
-    :fin?pickLine(['今天收工！陪我玩一下？','都做完了，現在是躺平時間。','家裡好乾淨，我也很開心！'])
-    :late?`「${late.title}」等好幾天了，先做這件好不好？`
-    :!remain?'今天沒你的事，陪我玩一下吧。'
-    :remain===1?'只剩一件了，衝一下！'
-    :pickLine(hr<11?['新的一天，先做一件小的暖身吧。','早安！我已經醒很久了。','今天也一起把家裡弄得舒舒服服。']:hr<18?['做一件就少一件，慢慢來。','喝口水，再做一件？','我在旁邊幫你加油！']:['睡前收一收，明天會很輕鬆。','今天辛苦了，剩下的一起做吧。','做完就可以抱抱我了。']);
-  return `<div class="say">${face(...(own1?petArt(own1):['cat',0]))}<p>${own1?`<b>${esc(own1.name)}</b>：`:''}${own1&&!['cat','dog'].includes(own1.type)?'':dog?'汪！':'喵～'}${esc(line)}</p></div>`;
+/* 貓貓、狗狗語錄：一天換幾次，誰來說和說哪句都照日期排，全家看到同一句，六天內不會重複。要加句子直接加在後面 */
+const SAY={cat:['慢慢來，也會到。','做一件，就少一件。','先伸個懶腰，再開始。','你已經比昨天厲害一點點了。','不完美也沒關係，乾淨一點點就很好。','今天的你，值得一條小魚乾。','累了就躺一下，貓都是這樣做的。','小事做好，日子就會亮亮的。','陽光會來，你也會好好的。','深呼吸，再來一次。','你在，家就很溫暖。','別急，好事正在路上。','沒有人天生會摺衣服，你很棒了。','把今天過好，明天就輕鬆。','忙完記得喝水，也記得笑一下。','一點一點，也是前進。','你的努力，我都有看到。','偶爾發呆，也是正經事。','心情像毛線球？慢慢解就好。','家裡最可愛的，除了我就是你。','先做最小的那件，剩下的會變簡單。','休息不是偷懶，是充電。','今天也有好好生活，讚。','有你一起，家事也變好玩。','不用跟別人比，照自己的步調走。','擦亮一張桌子，也擦亮心情。','你笑起來，整個家都亮了。','再難的一天，也有軟軟的地方可以窩。','願意開始，就已經贏一半。','謝謝你，把家照顧得這麼好。','一天做一點，家就一直很舒服。','有些事明天再煩惱，今晚先好好睡。','你值得被好好疼。','相信自己，像我相信罐頭一樣。','小小的好，會慢慢變成大大的好。'],
+dog:['衝呀，你可以的！','今天也是超棒的一天！','有你在，什麼都好玩！','做完我們去散步，好不好？','你最棒，我用尾巴保證！','一起做，一下子就好了！','每一小步，我都幫你搖尾巴！','不管怎樣，我都站你這邊。','跌倒了？拍拍土，再跑！','今天的你也閃閃發光！','快樂很簡單，有你就好！','加油，我在旁邊陪你！','家人一起，沒有做不完的事！','抬頭挺胸，好運會跟著你跑！','你回家，就是我最開心的事！','做得好！給你一個大大的抱抱！','流一點汗，心情會變好喔！','再試一次，搞不好就成功了！','不開心的事，我幫你埋起來！','有你的地方，就是最好的地方！','別忘了誇誇自己，你超努力！','今天也要大口吃飯、大聲笑！','小事也值得慶祝，汪汪汪！','你願意幫忙，家就更溫暖！','帶著好心情，出發！','慢一點也沒關係，我等你！','你比你想的還要勇敢！','晴天雨天，都是好天！','謝謝你，今天也這麼認真！','跟家人說聲謝謝，會更開心喔！','東西收好，就有地方打滾了！','一天一個好心情，叼來給你！','你一笑，我的尾巴就停不下來！','每天都是新的開始，跑起來！','全家一起，天下無敵！']};
+function sayNow(){
+  const d=pd(today()),h=new Date().getHours(),n=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)*6+[6,10,14,18,21].filter(x=>h>=x).length;
+  const type='cddccdcdcddc'[n%12]==='c'?'cat':'dog';
+  return{type,line:SAY[type][n*11%SAY[type].length]};
 }
+// 置頂的留言就是公告；有公告時，同一個位置改放公告
+const notice=()=>msgs.filter(x=>x.pin&&!x.sys).sort((a,b)=>b.at-a.at)[0];
+function petSay(){
+  const {type,line}=sayNow(),own1=feat('pets')&&pets.find(p=>p.type===type),x=notice();
+  return `<div class="say ${x?'nt':''}">${face(...(own1?petArt(own1):[type,0]))}<div class="sayb"><div class="sayt">${x?I('pin','in')+'公告欄':type==='cat'?'貓貓語錄':'狗狗語錄'}<small>${x?`${esc(nm(x.from))}・${new Date(x.at).toLocaleDateString('zh-TW',{month:'numeric',day:'numeric'})}`:own1?esc(own1.name):''}</small></div><p>${esc(x?x.text:line)}</p></div><button data-a="notice" data-id="" aria-label="${x?'修改公告':'改成公告'}">${I('edit','in')}</button></div>`;
+}
+function openNotice(){const x=notice();$('ntIn').value=x?x.text:'';$('ntBack').hidden=!x;$('ntD').showModal()}
+const unpin=()=>Promise.all(msgs.filter(x=>x.pin&&!x.sys).map(x=>db.doc('msgs/'+x.id).update({pin:false})));
+$('ntCancel').onclick=()=>$('ntD').close();
+$('ntBack').onclick=async()=>{try{await unpin();$('ntD').close();toast('改回語錄了')}catch(e){toast('沒有成功，請再試一次')}};
+$('ntF').onsubmit=async e=>{e.preventDefault();const text=$('ntIn').value.trim(),x=notice();if(!text)return;if(!me)return pickWho();if(x?.text===text){$('ntD').close();return}
+  try{if(x?.from===me)await db.doc('msgs/'+x.id).update({text,at:Date.now()});else{const id=uid();await db.doc('msgs/'+id).set({id,from:me,text,at:Date.now(),pin:true,sys:false});for(const m of msgs.filter(m=>m.pin&&!m.sys&&m.id!==id))await db.doc('msgs/'+m.id).update({pin:false})}
+    $('ntD').close();toast('公告貼好了')}catch(e){toast('儲存失敗，請再試一次')}};
 const gotRow=ls=>ls.length?`<div class="who-h">今天的成果<small>${ls.length}</small></div><div class="got">${ls.map(l=>`<button data-a="got" data-id="${esc(l.id)}" aria-label="${esc(l.title)}，${esc(nm(l.by))} 做的，查看或撤銷"><span class="ic">${logIco(l)}<i style="background:${col(l.by)};color:#fff">${I('check').replace(/ k\d/,'')}</i></span><span>${esc(l.title)}</span></button>`).join('')}</div>`:'';
 function feedHtml(){
   const y=addD(today(),-1),ls=log.filter(l=>l.by!==me&&members[l.by]&&l.date>=y).sort((a,b)=>b.at-a.at).slice(0,3);
@@ -1008,10 +1021,8 @@ function todayView(){
   const logsT=log.filter(l=>l.date===today()&&(todayMode==='me'?l.by===me:true)).sort((a,b)=>b.at-a.at),fin=!remain&&logsT.length>0;
   let h=`<div class="art ${artTime(hr)} ${hr<6||hr>=20?'':'day'}">${sceneSvg(hr,fin)}<div class="art-t"><div class="greet">${greet}，${todayMode==='me'?esc(nm(me)):'大家'}</div><div class="abig">${!remain?(fin?'完成！':tasks.length?'放假':'歡迎！'):`${tot-done}<small> 件</small>`}</div></div>
    <div class="aring">${ringArt(pct,artTime(hr)==='night')}<div><b>${done}/${tot}</b></div></div></div>`;
-  h+=`<div class="mode"><button data-a="tmode" data-id="me" aria-pressed="${todayMode==='me'}">我的</button><button data-a="tmode" data-id="all" aria-pressed="${todayMode==='all'}">全家</button></div>`+petSay(remain,fin,hr);
+  h+=`<div class="mode"><button data-a="tmode" data-id="me" aria-pressed="${todayMode==='me'}">我的</button><button data-a="tmode" data-id="all" aria-pressed="${todayMode==='all'}">全家</button></div>`+petSay();
 
-  const pin=msgs.filter(x=>x.pin&&!x.sys).sort((a,b)=>b.at-a.at)[0];
-  if(pin)h+=`<div class="pinl">${I('pin','in')}<span>${esc(pin.text)}</span></div>`;
   const sps=specialList(60);
   const spDay=t=>diffD(t.due,today()),spNow=sps.filter(t=>spDay(t)<=1),spSoon=sps.filter(t=>spDay(t)>1&&spDay(t)<=7).slice(0,3),spRest=sps.length-spNow.length-spSoon.length; // 今明兩天的排最上面，一週內的排在家務後面，更遠的收起來
   h+=spNow.map(spCard).join('');
@@ -1197,10 +1208,10 @@ function boardView(){
   const when=at=>new Date(at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
   const one=x=>x.sys?`<div class="sys">${esc(x.text)} · ${when(x.at)}</div>`:
    `<div class="msg ${x.pin?'pin':''}">${face('adult',x.from)}<div style="white-space:pre-wrap">${esc(x.text)}</div>
-   <small><span>${esc(nm(x.from))} · ${when(x.at)}</span><span>${btn('pin',x.id,x.pin?'取消置頂':'置頂','sm')}${x.from===me?btn('delmsg',x.id,'刪除','sm'):''}</span></small></div>`;
-  return `<h2>${E('chat')} 留言板</h2><p class="note">道謝、打氣、討論誰做什麼，或把今天要記得的事置頂。</p>
+   <small><span>${esc(nm(x.from))} · ${when(x.at)}</span><span>${btn('pin',x.id,x.pin?'撤下公告':'設為公告','sm')}${x.from===me?btn('delmsg',x.id,'刪除','sm'):''}</span></small></div>`;
+  return `<h2>${E('chat')} 留言板</h2><p class="note">道謝、打氣、討論誰做什麼，或把今天要記得的事設為公告。</p>
   <form class="addrow" id="msgF"><input id="msgIn" placeholder="例如：謝謝你今天把碗都洗完了！" maxlength="300" aria-label="留言"><button class="pk" type="submit">送出</button></form>
-  ${pins.length?`<h3>置頂</h3>${pins.map(one).join('')}`:''}<h3>最新動態</h3>${rest.map(one).join('')||'<p class="empty">還沒有留言</p>'}`;
+  ${pins.length?`<h3>公告</h3>${pins.map(one).join('')}`:''}<h3>最新動態</h3>${rest.map(one).join('')||'<p class="empty">還沒有留言</p>'}`;
 }
 
 /* ---------- 寫入 ---------- */
@@ -1237,6 +1248,7 @@ document.addEventListener('click',async e=>{
     b.classList.add(fin?'bye':'bump');setTimeout(async()=>{const lid=await complete(tt,false);if(!lid)return;toast(m&&!fin?`${tt.title} ${c0+1}/${n}`:`${tt.title} 完成`,()=>undoLog(lid));if(fin&&isPetTask(tt)&&pets.length)setTimeout(()=>openPetLog(null,tt.title),300)},fin?380:0);return}
   if(a==='det'){if($('notifD').open)$('notifD').close();openDet(id);return}
   if(a==='got'){openGot(id);return}
+  if(a==='notice'){openNotice();return}
   if(a==='closeGot'){$('gotD').close();return}
   if(a==='gotDet'){$('gotD').close();openDet(id);return}
   if(a==='goSp'){filt='sp';go('chores');return}
@@ -1292,7 +1304,7 @@ document.addEventListener('click',async e=>{
   else if(a==='nudgeOk'){try{await db.doc('nudges/'+id).update({seen:true})}catch(_){}}
   else if(a==='thank'){if($('detD').open)$('detD').close();const l=log.filter(l=>l.taskId===id&&l.by!==me).sort((x,y)=>y.at-x.at)[0];openKudos(l?l.by:(own(t).find(x=>x!==me)||o),`謝謝你做「${t.title}」，你今天超棒！`)}
   else if(a==='clear'){for(const x of tasks.filter(x=>x.kind==='once'&&x.done))try{await db.doc('tasks/'+x.id).delete()}catch(_){}}
-  else if(a==='pin'){const m=msgs.find(x=>x.id===id);try{await db.doc('msgs/'+id).update({pin:!m.pin})}catch(_){}}
+  else if(a==='pin'){const m=msgs.find(x=>x.id===id);try{if(!m.pin)await unpin();await db.doc('msgs/'+id).update({pin:!m.pin})}catch(_){}}
   else if(a==='delmsg'){try{await db.doc('msgs/'+id).delete()}catch(_){}}
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList?.contains('gb')){e.preventDefault();e.target.click()}});
@@ -1827,7 +1839,7 @@ setInterval(()=>{if(loaded.m&&loaded.t&&!document.querySelector('dialog[open]'))
   },()=>toast('讀取設定失敗'));
   db.collection('tasks').onSnapshot(s=>{tasks=s.docs.map(d=>({...d.data(),id:d.id}));loaded.t=true;ready()},()=>toast('讀取任務失敗'));
   db.collection('log').where('date','>=',cutoff).onSnapshot(s=>{log=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m)render()},()=>{});
-  db.collection('msgs').onSnapshot(s=>{msgs=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m&&tab==='board')render()},()=>{});
+  db.collection('msgs').onSnapshot(s=>{msgs=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m&&['board','today'].includes(tab))render()},()=>{});
   db.collection('xp').onSnapshot(s=>{xp=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m&&tab==='today')render()},()=>{});
   db.collection('checkin').where('date','>=',today()).onSnapshot(s=>{checks=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m&&tab==='today')render()},()=>{});
   db.collection('stickers').onSnapshot(s=>{stickers=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m&&tab==='stats')render()},()=>{});

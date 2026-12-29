@@ -1,24 +1,24 @@
 import { ICONS, MARK } from './logo.js';
 
 const STYLE = `:root{color-scheme:light dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:light-dark(#fdf8f4,#23243a);color:light-dark(#3d405b,#f7efe8);font:16px/1.6 Huninn,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;padding:16px}
-main{background:light-dark(#fff,#2e3050);border-radius:24px;padding:28px 24px;width:100%;max-width:360px}h1{margin:0 0 12px;font-size:24px;display:flex;align-items:center;gap:10px}.mark{width:43px;height:40px;flex:none}p{margin:0 0 14px}label{display:block;margin-bottom:6px}[hidden]{display:none!important}
+main{background:light-dark(#fff,#2e3050);border-radius:24px;padding:28px 24px;width:100%;max-width:360px}h1{margin:0 0 12px;font-size:24px}p{margin:0 0 14px}label{display:block;margin-bottom:6px}[hidden]{display:none!important}
 input,button,.go{width:100%;font:inherit;border-radius:14px;padding:12px;min-height:46px}input{border:2px solid light-dark(#f1e3d8,#454868);background:transparent;color:inherit;margin-bottom:12px}
 button{border:0;background:#c2553c;color:#fff;font-weight:600;cursor:pointer}.go{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid #747775;text-decoration:none;font-weight:600}.go svg{width:20px;height:20px}
 button:focus-visible,.go:focus-visible,input:focus-visible{outline:3px solid light-dark(#c2553c,#f2cc8f);outline-offset:2px}.quiet{background:none;color:inherit;text-decoration:underline;font-weight:400}.soft{font-size:14px;color:light-dark(#5f627d,#b9bbd3);margin:14px 0 0}.err{color:light-dark(#b3263e,#ff9aa5);margin:12px 0 0}hr{border:0;border-top:1px solid light-dark(#f1e3d8,#454868);margin:20px 0}summary{cursor:pointer;margin:16px 0}label input{margin-top:6px}button:disabled{opacity:.6}`;
 
 // 放在頁尾，字體還沒下載好也不會擋住畫面
-export const FONT = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">';
+const FONT = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">';
 
-export const GOOGLE = `<a class="go" href="/auth/google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>使用 Google 帳號登入</a>`;
+const GOOGLE = `<a class="go" href="/auth/google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>使用 Google 帳號登入</a>`;
 const PRIVACY = '<p class="soft">我們只保存你的 Email 和名稱，用來登入和邀請家人；不會取得你的 Gmail 內容或聯絡人。</p>';
-export const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 // Google 不允許在這些 App 的內建瀏覽器登入
 const INAPP = /\bLine\/|FBAN|FBAV|Instagram|MicroMessenger/i;
-export const inapp = req => INAPP.test(req.headers.get('User-Agent') || '') ? '<p class="err" role="alert">Google 不允許在這個 App 裡登入。請用選單改成在 Safari 或 Chrome 開啟這一頁。</p>' : '';
+const inapp = req => INAPP.test(req.headers.get('User-Agent') || '') ? '<p class="err" role="alert">Google 不允許在這個 App 裡登入。請用選單改成在 Safari 或 Chrome 開啟這一頁。</p>' : '';
 
 function page(body, script = '', status = 200) {
   const nonce = crypto.randomUUID();
-  return new Response(`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Choresify 家務分工</title>${ICONS}<style nonce="${nonce}">${STYLE}</style></head><body><main><h1>${MARK}Choresify 家務分工</h1>${body}</main>${script ? `<script nonce="${nonce}">${script}</script>` : ''}${FONT}</body></html>`, {
+  return new Response(`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Choresify 家務分工</title>${ICONS}<style nonce="${nonce}">${STYLE}h1{display:flex;align-items:center;gap:10px}.mark{width:43px;height:40px;flex:none}</style></head><body><main><h1>${MARK}Choresify 家務分工</h1>${body}</main>${script ? `<script nonce="${nonce}">${script}</script>` : ''}${FONT}</body></html>`, {
     status,
     headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': `default-src 'none'; style-src 'nonce-${nonce}' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; manifest-src 'self'; script-src 'nonce-${nonce}'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'` },
   });
@@ -53,3 +53,4 @@ else post('/api/peek',{code}).then(r=>{if(r.error){$('msg').textContent=r.error;
   history.replaceState(null,'','/join');$('msg').textContent='在這台裝置上以「'+r.name+'」的身分加入「'+r.house+'」。';$('ok').hidden=false;$('ok').onclick=()=>join({code})}).catch(()=>{$('msg').textContent='連線失敗，請重新整理。'});`);
 
 export const joinPage = (req, user, invites) => user ? welcomePage(user, invites) : devicePage();
+export { esc, FONT, GOOGLE, inapp };

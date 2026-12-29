@@ -23,7 +23,7 @@
   function connect() {
     clearTimeout(retry); drop();
     lastSeen = Date.now();
-    ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/ws`);
+    ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/ws${document.hidden ? '?bg' : ''}`);
     ws.onmessage = e => {
       lastSeen = Date.now();
       if (e.data === 'pong') return;

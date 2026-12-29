@@ -1,3 +1,5 @@
 # 本機開發用；複製成 .dev.vars。正式環境用 npx wrangler secret put <名稱>
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
+# 能看 /usage 使用狀況頁的 Google 帳號 Email，可用逗號分開多個
+ADMIN_EMAILS=

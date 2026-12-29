@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { KEYS, ROLES } from './access.js';
+import { KEEP, TABLE, addDays, dayOf, report } from './usage.js';
 
 const HOUR = 3600e3, DAY = 24 * HOUR;
 const SESSION = 180 * DAY, GUEST = HOUR; // 還沒加入家庭的登入只留一小時
@@ -28,7 +29,8 @@ export class Accounts extends DurableObject {
       CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, uid TEXT NOT NULL, label TEXT NOT NULL, at INTEGER NOT NULL, seen INTEGER NOT NULL, exp INTEGER NOT NULL);
       CREATE INDEX IF NOT EXISTS sessions_uid ON sessions (uid);
       CREATE TABLE IF NOT EXISTS invites (house TEXT NOT NULL, k TEXT NOT NULL, role TEXT NOT NULL, email TEXT, mail TEXT, code TEXT, exp INTEGER NOT NULL, PRIMARY KEY (house, k));
-      CREATE INDEX IF NOT EXISTS invites_mail ON invites (mail);`);
+      CREATE INDEX IF NOT EXISTS invites_mail ON invites (mail);
+      ${TABLE}`);
   }
   one(q, ...a) { return this.sql.exec(q, ...a).toArray()[0] || null; }
 
@@ -39,12 +41,28 @@ export class Accounts extends DurableObject {
     this.sql.exec('DELETE FROM sessions WHERE exp < ?', now);
     this.sql.exec('DELETE FROM invites WHERE exp < ?', now);
     this.sql.exec('DELETE FROM users WHERE uid NOT IN (SELECT uid FROM seats) AND uid NOT IN (SELECT uid FROM sessions)');
+    this.sql.exec('DELETE FROM usage WHERE day < ?', addDays(this.today(), -KEEP));
     if (this.one('SELECT 1 x FROM sessions UNION ALL SELECT 1 FROM invites LIMIT 1')) await this.sweepLater();
   }
+
+  /* ---------- 使用次數（規則在 usage.js） ---------- */
+  today() { return dayOf(Date.now(), this.env.STATS_TZ); }
+  bump(what, house = '', k = '') {
+    this.sql.exec('INSERT INTO usage VALUES (?, ?, ?, ?, 1) ON CONFLICT DO UPDATE SET n = n + 1', this.today(), house, k, what);
+  }
+  failed() { // 沒登入的人也能觸發，所以一天最多記 1000 次
+    if (!((this.one("SELECT n FROM usage WHERE day = ? AND house = '' AND k = '' AND what = 'fail'", this.today())?.n || 0) >= 1000)) this.bump('fail');
+  }
+  record(house, rows) { // 各家送來的是當天累計，重送也不會重複計算
+    for (const r of rows) this.sql.exec('INSERT INTO usage VALUES (?, ?, ?, ?, ?) ON CONFLICT DO UPDATE SET n = excluded.n', r.day, house, r.k, r.what, r.n);
+  }
+  usage(days, skip) { return report(this.sql, this.today(), days, skip, Date.now(), this.env.STATS_TZ); }
 
   /* ---------- 登入狀態 ---------- */
   async signIn({ sub, email, name }, label) {
     const uid = 'g:' + sub;
+    if (!this.me(uid)) this.bump('signup');
+    this.bump('login');
     this.sql.exec('INSERT INTO users VALUES (?, ?, ?, ?, ?) ON CONFLICT(uid) DO UPDATE SET email = excluded.email, mail = excluded.mail', uid, email, mailKey(email), name, Date.now());
     return this.newSession(uid, label);
   }
@@ -82,6 +100,7 @@ export class Accounts extends DurableObject {
     this.sql.exec('INSERT INTO houses VALUES (?, ?, ?)', house, houseName, Date.now());
     this.sql.exec('UPDATE users SET name = ? WHERE uid = ?', name, uid);
     this.seat(house, 'a', 'admin', uid);
+    this.bump('new', house, 'a');
     return { house };
   }
   accept(uid, house, name) {
@@ -90,6 +109,7 @@ export class Accounts extends DurableObject {
     if (!v) return { error: '邀請已經失效，請對方再邀請一次。' };
     this.sql.exec('UPDATE users SET name = ? WHERE uid = ?', name, uid);
     this.seat(house, v.k, v.role, uid);
+    this.bump('join', house, v.k);
     return { house, k: v.k };
   }
   async peekDevice(code) { return this.one('SELECT i.house, i.k, h.name houseName FROM invites i JOIN houses h ON h.id = i.house WHERE i.code = ? AND i.exp > ?', await sha(code), Date.now()); }
@@ -99,6 +119,7 @@ export class Accounts extends DurableObject {
     const uid = 'device:' + newToken();
     this.sql.exec('INSERT INTO users VALUES (?, NULL, NULL, ?, ?)', uid, name, Date.now());
     this.seat(v.house, v.k, 'child', uid);
+    this.bump('device', v.house, v.k);
     return { house: v.house, k: v.k, uid };
   }
 
@@ -106,6 +127,7 @@ export class Accounts extends DurableObject {
   async invite(house, k, role, email) { // 同一人只有最新的邀請有效
     const mail = email && mailKey(email), code = email ? null : newCode();
     this.sql.exec('INSERT OR REPLACE INTO invites VALUES (?, ?, ?, ?, ?, ?, ?)', house, k, role, email, mail, code && await sha(code), Date.now() + (email ? INVITE : DEVICE));
+    this.bump('invite', house, k);
     await this.sweepLater();
     return { code };
   }
@@ -147,6 +169,7 @@ export class Accounts extends DurableObject {
     return { ok: true };
   }
   removeHouse(house) {
+    this.bump('closed', house);
     for (const { k } of this.sql.exec('SELECT k FROM seats WHERE house = ?', house).toArray()) this.dropSeat(house, k);
     this.sql.exec('DELETE FROM invites WHERE house = ?', house);
     this.sql.exec('DELETE FROM houses WHERE id = ?', house);

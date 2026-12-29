@@ -356,6 +356,7 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .lk{flex:none;padding:0 14px;background:var(--bg);color:var(--hot);display:inline-flex;align-items:center;gap:6px;font-size:14px}.lk.on{background:var(--rose);font-weight:bold}.lk.on .svg{fill:currentColor;animation:burst .5s}
 .fin{background:var(--card);border-radius:28px;padding:18px 16px;margin-top:14px;text-align:center;box-shadow:0 6px 20px var(--shade)}
 .fin h2{justify-content:center;margin:6px 0 0;font-size:24px}.crew{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+.fin-p{margin:4px 0 0;font-size:16px}.motto{margin:4px 0 0;font-size:14px;color:var(--soft)}.share{background:var(--card);border-radius:28px;padding:14px 16px;margin-top:14px;box-shadow:0 6px 20px var(--shade)}.share b{font-size:16px;line-height:1.35}.sh-r{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px}.sh-t{flex:1 1 130px;min-width:0}.sh-f{display:flex;flex:none}.sh-f .face{width:44px;height:44px;margin:0;border-radius:50%}.sh-f .face+.face{margin-left:-8px}.share .motto{white-space:nowrap}.sh-d{display:flex;flex-wrap:wrap;gap:4px}.sh-d i{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line)}.sh-d i[style]{box-shadow:none}
 .crew .face{width:56px;height:56px;margin:0;border-radius:50%;animation:joy 1.5s ease-in-out infinite}.crew .face:nth-child(2n){animation-delay:.25s}.crew .face:nth-child(3n){animation-delay:.5s}
 .joy{animation:joy 1.1s ease-in-out infinite}@keyframes joy{0%,55%,100%{transform:translateY(0)}25%{transform:translateY(-7px)}}
 .sum3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 0}.sum3 div{background:var(--bg);border-radius:16px;padding:10px 4px;font-size:13px;color:var(--soft)}.sum3 b{display:block;font-size:26px;line-height:1.1;color:var(--ink)}
@@ -838,7 +839,7 @@ function notifItems(){
   for(const k of kudos.filter(k=>k.to===me&&!k.seen))
     L.push(k.kind==='assigned'?`<div class="alert" style="border-color:var(--b)">${E('user')}<div class="ax"><b>${esc(nm(k.from))} 安排你做「${esc(k.taskTitle)}」</b><div class="acts">${T(k.taskId)?btn('det',k.taskId,'查看','pb sm'):''}${btn('kok',k.id,'知道了','sm')}</div></div></div>`
     :k.kind==='reqres'?`<div class="alert" style="border-color:${k.act==='拒絕'?'var(--bad)':'var(--a)'}">${E(k.act==='拒絕'?'close':k.act==='轉給'?'out':'check')}<div class="ax"><b>${esc(nm(k.from))} ${esc(k.act)}${k.to2?' '+esc(nm(k.to2)):''}「${esc(k.taskTitle)}」</b>${k.reason?`<div>原因：${esc(k.reason)}</div>`:''}<div class="acts">${btn('kok',k.id,'知道了','sm')}</div></div></div>`
-    :k.kind==='cover'?`<div class="alert" style="border-color:var(--a)">${E('help')}<div class="ax"><b>${esc(nm(k.from))} 今天幫你做了「${esc(k.taskTitle)}」</b><div class="acts">${btn('kthank',k.id,'謝謝','pk sm')}${btn('kok',k.id,'知道了','sm')}</div></div></div>`
+    :k.kind==='cover'?`<div class="alert" style="border-color:var(--a)">${E('help')}<div class="ax"><b>${esc(nm(k.from))} 今天幫你分擔了「${esc(k.taskTitle)}」</b><div class="acts">${btn('kthank',k.id,'謝謝','pk sm')}${btn('kok',k.id,'知道了','sm')}</div></div></div>`
     :`<div class="alert" style="border-color:var(--acc)">${E('heart')}<div class="ax"><b>${esc(nm(k.from))} 謝謝你</b><div style="white-space:pre-wrap">${esc(k.text)}</div><div class="acts">${btn('kok',k.id,'收到！','pk sm')}</div></div></div>`);
   return L;
 }
@@ -997,11 +998,20 @@ function feedHtml(){
   const y=addD(today(),-1),ls=log.filter(l=>l.by!==me&&members[l.by]&&l.date>=y).sort((a,b)=>b.at-a.at).slice(0,3);
   return ls.length?`<div class="who-h">家人動態</div><div class="feed">${ls.map(l=>`<div>${face('adult',l.by)}<p><b>${esc(nm(l.by))}</b> ${l.cover?'幫忙做了':'做完了'}「${esc(l.title)}」<small>${ago(l.at)}</small></p>${heartBtn(l)}</div>`).join('')}</div>`:'';
 }
+// Together feels lighter：今天有誰一起分擔。只說「一起」，不排名、不比較
+const helpers=()=>[me,...others()].filter(k=>log.some(l=>l.date===today()&&l.by===k));
+const names=ks=>{const n=ks.map(k=>k===me?'你':nm(k));return n.length<2?n.join(''):`${n[0]}和${n.slice(1).join('、')}`};
+const MOTTO='<p class="motto" lang="en">Together feels lighter</p>';
+function shareCard(left){
+  const ks=helpers(),ls=log.filter(l=>l.date===today()&&members[l.by]).sort((a,b)=>a.at-b.at);if(!ls.length)return '';
+  const solo=ks[0]===me?(others().length?`你先做了 ${ls.length} 件，剩下的一起分擔`:`做完 ${ls.length} 件，家又輕了一點`):`${esc(nm(ks[0]))}先做了 ${ls.length} 件，誰來接一件？`;
+  return `<div class="share"><b>${ks.length>1?`${esc(names(ks))}正在一起分擔`:solo}</b><div class="sh-r"><div class="sh-f">${ks.map(k=>face('adult',k)).join('')}</div><div class="sh-t"><div class="sh-d" aria-hidden="true">${ls.slice(-24).map(l=>`<i style="background:${tint(l.by)}"></i>`).join('')}${'<i></i>'.repeat(Math.min(left,12))}</div>${ks.length>1?MOTTO:''}</div></div></div>`;
+}
 function finCard(ls){
   const all=todayMode==='all',d0=today(),tm=addD(d0,1),thx=kudos.filter(k=>k.kind==='thanks'&&(all||k.to===me)&&ymd(new Date(k.at))===d0).length,fam=log.filter(l=>l.date===d0).length;
   const next=tasks.filter(t=>(all||mineT(t,me))&&onDay(t,tm)).sort((a,b)=>(a.kind==='day')-(b.kind==='day')||(a.time||'99').localeCompare(b.time||'99')),more=next.length-3;
-  const crew=(all?MK():[me]).map(k=>face('adult',k)).join('')+(feat('pets')?pets.slice(0,3).map(p=>face(...petArt(p))).join(''):'');
-  return `<div class="fin"><div class="crew">${crew}</div><h2>${all?'全家收工！':'今天收工！'}</h2><div class="sum3">${all?`<div><b>${fam}</b>全家完成</div><div><b>${new Set(ls.map(l=>l.by)).size}</b>人出力</div>`:`<div><b>${ls.length}</b>你完成</div><div><b>${fam}</b>全家完成</div>`}<div><b>${thx}</b>${all?'次感謝':'收到感謝'}</div></div>
+  const ks=helpers(),crew=(all?MK():ks).map(k=>face('adult',k)).join('')+(feat('pets')?pets.slice(0,3).map(p=>face(...petArt(p))).join(''):'');
+  return `<div class="fin"><div class="crew">${crew}</div><h2>${all?'全家收工！':'今天收工！'}</h2><p class="fin-p">${ks.length>1?`${esc(names(ks))}一起分擔，家輕了一點`:ks[0]!==me?`今天都靠${esc(nm(ks[0]))}，記得說聲謝謝`:all&&others().length?'今天都靠你，辛苦了':'你做完了，家也輕了一點'}</p>${ks.length>1?MOTTO:''}<div class="sum3">${all?`<div><b>${fam}</b>全家完成</div><div><b>${new Set(ls.map(l=>l.by)).size}</b>人出力</div>`:`<div><b>${ls.length}</b>你完成</div><div><b>${fam}</b>全家完成</div>`}<div><b>${thx}</b>${all?'次感謝':'收到感謝'}</div></div>
    ${next.length?`<div class="tmr"><h3>明天${more>0?`（還有另外 ${more} 件）`:''}</h3><div>${next.slice(0,3).map(t=>`<span class="t"><span class="ic">${E(ico(t))}</span>${t.time?esc(t.time)+' ':''}${esc(t.title)}</span>`).join('')}</div></div>`:''}</div>`;
 }
 function openGot(id){
@@ -1027,12 +1037,12 @@ function todayView(){
   const sps=specialList(60);
   const spDay=t=>diffD(t.due,today()),spNow=sps.filter(t=>spDay(t)<=1),spSoon=sps.filter(t=>spDay(t)>1&&spDay(t)<=7).slice(0,3),spRest=sps.length-spNow.length-spSoon.length; // 今明兩天的排最上面，一週內的排在家務後面，更遠的收起來
   h+=spNow.map(spCard).join('');
-  if(fin)h+=finCard(logsT);
+  if(fin)h+=finCard(logsT);else if(todayMode==='all')h+=shareCard(remain);
   if(todayMode==='me'){
     const mine=tasks.filter(t=>mineT(t,me)&&todayPart(t)).sort(ord);
     h+=(mine.length?`<div class="gg">${mine.map(t=>gbtn(t,'mine',mine.length===1?'last':multi(t)&&perLogs(t).length===(t.n||1)-1?'near':'')).join('')}</div>`:'')+(mine.length||fin||!tasks.length?'':`<p class="empty">${E('sparkle')}今天沒有你的家務</p>`);
     const open=items.filter(t=>!own(t).length&&!dayDone(t)).sort(ord);
-    if(open.length)h+=`<button class="hint" data-a="goOpen" data-id="">${I('question','in')}<span>${open.length} 件沒人負責</span><b>›</b></button>`;
+    if(open.length)h+=`<button class="hint" data-a="goOpen" data-id="">${I('question','in')}<span>${open.length} 件還沒人分擔，來接一件？</span><b>›</b></button>`;
   }else{
     // 自己的家務在「我的」已經看得到，所以排最後；一起負責的仍算在自己這組
     const shown=new Set();let mineH='';
@@ -1189,7 +1199,7 @@ function statsView(){
   <h2>${E('chart')} 績效</h2><p class="note">分工之後，家務做得怎麼樣。</p>
   <div class="kgrid">${card(dailyRate===null?'—':dailyRate+'%','每日家務完成率',dailyRate===null?'加入每天的家務就會開始算':'最近 7 天',dailyRate===null?'':dailyRate>=80?'g':dailyRate>=50?'y':'r')}${card(`${wkOk}/${wkT.length}`,'本週次數目標達標',wkT.length?'例如掃地每週 2 次':'還沒有每週目標',wkOk===wkT.length&&wkT.length?'g':'')}${card(streak+' 天','連續全部完成','每日家務都做完',streak>=3?'g':'')}${card(late+' 件','過期沒做',late?'點「今天」處理':'很棒，沒有拖延',late?'r':'g')}${card(wkDone,'本週完成次數',`上週同期 ${lastWk} 次`,wkDone>=lastWk?'g':'y')}${card(covers+' 次','互相幫忙','最近 30 天，另收到 '+thx+' 次感謝')}</div>
   ${weekBoard(wkT,'本週次數目標')}
-  <h2>${E('users')} 每個人的付出</h2><p class="note">多一點少一點沒關係（工作時間不同），重點是每件事都有人負責。${open?`目前還有 <b style="color:var(--bad)">${open} 件沒人認領</b>。`:'目前每件事都有人負責。'}</p>
+  <h2>${E('users')} 每個人的付出</h2><p class="note">多一點少一點沒關係（工作時間不同），一起分擔就輕一點。${open?`目前還有 <b style="color:var(--bad)">${open} 件沒人認領</b>。`:'目前每件事都有人負責。'}</p>
   <div class="who2">${ks0.map(box).join('')}</div>
   <h2>${E('chart')} 最近 30 天，每件家務誰做的</h2><p class="note">${ks0.map(k=>`<span class="dot" style="background:${tint(k)}"></span> ${esc(nm(k))}`).join('　')}</p>`;
   const m={};for(const l of log.filter(l=>l.date>=m30)){const r=(m[l.title]??={});r[l.by]=(r[l.by]||0)+1}
@@ -1293,7 +1303,7 @@ document.addEventListener('click',async e=>{
     else{const l=log.filter(l=>l.taskId===id&&l.date===today()&&l.by===me).sort((x,y)=>y.at-x.at)[0];if(l)try{await db.doc('log/'+l.id).delete()}catch(_){}}
   }
   else if(a==='cover'){const tos=ownersExcept(t);await complete(t,true);post(`${nm(me)} 今天幫 ${tos.map(nm).join('、')} 做了「${t.title}」，不用再做了`,true);
-    for(const k of tos){const kid=uid();try{await db.doc('kudos/'+kid).set({id:kid,kind:'cover',from:me,to:k,taskTitle:t.title,text:'',at:Date.now(),seen:false})}catch(_){}}toast('已通知對方')}
+    for(const k of tos){const kid=uid();try{await db.doc('kudos/'+kid).set({id:kid,kind:'cover',from:me,to:k,taskTitle:t.title,text:'',at:Date.now(),seen:false})}catch(_){}}toast(`幫 ${tos.map(nm).join('、')} 分擔了一件`)}
   else if(a==='photo'){photoTask=id;$('photoIn').value='';$('photoIn').click()}
   else if(a==='prog'){progTask=id;$('progT').textContent=`更新進度：${t.title}`;$('pText').value='';$('progD').showModal()}
   else if(a==='kok'){try{await db.doc('kudos/'+id).update({seen:true})}catch(_){}}
@@ -1437,7 +1447,7 @@ $('dcfrm').addEventListener('submit',async e=>{e.preventDefault();const t=T(decI
 $('aCancel').onclick=()=>$('askD').close();
 
 /* ---------- 感謝、進度、照片 ---------- */
-const QUICK=['謝謝你的幫忙！','你今天超棒！','辛苦了，愛你','有你真好','下次換我來'];
+const QUICK=['有你分擔，輕鬆多了！','謝謝你的幫忙！','你今天超棒！','辛苦了，愛你','有你真好','下次換我來'];
 function openKudos(to,text){kudoTo=to;$('kudT').textContent=`送感謝給 ${nm(to)}`;$('kMsg').value=text||'';
   $('kQuick').innerHTML=QUICK.map(q=>`<button type="button" class="sm" data-q="${esc(q)}">${esc(q)}</button>`).join('');$('kudD').showModal()}
 $('kQuick').addEventListener('click',e=>{const q=e.target.dataset.q;if(q)$('kMsg').value=($('kMsg').value?$('kMsg').value+' ':'')+q});
@@ -1754,7 +1764,7 @@ const roleOpts=v=>Object.entries(ROLE).map(([r,l])=>`<option value="${r}" ${r===
 const fb=(act,k,label,style='')=>`<button type="button" class="sm" data-f="${act}" data-k="${esc(k)}" ${style}>${label}</button>`;
 const BADS='style="color:var(--bad)"';
 const siteUrl=`${location.origin}/?openExternalBrowser=1`; // 參數讓 LINE 改用外部瀏覽器，Google 不允許在 LINE 裡登入
-function mailText(k,email){return `嗨 ${members[k].name}，\n\n${members[me].name} 邀請你加入 Choresify 的家庭「${fam.name}」，一起分工家務、安排行事曆。\n\n請在 7 天內打開下面的網址，用 ${email} 這個 Google 帳號登入，就會看到邀請：\n${siteUrl}`}
+function mailText(k,email){return `嗨 ${members[k].name}，\n\n${members[me].name} 邀請你加入 Choresify 的家庭「${fam.name}」，一起分擔家務、安排行事曆。家事分著做，每個人都輕一點。\n\n請在 7 天內打開下面的網址，用 ${email} 這個 Google 帳號登入，就會看到邀請：\n${siteUrl}`}
 function linkBox(){const L=famLink;if(!L)return '';const q=encodeURIComponent,sub=`邀請你加入「${fam.name}」`,A='class="fbtn" target="_blank" rel="noopener"';
   return `<div class="reqc" style="margin:0 0 10px"><b>${esc(L.title)}</b><p class="note">${esc(L.note)}</p>${L.email?`<div class="acts"><a ${A} href="https://mail.google.com/mail/?view=cm&fs=1&to=${q(L.email)}&su=${q(sub)}&body=${q(L.text)}">用 Gmail 寄邀請信</a><a class="fbtn" href="mailto:${q(L.email)}?subject=${q(sub)}&body=${q(L.text)}">用其他郵件 App</a>${fb('copy','','複製邀請內容')}${navigator.share?fb('send','','用其他方式傳'):''}</div>`:`<input readonly id="famUrl" value="${esc(L.text)}" aria-label="連結"><div class="acts" style="margin-top:8px">${fb('copy','','複製連結')}${navigator.share?fb('send','','傳送'):''}</div>`}</div>`}
 function formBox(){const F=famForm;if(!F)return '';

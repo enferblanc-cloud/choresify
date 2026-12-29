@@ -3,7 +3,7 @@ import { BOX, ICONS, MARK, people, star, THEME, tick, WORD } from './logo.js';
 import { esc, FONT } from './pages.js';
 
 const TITLE = 'Choresify 家務分工｜全家人一起分擔家事';
-const DESC = '和家人一起分配家務的網頁。誰負責、做完沒、還差哪些，打開手機就看得到。用 Google 帳號登入，每個家庭的資料各自獨立。';
+const DESC = '一起分擔，家就輕一點。和家人分配家務的網頁：誰負責、做完沒、還差哪些，打開手機就看得到。用 Google 帳號登入，每個家庭的資料各自獨立。';
 
 /* 顏色來自品牌設計圖：陶土橘、鼠尾草綠、奶油黃、深藍灰，底色是暖米白。登入後的畫面也用同一組。 */
 const { coral: C, sage: G, butter: Y, navy: N } = THEME;
@@ -29,7 +29,7 @@ a{color:inherit}img{display:block;max-width:100%;height:auto}[hidden]{display:no
 
 .hero{padding:28px 0 72px}
 .hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:48px;align-items:center}
-.lead{font-size:20px;margin:22px 0 30px;max-width:25em}.cta{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center}.cta .more{padding:12px 0;text-underline-offset:5px}
+.motto{font-family:Huninn,system-ui,sans-serif;font-size:clamp(22px,2.6vw,30px);line-height:1.3;margin-top:18px;color:light-dark(#a8462a,#f2cc8f)}.lead{font-size:20px;margin:14px 0 30px;max-width:25em}.cta{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center}.cta .more{padding:12px 0;text-underline-offset:5px}
 .fine{font-size:15px;color:var(--soft);margin-top:18px}
 .play{display:grid;justify-items:center;gap:26px}.duo{width:100%;max-width:min(520px,max(320px,62vh));display:block;overflow:visible}
 .duo .l{animation:l .9s cubic-bezier(.3,1.3,.5,1) backwards}.duo .r{animation:r .9s cubic-bezier(.3,1.3,.5,1) backwards}
@@ -61,7 +61,7 @@ a{color:inherit}img{display:block;max-width:100%;height:auto}[hidden]{display:no
 .faq summary{cursor:pointer;padding:18px 40px 18px 0;font-size:20px;line-height:1.4;list-style:none;position:relative}.faq summary::-webkit-details-marker{display:none}
 .faq summary::after{content:"";position:absolute;right:8px;top:24px;width:10px;height:10px;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(45deg);transition:transform .2s}.faq details[open] summary::after{transform:translateY(6px) rotate(225deg)}
 .faq details p{padding:0 40px 20px 0}
-.last{padding:0 0 88px}.last .in>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:52px;align-items:center;justify-content:center;max-width:860px;margin:auto}.last .tile{width:230px;height:230px;display:block;border-radius:52px;box-shadow:0 12px 30px var(--shade)}.last h2{margin-bottom:26px}
+.last{padding:0 0 88px}.last .in>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:52px;align-items:center;justify-content:center;max-width:860px;margin:auto}.last .tile{width:230px;height:230px;display:block;border-radius:52px;box-shadow:0 12px 30px var(--shade)}.last h2{margin-bottom:8px}.last .motto{margin:0 0 26px}footer .motto{color:#f2cc8f;font-size:20px;margin:0 0 4px}
 
 footer{background:light-dark(${N},#2a2d52);color:#fff;padding:60px 0 32px}footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px}
 footer .brand{color:#fff;margin-bottom:12px}footer p{color:#ffffffd9;font-size:16px;max-width:22em}footer h2{font-size:17px;margin:12px 0 6px}
@@ -89,9 +89,9 @@ const RAISE = `<svg viewBox="${BOX}" aria-hidden="true"><path fill="${C}" d="M28
 const DONE = `<svg viewBox="${BOX}" aria-hidden="true"><g opacity=".45">${people(C, 'light-dark(#a9abb8,#8d90ab)')}</g>${tick(Y)}</svg>`;
 const HOME = `<svg viewBox="0 0 220 182" aria-hidden="true"><path fill="${C}" d="M158 22h20a4 4 0 0 1 4 4v50h-28V26a4 4 0 0 1 4-4z"/><path fill="${Y}" d="M110 32L186 98V172a8 8 0 0 1-8 8H42a8 8 0 0 1-8-8V98z"/><path fill="none" stroke="${C}" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" d="M18 96L110 15l92 81"/><path fill="${C}" stroke="#fff" stroke-width="9" stroke-linejoin="round" d="M110 160C82 138 68 122 68 103C68 88 79 78 91 78C100 78 107 83 110 90C113 83 120 78 129 78C141 78 152 88 152 103C152 122 138 138 110 160Z"/></svg>`;
 const STORY = [
-  ['#share', RAISE, '雙人撐起一個家', '每件家務都有負責的人，也可以認領、轉交或請人幫忙。'],
-  ['#effort', DONE, '完成的喜悅', '做完打個勾。誰付出了多少都有紀錄，還能送出一句謝謝。'],
-  ['#care', HOME, '家的溫暖', '孩子、寵物和重要的日子，一家人的生活都記在一起。'],
+  ['#share', RAISE, '雙人撐起一個家', '每件家務都有負責的人，忙不過來可以轉交，不用一個人扛。'],
+  ['#effort', DONE, '完成的喜悅', '做完打個勾。誰付出了多少都看得見，還能送出一句謝謝。'],
+  ['#care', HOME, '家的溫暖', '孩子、寵物和重要的日子都記在一起，不用全靠一個人記。'],
 ];
 
 const shot = (n, alt) => `<figure><img src="/public/shot-${n}.webp" width="640" height="1385" loading="lazy" decoding="async" alt="${alt}"></figure>`;
@@ -108,7 +108,7 @@ let tick=0;const spy=()=>{tick=0;let cur=null;for(const s of secs)if(s.getBoundi
 if(secs.length){addEventListener('scroll',()=>{tick=tick||requestAnimationFrame(spy)},{passive:true});spy()}
 const pill=$('pill');
 if(pill){const duo=$('duo'),b=$('put'),msg=$('msg'),jobs=['倒垃圾','摺衣服','餵貓','洗碗'];let n=-1;
-  b.onclick=()=>{const open=!pill.classList.contains('open');if(open)n=(n+1)%jobs.length;pill.classList.toggle('open',open);duo.classList.toggle('open',open);msg.textContent=open?'還差一件：'+jobs[n]:'爸爸、媽媽一起完成了！';b.textContent=open?'打卡':'再來一件'};b.hidden=false}`;
+  b.onclick=()=>{const open=!pill.classList.contains('open');if(open)n=(n+1)%jobs.length;pill.classList.toggle('open',open);duo.classList.toggle('open',open);msg.textContent=open?'還差一件：'+jobs[n]:'一起做，真輕鬆！';b.textContent=open?'打卡':'再來一件'};b.hidden=false}`;
 
 const brand = home => `<a class="brand" href="${home}" aria-label="Choresify 首頁">${MARK}${WORD}</a>`;
 
@@ -122,7 +122,7 @@ ${ICONS}${ld}<style nonce="${nonce}">${STYLE}</style></head><body>
 <a class="skip" href="#main">跳到主要內容</a>
 <header class="top"><div class="in">${brand(home)}<button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="nav">選單</button><nav id="nav" aria-label="網站導覽"><a href="${at}#features">功能</a><a href="${at}#start">開始使用</a><a href="${at}#privacy">隱私</a><a href="${at}#faq">常見問題</a></nav>${enter}</div></header>
 <main id="main">${body}</main>
-<footer><div class="in"><div class="cols"><div>${brand(home)}<p>一家人的家務與生活記錄。</p></div>
+<footer><div class="in"><div class="cols"><div>${brand(home)}<p class="motto" lang="en">Together feels lighter.</p><p>一家人的家務與生活記錄。</p></div>
 <div><h2>認識 Choresify</h2><ul><li><a href="${at}#features">功能</a></li><li><a href="${at}#start">開始使用</a></li><li><a href="${at}#faq">常見問題</a></li></ul></div>
 <div><h2>帳號</h2><ul><li>${o.signedIn ? '<a href="/">打開 Choresify</a>' : '<a href="/login">登入</a>'}</li><li><a href="${at}#invite">收到邀請</a></li><li><a href="/privacy">隱私說明</a></li></ul></div>
 ${o.contact ? `<div><h2>聯絡我們</h2><ul><li><a href="mailto:${esc(o.contact)}">${esc(o.contact)}</a></li></ul></div>` : ''}</div><small>© ${new Date().getFullYear()} Choresify</small></div></footer>
@@ -134,11 +134,11 @@ ${o.contact ? `<div><h2>聯絡我們</h2><ul><li><a href="mailto:${esc(o.contact
 export function landingPage(req, o) {
   const go = `<a class="btn big" href="${o.signedIn ? '/">打開 Choresify' : '/login">開始使用'}</a>`;
   return shell(o, { title: TITLE, desc: DESC, path: '/', sections: true, home: o.signedIn ? '/welcome' : '/', body: `
-<section class="hero"><div class="in"><div><h1>家是攜手努力，<br>彼此溫柔相伴。</h1><p class="lead">Choresify 是一家人的家務與生活記錄。誰負責、做完沒、還差哪些，全家人打開手機就看得到。</p><div class="cta">${go}<a class="more" href="#features">先看看怎麼用</a></div><p class="fine">不用下載 App，用瀏覽器就能打開。</p></div>
-<div class="play">${DUO}<div class="pill card" id="pill">${BADGES}<span id="msg" aria-live="polite">爸爸、媽媽一起完成了！</span><button class="btn" id="put" type="button" hidden>再來一件</button></div></div></div></section>
-<section class="story" id="features"><div class="in"><div class="card"><h2>從你最在意的開始看</h2><ul>${STORY.map(([to, art, t, d]) => `<li><a href="${to}">${art}<h3>${t}</h3><span>${d}</span></a></li>`).join('')}</ul><p class="asked">收到家人的邀請？<a href="#invite">看看怎麼加入</a></p></div></div></section>
-<section class="feat f1" id="share"><div class="in"><div class="card"><div class="txt"><h2>打開就知道，<wbr>今天輪到自己<wbr>做什麼</h2><p>「今天」只放今天要做的事。做完點一下，全家人的畫面會一起更新。</p><dl><div><dt>重複的家務設定一次就好</dt><dd>每天、每週幾次、每隔幾天，或固定星期幾都可以。</dd></div><div><dt>沒人負責的，看得見也認領得到</dt><dd>按「我來」就是你的，也可以幾個人一起分。</dd></div><div><dt>今天忙不過來，可以轉給別人</dt><dd>附上一句說明，對方可以接受，也可以說明原因拒絕。</dd></div></dl></div><div class="shots">${shot('today', '「今天」畫面：全家的進度、特別任務，以及餵貓、洗碗等今天要做的家務')}${shot('chores', '「家務」畫面：每件家務、負責的人和還差幾次')}</div></div></div></section>
-<section class="feat f2 flip" id="effort"><div class="in"><div class="card"><div class="txt"><h2>誰做了多少，不用再靠印象</h2><p>每次完成都會留下紀錄。多一點少一點沒關係，重點是每件事都有人放在心上。</p><dl><div><dt>每個人的付出一目了然</dt><dd>本週、本月完成幾次，幫別人做了幾次，都有數字。</dd></div><div><dt>說謝謝，也請人幫忙</dt><dd>看到家人做完，送一句感謝；快忘記的事，輕輕提醒一下。</dd></div></dl></div><div class="shots">${shot('stats', '「績效」畫面：每位家人本週和本月完成的次數、收到的感謝')}</div></div></div></section>
+<section class="hero"><div class="in"><div><h1>家是攜手努力，<br>彼此溫柔相伴。</h1><p class="motto" lang="en">Together feels lighter.</p><p class="lead">家事分著做，每個人都輕一點。誰負責、做完沒、還差哪些，全家人打開手機就看得到。</p><div class="cta">${go}<a class="more" href="#features">先看看怎麼用</a></div><p class="fine">不用下載 App，用瀏覽器就能打開。</p></div>
+<div class="play">${DUO}<div class="pill card" id="pill">${BADGES}<span id="msg" aria-live="polite">一起做，真輕鬆！</span><button class="btn" id="put" type="button" hidden>再來一件</button></div></div></div></section>
+<section class="story" id="features"><div class="in"><div class="card"><h2>一起做，<wbr>輕在這三個地方</h2><ul>${STORY.map(([to, art, t, d]) => `<li><a href="${to}">${art}<h3>${t}</h3><span>${d}</span></a></li>`).join('')}</ul><p class="asked">收到家人的邀請？<a href="#invite">看看怎麼加入</a></p></div></div></section>
+<section class="feat f1" id="share"><div class="in"><div class="card"><div class="txt"><h2>打開就知道，<wbr>今天輪到自己<wbr>做什麼</h2><p>「今天」只放今天要做的事。做完點一下，全家人的畫面會一起更新。</p><dl><div><dt>重複的家務設定一次就好</dt><dd>每天、每週幾次、每隔幾天，或固定星期幾都可以。</dd></div><div><dt>沒人負責的，看得見也認領得到</dt><dd>按「我來」就能分擔一件，也可以幾個人一起做。</dd></div><div><dt>今天忙不過來，可以轉給別人</dt><dd>附上一句說明，對方可以接受，也可以說明原因拒絕。</dd></div></dl></div><div class="shots">${shot('today', '「今天」畫面：全家的進度、特別任務，以及餵貓、洗碗等今天要做的家務')}${shot('chores', '「家務」畫面：每件家務、負責的人和還差幾次')}</div></div></div></section>
+<section class="feat f2 flip" id="effort"><div class="in"><div class="card"><div class="txt"><h2>誰做了多少，不用再靠印象</h2><p>每次完成都會留下紀錄。多一點少一點沒關係，付出被看見，做起來就輕一點。</p><dl><div><dt>每個人的付出一目了然</dt><dd>本週、本月完成幾次，幫別人做了幾次，都有數字。</dd></div><div><dt>說謝謝，也請人幫忙</dt><dd>看到家人做完，送一句感謝；快忘記的事，輕輕提醒一下。</dd></div></dl></div><div class="shots">${shot('stats', '「績效」畫面：每位家人本週和本月完成的次數、收到的感謝')}</div></div></div></section>
 <section class="feat f3" id="care"><div class="in"><div class="card"><div class="txt"><h2>孩子、寵物和<wbr>重要的日子，<wbr>也放在一起</h2><p>誰接手照顧，都看得到上一個人記下的狀況。</p><dl><div><dt>孩子的一天</dt><dd>心情、吃飯、睡覺、健康和學校的事。只有大人看得到健康紀錄。</dd></div><div><dt>寵物照護</dt><dd>飲食、喝水、大小便，有異常會標出來。</dd></div><div><dt>特別任務與行事曆</dt><dd>打疫苗、接機、親師座談，指定日期和負責的人，到時會在畫面上提醒。</dd></div></dl></div><div class="shots">${shot('kids', '「小朋友」畫面：孩子今天的心情、吃飯、睡覺和健康')}${shot('cal', '「行事曆」畫面：每天完成幾件家務，以及特別任務的日期')}</div></div></div></section>
 <section class="start" id="start"><div class="in"><h2>三步，把家搬進來</h2><ol><li><h3>登入</h3><p>用你現有的 Google 帳號，不用另外記一組密碼。</p></li><li><h3>替你的家取個名字</h3><p>建立家庭的人就是管理員，再挑幾件常做的家務。</p></li><li><h3>邀請家人</h3><p>輸入家人的 Email，用你的信箱把邀請寄出去，對方登入就能加入。</p></li></ol>
 <div class="invite card" id="invite"><h3>你是收到邀請的家人？</h3><p>請用<b>收到邀請的那個 Email</b> 登入，畫面上會出現家人的家庭，按「加入這個家庭」就完成了。邀請 7 天內有效，過期請家人再邀請一次。</p></div></div></section>
@@ -149,7 +149,7 @@ export function landingPage(req, o) {
 <details><summary>一個家庭可以有幾個人？</summary><p>最多 6 位成員。一個帳號只屬於一個家庭。</p></details>
 <details><summary>為什麼在 LINE 裡面點連結<wbr>沒辦法登入？</summary><p>Google 不允許在 LINE、Facebook、Instagram 的內建瀏覽器登入。請用選單改成在 Safari 或 Chrome 打開。</p></details>
 <details><summary>不想用了，怎麼刪除資料？</summary><p>點右上角自己的名字，可以離開家庭；管理員可以刪除整個家庭和裡面的所有資料。</p></details></div></div></section>
-<section class="last"><div class="in"><div>${TILE}<div><h2>今天的家事，<wbr>一起完成</h2>${go}</div></div></div></section>` });
+<section class="last"><div class="in"><div>${TILE}<div><h2>一起分擔，<wbr>家就輕一點</h2><p class="motto" lang="en">Together feels lighter.</p>${go}</div></div></div></section>` });
 }
 
 export const privacyPage = (req, o) => shell(o, { title: '隱私說明｜Choresify', desc: 'Choresify 保存哪些資料、誰看得到，以及怎麼匯出或刪除。', path: '/privacy', home: o.signedIn ? '/welcome' : '/', body: `<article class="doc"><h1>隱私說明</h1><p>Choresify 是給家人分配家務的網頁。這一頁說明我們保存什麼、誰看得到，以及怎麼刪除。</p>

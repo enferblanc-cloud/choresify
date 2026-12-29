@@ -24,7 +24,7 @@ function page(body, script = '', status = 200) {
   });
 }
 
-export const loginPage = (req, msg = '', status = 200) => page(`<p>和家人一起分工、安排行事曆，看見彼此的付出。每個家庭有自己的空間，只有成員看得到。</p>${GOOGLE}${inapp(req)}${msg ? `<p class="err" role="alert">${msg}</p>` : ''}${PRIVACY}<p class="soft">收到邀請？請用收到邀請的那個 Email 登入。</p><p class="soft"><a href="/">回首頁</a></p>`, '', status);
+export const loginPage = (req, msg = '', status = 200) => page(`<p>一起分擔，家就輕一點。和家人分工、安排行事曆，看見彼此的付出。每個家庭有自己的空間，只有成員看得到。</p>${GOOGLE}${inapp(req)}${msg ? `<p class="err" role="alert">${msg}</p>` : ''}${PRIVACY}<p class="soft">收到邀請？請用收到邀請的那個 Email 登入。</p><p class="soft"><a href="/">回首頁</a></p>`, '', status);
 
 const SCRIPT = `
 const $=i=>document.getElementById(i);
@@ -35,7 +35,7 @@ async function join(data){$('err').textContent='';busy(true);const r=await post(
 // 登入後還沒有家庭：接受邀請，或建立自己的家庭
 const welcomePage = (user, invites) => page(`
 ${invites.map(i => `<form class="join" data-house="${esc(i.house)}"><p>你受邀加入「<b>${esc(i.name)}</b>」。</p><label>你的名稱<input name="name" maxlength="20" autocomplete="off" required value="${esc(user.name)}"></label><button>加入這個家庭</button></form>`).join('<hr>')}
-${invites.length ? '<details><summary>或建立新的家庭</summary>' : '<p>歡迎！先建立你的家庭，再邀請家人一起加入。</p>'}
+${invites.length ? '<details><summary>或建立新的家庭</summary>' : '<p>歡迎！先建立你的家庭，再邀請家人加入。一起分擔，家就輕一點。</p>'}
 <form id="newF"><label>家庭名稱<input name="houseName" maxlength="30" autocomplete="off" required placeholder="例如：快樂小窩"></label><label>你的名稱<input name="name" maxlength="20" autocomplete="off" required value="${esc(user.name)}"></label><button>建立家庭</button></form>
 ${invites.length ? '</details>' : ''}
 <p class="err" id="err" role="alert"></p>

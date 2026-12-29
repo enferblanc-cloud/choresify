@@ -10,7 +10,7 @@ const STYLE = `
 :root{color-scheme:light dark;--bg:light-dark(#fff,#24376b);--ink:light-dark(#1a365b,#f4f7ff);--soft:light-dark(#47607f,#cdd9f7);--line:light-dark(#d5deea,#4a62a3);--sky:light-dark(#d3e2ff,#35509a);--navy:#1a365b;--foot:light-dark(#1a365b,#182751);--link:light-dark(#2458b8,#bcd2ff)}
 *{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,nav,.btn,.go,summary,.route b,.house text{font-family:Huninn,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+h1,h2,h3,nav,.btn,.go,summary,.route b,.who{font-family:Huninn,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
 h1,h2,h3,.route b,summary{word-break:keep-all;overflow-wrap:anywhere}h1,h2,h3{line-height:1.2;margin:0;text-wrap:balance}h1{font-size:clamp(44px,7.2vw,84px);line-height:1.08}h2{font-size:clamp(30px,4.2vw,48px)}h3{font-size:22px}p{margin:0;text-wrap:pretty}
 a{color:inherit}img{display:block;max-width:100%;height:auto}[hidden]{display:none!important}
 :focus-visible{outline:3px solid light-dark(#1a365b,#ffd98a);outline-offset:3px;border-radius:6px}.band :focus-visible{outline-color:#1a365b}footer :focus-visible{outline-color:#ffd98a}
@@ -24,19 +24,21 @@ a{color:inherit}img{display:block;max-width:100%;height:auto}[hidden]{display:no
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto;text-decoration:none;color:var(--ink);min-height:48px}.brand .mark{width:43px;height:40px}.brand .word{width:131px;height:30px;margin-top:5px}
 .top nav{display:flex;gap:2px}.top nav a{padding:10px 14px;text-decoration:none;border-radius:12px;min-height:44px}.top nav a:hover{text-decoration:underline;text-underline-offset:5px}
 .top nav a[aria-current]{background:light-dark(#fff,#24376b)}
-.top .btn{min-height:44px}.menu{display:none}
+.top .btn{min-height:44px}.btn,.menu{white-space:nowrap}.menu{display:none}
 
 .hero{position:relative;background:var(--sky);padding:32px 0 92px;margin-bottom:12px}
 .hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
 .lead{font-size:20px;margin:24px 0 32px;max-width:27em}.cta{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center}.cta .more{padding:12px 0;text-underline-offset:5px}
 .fine{font-size:15px;color:var(--soft);margin-top:18px}.err{margin-top:16px;font-weight:600;color:light-dark(#a3202f,#ffd0cb)}
-.play{text-align:center}.house{width:100%;max-width:480px;margin:auto;display:block;overflow:visible}
-.house text{text-anchor:middle;fill:#0f2340;font-size:23px}.house .by{font-size:15px}
+.play{text-align:center}.house{width:100%;max-width:min(470px,max(320px,56vh));margin:auto;display:block;overflow:visible}
+.house .ico{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .house g{transform-box:view-box;transition:transform .55s cubic-bezier(.3,1.5,.5,1)}
 .house .blue{animation:b .9s cubic-bezier(.3,1.3,.5,1) backwards}.house .red{animation:r .9s .12s cubic-bezier(.3,1.3,.5,1) backwards}.house .yellow{animation:y .9s .24s cubic-bezier(.3,1.3,.5,1) backwards}
 @keyframes b{from{transform:translate(-46px,-30px) rotate(-7deg)}}@keyframes r{from{transform:translate(46px,-30px) rotate(6deg)}}@keyframes y{from{transform:translate(-46px,34px) rotate(5deg)}}
-.house .teal.off{transform:translate(30px,26px) rotate(5deg)}.play.live .teal{cursor:pointer}
-.play p{min-height:28px;margin:clamp(44px,5.6vw,72px) 0 12px}button.btn{border:0;cursor:pointer}
+.house .teal{transform-origin:255px 264px}.house .teal.off{transform:translate(38px,42px) rotate(3deg)}.play.live .teal{cursor:pointer}
+.who{list-style:none;margin:16px auto 0;padding:0;max-width:470px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;line-height:1.35}.who b{display:block;font-weight:400;font-size:19px}.who span{font-size:15px;color:var(--soft)}
+.who li::before{content:"";display:block;height:6px;border-radius:6px;background:var(--p);margin-bottom:8px}.who .blue{--p:#4d86e7}.who .red{--p:#ec6d56}.who .yellow{--p:#f5b144}.who .teal{--p:#34c2b6}.who li.open::before{border-radius:0;background:repeating-linear-gradient(90deg,var(--soft) 0 9px,transparent 9px 15px)}
+.play p{min-height:28px;margin:18px 0 10px}button.btn{border:0;cursor:pointer}
 
 .knob{position:absolute;top:calc(100% - 7px);width:188px;height:112px;z-index:2;pointer-events:none;right:12%}
 .knob .gap{fill:none;stroke:var(--bg);stroke-width:12}
@@ -76,18 +78,24 @@ footer ul{list-style:none;margin:0;padding:0}footer li a{display:inline-flex;ali
 .menu{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:0;background:none;color:inherit;font:17px Huninn,"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;cursor:pointer;border-radius:12px}
 .hero{padding-top:16px}.hero .in,.band .in,.privacy .in,.faq .in,.invite{grid-template-columns:minmax(0,1fr)}.band.flip .txt{order:0}
 .routes ul{grid-template-columns:repeat(2,minmax(0,1fr))}.start ol{grid-template-columns:minmax(0,1fr)}footer .cols{grid-template-columns:repeat(2,minmax(0,1fr))}footer .cols>div:first-child{grid-column:1/-1}.house{max-width:420px}}
-@media(max-width:600px){.brand{gap:8px}.brand .mark{width:36px;height:34px}.brand .word{width:105px;height:24px}.top .in{padding-inline:16px}.top .btn{padding:0 16px}.lead{font-size:18px;margin:18px 0 24px}.cta .go{width:100%}.hero{padding-bottom:72px}.play{padding-inline:14px}
+@media(max-width:600px){.brand{gap:8px}.menu{padding:0 8px}.brand .mark{width:36px;height:34px}.brand .word{width:105px;height:24px}.top .in{padding-inline:16px}.top .btn{padding:0 16px}.lead{font-size:18px;margin:18px 0 24px}.cta .go{width:100%}.hero{padding-bottom:72px}.play{padding-inline:14px}
 .knob{width:132px;height:79px}.routes{padding:92px 0 64px}.routes ul{gap:28px 20px}.band{padding:84px 0 72px}.band .in{gap:40px}.shots{gap:12px}.shots img{border-width:5px;border-radius:20px}.shots figure+figure{margin-top:32px}.start{padding:100px 0 72px}.privacy,.faq{padding:64px 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}`;
 
 const knob = c => `<svg class="knob" viewBox="197 180 112 67" aria-hidden="true"><path class="gap" d="M231.2 184C236.2 184 239.2 188 239.2 193.2C239.2 198.7 233.8 202.6 233.8 211A19.4 19.4 0 0 0 272.6 211C272.6 202.6 267.2 198.7 267.2 193.2C267.2 188 270.2 184 275.2 184"/><path fill="${c}" d="M197 180H309V184H275.2C270.2 184 267.2 188 267.2 193.2C267.2 198.7 272.6 202.6 272.6 211A19.4 19.4 0 0 1 233.8 211C233.8 202.6 239.2 198.7 239.2 193.2C239.2 188 236.2 184 231.2 184H197z"/></svg>`;
 
-// 首屏的家：每一塊是一件家務和負責的人，最後一塊等訪客自己拼上
-const LABELS = { blue: ['煮飯', '小美', 122, 88], red: ['洗碗', '小明', 277, 122], yellow: ['遛狗', '阿傑', 84, 262], teal: ['倒垃圾', '你', 258, 282] };
-const HOUSE = `<svg class="house" viewBox="0 0 360 334" role="img" aria-label="四塊拼圖拼成一個家，每一塊是一件家務和負責的人">${Object.entries(PIECES).map(([n, [c, d]]) => {
-  const [what, who, x, y] = LABELS[n];
-  return `<g class="${n}"><path fill="${c}" d="${d}"/><text x="${x}" y="${y}">${what}</text><text class="by" x="${x}" y="${y + 21}">${who}</text></g>`;
-}).join('')}</svg>`;
+// 首屏的家：每一塊是一件家務，負責的人列在圖下方，最後一塊等訪客自己拼上。
+// viewBox 比標誌大一圈，拆開的那一塊才不會蓋到下面的字
+const CHORES = {
+  blue: ['煮飯', '小美', 122, 90, 'M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 10h20M9 6.5c0-1.5 1-1.5 1-3M14 6.5c0-1.5 1-1.5 1-3'],
+  red: ['洗碗', '小明', 278, 126, 'M3 11h18a9 9 0 0 1-18 0zM9 20h6M8 7.5h.01M12.5 5h.01M16 7.5h.01'],
+  yellow: ['遛狗', '阿傑', 85, 264, 'M7 6h10l2 4v5a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6v-5zM7 6L3 9l2 5M17 6l4 3-2 5M10 12.5h.01M14 12.5h.01M11 17h2'],
+  teal: ['倒垃圾', '你', 258, 284, 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6'],
+};
+const HOUSE = `<svg class="house" viewBox="-6 0 372 382" role="img" aria-label="四塊拼圖拼成一個家，每一塊是一件家務">${Object.entries(PIECES).map(([n, [c, d]]) => {
+  const [, , x, y, i] = CHORES[n];
+  return `<g class="${n}"><path fill="${c}" d="${d}"/><path class="ico" transform="translate(${x - 30} ${y - 30}) scale(2.5)" d="${i}"/></g>`;
+}).join('')}</svg><ul class="who">${Object.entries(CHORES).map(([n, [what, who]]) => `<li class="${n}"><b>${what}</b><span>${who}</span></li>`).join('')}</ul>`;
 
 const icon = (bg, d) => `<svg viewBox="0 0 58 58" aria-hidden="true"><rect width="58" height="58" rx="17" fill="${bg}"/><path d="${d}" transform="translate(13 13) scale(1.34)" fill="none" stroke="#0f2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ROUTES = [
@@ -110,8 +118,8 @@ const links=[...nav.querySelectorAll('a')],secs=links.map(a=>document.querySelec
 let tick=0;const spy=()=>{tick=0;let cur=null;for(const s of secs)if(s.getBoundingClientRect().top<innerHeight*.4)cur=s.id;for(const a of links)a.hash==='#'+cur?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')};
 if(secs.length){addEventListener('scroll',()=>{tick=tick||requestAnimationFrame(spy)},{passive:true});spy()}
 const play=$('play');
-if(play){const piece=play.querySelector('.teal'),by=piece.querySelector('.by'),b=$('put'),msg=$('msg');
-  const set=done=>{piece.classList.toggle('off',!done);by.textContent=done?'你':'還沒有人';b.textContent=done?'再拆開一次':'我來倒垃圾';msg.textContent=done?'拼好了，今天的家事都有人負責。':'還差一塊，誰來倒垃圾？'};
+if(play){const piece=play.querySelector('.house .teal'),row=play.querySelector('.who .teal'),by=row.querySelector('span'),b=$('put'),msg=$('msg');
+  const set=done=>{piece.classList.toggle('off',!done);row.classList.toggle('open',!done);by.textContent=done?'你':'還沒有人';b.textContent=done?'再拆開一次':'我來倒垃圾';msg.textContent=done?'拼好了，今天的家事都有人負責。':'還差一塊，誰來倒垃圾？'};
   const flip=()=>set(piece.classList.contains('off'));b.onclick=piece.onclick=flip;play.classList.add('live');b.hidden=false;set(false)}`;
 
 const brand = home => `<a class="brand" href="${home}" aria-label="Choresify 首頁">${MARK}${WORD}</a>`;

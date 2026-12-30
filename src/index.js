@@ -182,7 +182,7 @@ async function handle(req, env) {
 
   if (path.startsWith('/api/admin/')) {
     if (!admin) return bad('只有管理員可以這樣做。', 403);
-    if (path === '/api/admin/export') return json({ choresify: 1, docs: await house.exportFor(me) }, { headers: { 'Content-Disposition': 'attachment; filename="choresify-backup.json"', 'Cache-Control': 'no-store' } });
+    if (path === '/api/admin/export') return json({ choresify: 1, docs: await house.exportFor(me) }, { headers: { 'Content-Disposition': 'attachment; filename="gaalok-backup.json"', 'Cache-Control': 'no-store' } });
     if (!post) return text('Not found', 404);
     if (path === '/api/admin/import' && +(req.headers.get('Content-Length') || 0) > MAX_IMPORT) return bad('檔案太大。', 413);
     const b = await body(), k = String(b.k || '');

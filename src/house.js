@@ -19,6 +19,7 @@ export class House extends DurableObject {
   setup() {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS docs (col TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (col, id));
       CREATE TABLE IF NOT EXISTS photos (id TEXT PRIMARY KEY, type TEXT NOT NULL, data BLOB NOT NULL, at INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS pin (id INTEGER PRIMARY KEY CHECK (id = 1), salt TEXT NOT NULL, hash TEXT NOT NULL, fails INTEGER NOT NULL, until INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS counts (day TEXT NOT NULL, k TEXT NOT NULL, what TEXT NOT NULL, house TEXT NOT NULL, n INTEGER NOT NULL, at INTEGER NOT NULL, dirty INTEGER NOT NULL, PRIMARY KEY (day, k, what)) WITHOUT ROWID;
       DROP TABLE IF EXISTS tries;`); // 舊版把登入的 IP 存在 tries
   }
@@ -117,6 +118,29 @@ export class House extends DurableObject {
         this.sql.exec("DELETE FROM docs WHERE col = 'stars' AND id = ?", s.id);
       }
     });
+  }
+
+  /* ---------- 離開小朋友模式的大人密碼：全家一組。只存加鹽的雜湊，不放在 docs，所以不會同步到瀏覽器，也不會匯出 ---------- */
+  async pinHash(pin, salt) {
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: 100_000 }, key, 256);
+    return [...new Uint8Array(bits)].map(x => x.toString(16).padStart(2, '0')).join('');
+  }
+  async setPin(pin) {
+    const salt = crypto.randomUUID(), hash = await this.pinHash(pin, salt), data = { set: true };
+    this.sql.exec('INSERT OR REPLACE INTO pin VALUES (1, ?, ?, 0, 0)', salt, hash);
+    this.put('meta', 'lock', data);
+    this.tell({ t: 'set', col: 'meta', id: 'lock', data }, data);
+  }
+  async checkPin(pin) { // 連錯 5 次要等 5 分鐘。先記一次錯再比對，同時送很多次也擋得住
+    const p = this.sql.exec('SELECT * FROM pin').toArray()[0], now = Date.now();
+    if (!p) return { error: '還沒有設定大人密碼。' };
+    if (p.until > now) return { error: `錯太多次了，請等 ${Math.ceil((p.until - now) / 60e3)} 分鐘再試。` };
+    const fails = p.fails + 1, lock = fails >= 5;
+    this.sql.exec('UPDATE pin SET fails = ?, until = ?', lock ? 0 : fails, lock ? now + 5 * 60e3 : 0);
+    if (await this.pinHash(pin, p.salt) !== p.hash) return { error: lock ? '錯太多次了，請等 5 分鐘再試。' : '密碼不對，再試一次。' };
+    this.sql.exec('UPDATE pin SET fails = 0, until = 0 WHERE salt = ?', p.salt);
+    return { ok: true };
   }
 
   /* ---------- 匯出與匯入 ---------- */

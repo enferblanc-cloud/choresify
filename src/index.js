@@ -156,6 +156,17 @@ async function handle(req, env) {
       ...(await operator() ? { usage: true } : {}),
     });
   }
+  if (path === '/api/pin' && post) { // 設定或更改離開小朋友模式的密碼
+    if (who.role === 'child') return bad('請大人設定密碼。', 403);
+    const pin = (await body()).pin;
+    if (typeof pin !== 'string' || !/^\d{4,8}$/.test(pin)) return bad('密碼請用 4 到 8 個數字。');
+    await house.setPin(pin);
+    return json({ ok: true });
+  }
+  if (path === '/api/pin/check' && post) {
+    const r = await house.checkPin(String((await body()).pin || '').slice(0, 20));
+    return r.error ? bad(r.error) : json(r);
+  }
   if (path === '/api/session/end' && post) {
     const sid = String((await body()).sid || '');
     await accounts.signOut(who.uid, sid);

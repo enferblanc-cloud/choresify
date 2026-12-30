@@ -144,9 +144,9 @@ details summary{cursor:pointer;color:var(--soft);padding:10px 0;min-height:44px}
 .km-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:12px}.km-g button{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:172px;padding:16px 8px 12px;background:var(--card);border-radius:28px;box-shadow:0 6px 20px var(--shade)}.km-g button:active{transform:scale(.97)}.km-g .ic,#kqB .ic{width:76px;height:76px;border-radius:50%;display:grid;place-items:center}.km-g .ic .svg,#kqB .ic .svg{width:44px;height:44px}.km-g b{font-size:23px;line-height:1.25;overflow-wrap:anywhere}.km-g .sts{margin:auto 0 0;min-height:27px}
 .km-l .ic{width:56px;height:56px;border-radius:50%;flex:none;display:grid;place-items:center}.km-l .ic .svg{width:32px;height:32px}.km-l li>*{padding:12px 0}.km-p{display:block;height:12px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0 4px}.km-p i{display:block;height:100%;border-radius:9px;background:#f5b93f}.km-b{flex:none;background:var(--btn);color:var(--onbtn);border-radius:18px;padding:8px 18px;font-weight:bold}
 .km-a{display:flex;align-items:center;gap:14px;box-shadow:none;background:var(--okbg);overflow-wrap:anywhere}.km-a.no{background:var(--rose)}.km-a>.svg{width:44px;height:44px}.km-a b{display:block;font-size:26px}.em .km-w .go{min-height:60px;font-size:21px;background:transparent;border:2px solid var(--ink)}
-#kqB{text-align:center;overflow-wrap:anywhere}#kqB h2{display:block;margin:0}#kqB .sts{vertical-align:middle}#kqB .ic{margin:0 auto 10px}#kqB p{margin:8px 0}#kqB ul{text-align:start;margin:8px 0}#kqB .stx{width:36px;height:36px}#kqB input{text-align:center;margin-top:8px}
+#kqB{text-align:center;overflow-wrap:anywhere}#kqB h2{display:block;margin:0}#kqB .sts{vertical-align:middle}#kqB .ic{margin:0 auto 10px}#kqB p{margin:8px 0}#kqB ul{text-align:start;margin:8px 0}#kqB .stx{width:36px;height:36px}#kqB input{text-align:center;margin-top:12px;font-size:30px;letter-spacing:.3em}#kqB details{margin-top:12px;font-size:18px}#kqB summary{color:var(--soft)}
 /* 星星與禮物 */
-.sk-n{flex:none;font-size:18px;white-space:nowrap}.sk-n .stx{margin-inline-start:3px}.sk-q{border:3px solid var(--acc)}.sk-q .acts{margin-top:8px}.sk-x .dn,.sk-x .sk-n{color:var(--soft)}.sk-x .sk-n{text-decoration:line-through}.wb .sk-t{flex-wrap:nowrap}.wb .sk-t .dn{min-width:0;overflow-wrap:anywhere}.sk-t .dn small,.sk-x .dn small,.wb details .dn small{display:block}.sk-s{display:flex;flex:none}.sk-s button{padding:0;width:44px;background:transparent;display:grid;place-items:center}.sk-s .stx{width:28px;height:28px}.sk-g{width:100%;background:transparent;text-align:start;border-radius:0}
+.sk-n{flex:none;font-size:18px;white-space:nowrap}.sk-n .stx{margin-inline-start:3px}.sk-q{border:3px solid var(--acc)}.sk-q .acts{margin-top:8px}.sk-x .dn,.sk-x .sk-n{color:var(--soft)}.sk-x .sk-n{text-decoration:line-through}.wb .sk-t{flex-wrap:nowrap}.wb .sk-t .dn{min-width:0;overflow-wrap:anywhere}.sk-t .dn small,.sk-l .dn small{display:block}.sk-l{margin-inline-start:54px}.sk-l .dn{font-weight:normal!important}.sk-k .dn{font-size:18px}.wb .sk-l+.sk-k,.wb details+.sk-k{margin-top:10px}.sk-s{display:flex;flex:none}.sk-s button{padding:0;width:44px;background:transparent;display:grid;place-items:center}.sk-s .stx{width:28px;height:28px}.sk-g{width:100%;background:transparent;text-align:start;border-radius:0}
 /* 健康紀錄 */
 .hr-h{display:flex;align-items:center;gap:14px;margin-top:14px}.hr-h h2{display:block;margin:0;font-size:25px}.hr-h p{margin:2px 0 0;color:var(--soft)}
 .hr-in{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:96px;margin:14px 0 0;padding:14px 16px;text-align:start;background:var(--card);border:2px solid var(--ink);border-radius:22px;color:var(--soft);line-height:1.5}.hr-in .svg{margin-top:3px;color:var(--ink)}
@@ -544,7 +544,8 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
   <div id="kidBox"><label class="l">小朋友模式</label>
   <div class="ck"><label><input type="checkbox" id="sKid">這支手機只用小朋友模式</label></div>
   <p class="note" id="kidNote" style="margin:6px 0 0"></p>
-  <div id="kidWB"><label class="l" for="kidW">這支手機是誰在用</label><select id="kidW"></select></div><p class="shErr" id="kidErr" role="alert"></p></div>
+  <div id="kidWB"><label class="l" for="kidW">這支手機是誰在用</label><select id="kidW"></select></div>
+  <div id="pinB"><label class="l" for="pinI">大人密碼（4 到 8 個數字，全家共用一組）</label><input id="pinI" inputmode="numeric" autocomplete="off" maxlength="8"><p class="note" style="margin:6px 0 0">離開小朋友模式時要輸入。忘記了，任何一位大人都可以在這裡改新的。</p></div><p class="shErr" id="kidErr" role="alert"></p></div>
   <label class="l">家庭成員（每人一種顏色）</label>
   <div id="sNames"></div>
   <button type="button" id="sAdd" class="sm">＋ 新增成員</button>
@@ -621,7 +622,7 @@ const TABS=[['today','今天','house'],['chores','家務','list'],['kids','小�
 const feat=k=>members?.features?.[k]??!['kids','elders','meds'].includes(k);
 const tabsList=()=>TABS.filter(([k])=>!CARE.includes(k)||(feat(k)&&(k==='pets'||!isChild())));
 
-let skid='',kidReady=false,stars=[],gifts=[],eld='',eldReady=false,hrFor=null,hrDays=30,avatars={},careTab='kids',filt='mine',pets=[],petlog=[],kids=[],kidlog=[],elders=[],elderlog=[],meds=[],medlog=[],checks=[],shop=[],buys=[],lastEl=null,db=null,assets=null,me=null,members=null,tasks=[],msgs=[],log=[],nudges=[],kudos=[],photoTask=null,progTask=null,kudoTo=null,calMonth=today().slice(0,8)+'01',calSel=today(),tab='today',editing=null,asking=null,subs=[],loaded={m:false,t:false},notified=new Set();
+let skid='',pinSet=false,kidReady=false,stars=[],gifts=[],eld='',eldReady=false,hrFor=null,hrDays=30,avatars={},careTab='kids',filt='mine',pets=[],petlog=[],kids=[],kidlog=[],elders=[],elderlog=[],meds=[],medlog=[],checks=[],shop=[],buys=[],lastEl=null,db=null,assets=null,me=null,members=null,tasks=[],msgs=[],log=[],nudges=[],kudos=[],photoTask=null,progTask=null,kudoTo=null,calMonth=today().slice(0,8)+'01',calSel=today(),tab='today',editing=null,asking=null,subs=[],loaded={m:false,t:false},notified=new Set();
 let acct=null,prefs={}; // acct：用帳號登入時才有；在 claude.ai 上是 null
 const isAdmin=()=>!acct||acct.role==='admin',isChild=()=>acct?.role==='child',pics=()=>assets&&feat('photos');
 try{me=localStorage.getItem('chores.me');eld=localStorage.getItem('chores.elder')||'';skid=localStorage.getItem('chores.kid')||''}catch(e){}
@@ -1145,7 +1146,7 @@ function finCard(ls){
 }
 function openGot(id){
   const l=log.find(x=>x.id===id);if(!l)return;const mine=l.by===me,t=T(l.taskId);
-  $('gotBody').innerHTML=`<div class="dtop"><h2 style="margin:0">${esc(l.title)}</h2><button data-a="closeGot" data-id="" aria-label="關閉" style="width:44px;padding:0;display:grid;place-items:center">${I('close','in')}</button></div><p class="note">${mine?'你':esc(nm(l.by))+' '}在${new Date(l.at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}${l.cover?'幫忙做完':'做完'}</p><div class="acts">${mine||l.rby===me?btn('gotUndo',l.id,I('undo','in')+' 按錯了，撤銷','pk'):heartBtn(l)}${t?btn('gotDet',t.id,'看這件家務'):''}</div>`;
+  $('gotBody').innerHTML=`<div class="dtop"><h2 style="margin:0">${esc(l.title)}</h2><button data-a="closeGot" data-id="" aria-label="關閉" style="width:44px;padding:0;display:grid;place-items:center">${I('close','in')}</button></div><p class="note">${mine?'你':esc(nm(l.by))+' '}在${new Date(l.at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}${l.cover?'幫忙做完':'做完'}</p><div class="acts">${mine||l.rby===me?btn('gotUndo',l.id,I('undo','in')+' 按錯了，撤銷','pk'):heartBtn(l)}${!isChild()&&stars.some(s=>s.id===l.id&&s.state==='ok')?btn('gotStar',l.id,I('star','in')+' 收回星星'):''}${t?btn('gotDet',t.id,'看這件家務'):''}</div>`;
   $('gotD').showModal();
 }
 function todayView(){
@@ -1488,6 +1489,7 @@ document.addEventListener('click',async e=>{
   else if(a==='kdGift'){const g=gifts.find(g=>g.id===id);if(g)openKq({g})}
   else if(a==='kdBack'){try{await db.doc('stars/'+id).delete();toast('星星拿回來了')}catch(_){toast('大人剛剛回覆了')}}
   else if(a==='stars')go('stars')
+  else if(a==='gotStar'){$('gotD').close();await starSay(id,'no')}
   else if(a==='starOk'||a==='starNo')await starSay(id,a==='starOk'?'ok':'no')
   else if(a==='starSet'){const n=+b.dataset.n;await patch(id,{stars:t.stars===n?0:n})}
   else if(a==='giftEdit')openGift(gifts.find(g=>g.id===id))
@@ -2055,12 +2057,14 @@ let kq=null;
 function openKq(q){kq=q;const t=q.t,g=q.g,n=starN(kidW());
   $('kqB').innerHTML=t?`<span class="ic">${I(ico(t))}</span><h2>${esc(t.title)}</h2>${t.notes?`<p style="white-space:pre-wrap">${esc(t.notes)}</p>`:''}${t.subs?.length?`<ul>${t.subs.map(s=>`<li>${esc(s.title)}</li>`).join('')}</ul>`:''}<p>${t.stars?`做好會得到<span class="sts">${st().repeat(t.stars)}</span>`:'做好了就點一下'}</p>`
    :g?`<span class="ic">${I(gIc(g))}</span><h2>${esc(g.title)}</h2><p>要用 ${g.cost} 顆星，換了還有 ${n-g.cost} 顆。<br>大人答應就可以了。</p>`
-   :`<h2>請大人回答</h2><label for="kqI">${q.a} × ${q.b} 是多少？</label><input id="kqI" inputmode="numeric" autocomplete="off" maxlength="4">`;
+   :`<h2>請大人輸入密碼</h2><input id="kqI" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="大人密碼"><details><summary>忘記密碼？</summary><p>用電腦或另一支手機登入大人的帳號，到設定裡改一組新的。</p></details>`;
   $('kqE').textContent='';$('kqNo').textContent=t?'還沒做':g?'先不要':'返回';$('kqOk').textContent=t?'做好了！':g?'我要換':'進入設定';$('kqOk').disabled=false;$('kqD').showModal();if(!t&&!g)$('kqI').focus()}
 $('kqNo').onclick=()=>$('kqD').close();
-$('kqF').addEventListener('submit',async e=>{e.preventDefault();const {t,g,a,b}=kq,w=kidW(),er=x=>{$('kqE').textContent=x;$('kqOk').disabled=false};
-  if(!t&&!g){if(+$('kqI').value!==a*b||!$('kqI').value){er('答案不對，再試一次。');return}$('kqD').close();openSettings();return}
+$('kqF').addEventListener('submit',async e=>{e.preventDefault();const {t,g}=kq,w=kidW(),er=x=>{$('kqE').textContent=x;$('kqOk').disabled=false};
   $('kqOk').disabled=true;
+  if(!t&&!g){const v=$('kqI').value;if(!v){er('請輸入密碼。');return}
+    try{await call('pin/check',{pin:v})}catch(x){$('kqI').value='';er(x instanceof TypeError?'連不上網路，請再試一次。':x.message);$('kqI').focus();return}
+    if($('kqD').open){$('kqD').close();openSettings()}return}
   if(g){const id=uid();try{await db.doc('stars/'+id).set({id,kind:'gift',who:w,n:-g.cost,title:g.title,giftId:g.id,date:today(),at:Date.now(),by:me,state:'ask'})}catch(_){er('沒有送出去，請再試一次。');return}$('kqD').close();toast('已經告訴大人了');return}
   if(!T(t.id)||!kidCan(T(t.id))){$('kqD').close();toast('這件剛剛有人做好了');return}
   let id,got=0;try{id=await addLog(t,own(t).length>0&&!mineT(t,w),null,isChild()?null:w)}catch(_){er('沒有記到，請再試一次。');return}
@@ -2069,15 +2073,15 @@ $('kqF').addEventListener('submit',async e=>{e.preventDefault();const {t,g,a,b}=
   for(const n of nudges.filter(n=>n.taskId===t.id&&!n.seen))try{await db.doc('nudges/'+n.id).update({seen:true})}catch(_){}
   scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});chime(true);const j=document.querySelector('.jar');if(j)burstAt(j);
   toast(got?`得到 ${got} 顆星星`:t.stars?'記好了，但星星沒有加到，請告訴大人':'做好了，謝謝你',()=>undoLog(id))});
-// 離開小朋友模式：孩子自己的帳號本來就改不了星星，直接進設定；大人的帳號先問一題乘法
-function exitMode(){if(kidOn()&&!isChild()){const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));openKq({a:r(12,19),b:r(3,9)})}else openSettings()}
+// 離開小朋友模式要輸入大人密碼，由伺服器比對；長輩模式直接進設定
+function exitMode(){if(kidOn()&&pinSet)openKq({});else openSettings()}
 
 /* 大人的「星星與禮物」頁 */
 function starsView(){
   const ks=starKids(),d=addD(today(),-13),ts=tasks.filter(t=>!t.priv&&!t.special&&!t.req&&!(t.kind==='once'&&t.done)).sort((a,b)=>(a.created||0)-(b.created||0)||a.title.localeCompare(b.title)),A=asks();
   return `<div style="margin-top:12px"><button class="sm" data-tab="kids">‹ 回小朋友</button></div><h2>${I('star','h')} 星星與禮物</h2><p class="note">小朋友選家務來做，做完就得到星星，存夠了可以換你們準備的禮物或活動。</p>
   ${A.map(s=>`<section class="wb sk-q">${askH(s)}</section>`).join('')}
-  ${ks.length?`<section class="wb"><h3>存了幾顆星</h3>${ks.map(w=>{const ls=stars.filter(s=>s.who===w&&s.kind!=='sum'&&s.date>=d).sort((a,b)=>b.at-a.at);return `<div class="drow">${kFace(w)}<span class="dn">${esc(kName(w))}</span><b class="sk-n">${starN(w)}${st()}</b></div>${ls.length?`<details><summary>最近兩週</summary>${ls.map(s=>`<div class="drow ${s.state==='no'?'sk-x':''}"><span class="dn">${esc(s.title)}<small>${mdOf(s.date)}${s.state==='no'?(s.kind==='gift'?'・沒有換':'・已收回'):s.state==='ask'?'・等你答應':''}</small></span><b class="sk-n">${s.n>0?'＋':'−'}${Math.abs(s.n)}</b>${s.kind==='earn'?btn(s.state==='no'?'starOk':'starNo',s.id,s.state==='no'?'還回去':'收回','sm'):''}</div>`).join('')}</details>`:''}`}).join('')}</section>`:''}
+  ${ks.length?`<section class="wb"><h3>存了幾顆星</h3><p class="note">做完馬上得到星星。沒做好的話，在這裡按「收回」。</p>${ks.map(w=>{const ls=stars.filter(s=>s.who===w&&s.kind!=='sum'&&s.date>=d).sort((a,b)=>b.at-a.at);return `<div class="drow sk-k">${kFace(w)}<span class="dn">${esc(kName(w))}</span><b class="sk-n">${starN(w)}${st()}</b></div>${(R=>`${ls.slice(0,3).map(R).join('')}${ls.length>3?`<details><summary>看最近兩週全部</summary>${ls.slice(3).map(R).join('')}</details>`:''}`)(s=>`<div class="drow sk-l ${s.state==='no'?'sk-x':''}"><span class="dn">${esc(s.title)}<small>${mdOf(s.date)}${s.state==='no'?(s.kind==='gift'?'・沒有換':'・已收回'):s.state==='ask'?'・等你答應':''}</small></span><b class="sk-n">${s.n>0?'＋':'−'}${Math.abs(s.n)}</b>${s.kind==='earn'?btn(s.state==='no'?'starOk':'starNo',s.id,s.state==='no'?'還回去':'收回','sm'):''}</div>`)}`}).join('')}</section>`:''}
   <section class="wb"><h3>哪些家務有星星</h3><p class="note">點星星決定做完得幾顆。有星星的家務才會出現在小朋友模式，再點一次同一顆就取消。</p>${ts.map(t=>`<div class="drow sk-t"><span class="ic sm2">${E(ico(t))}</span><span class="dn">${esc(t.title)}<small>${freqTxt(t)}</small></span><span class="sk-s" role="group" aria-label="${esc(t.title)}的星星">${[1,2,3].map(n=>`<button data-a="starSet" data-id="${esc(t.id)}" data-n="${n}" aria-pressed="${(t.stars||0)===n}" aria-label="${n} 顆">${st((t.stars||0)>=n)}</button>`).join('')}</span></div>`).join('')||'<p class="note">還沒有家務，先到「家務」新增。</p>'}</section>
   <section class="wb"><div class="mdh"><h3>可以換的禮物和活動</h3><button class="lk" data-a="giftEdit" data-id="">＋ 新增</button></div>${[...gifts].sort((a,b)=>a.cost-b.cost).map(g=>`<button class="drow sk-g" data-a="giftEdit" data-id="${esc(g.id)}" aria-label="修改 ${esc(g.title)}"><span class="ic sm2">${I(gIc(g))}</span><span class="dn">${esc(g.title)}</span><b class="sk-n">${g.cost}${st()}</b></button>`).join('')||'<p class="note">例如：去公園玩、選今天的晚餐、一起看電影。</p>'}</section>
   <p class="note" style="margin-top:14px">要給小朋友用？<button class="lk" data-a="openSet" data-id="">到設定打開小朋友模式</button></p>`;
@@ -2097,14 +2101,17 @@ async function starSay(id,state){const s=stars.find(s=>s.id===id);if(!s)return;c
   toast(s.kind==='earn'?(state==='no'?'已收回':'已還回去'):state==='ok'?'答應了，記得兌現':'星星已還給小朋友',async()=>{try{await set(was)}catch(_){toast('沒有成功，請再試一次')}})}
 
 /* 設定裡的小朋友模式，一樣只記在這支手機上 */
-function drawKidSet(){const can=feat('kids')&&(isChild()||kids.length>0)||(isAdmin()&&kids.length>0),v=kidOn()?skid:kids.length===1?kids[0].id:'';
-  $('kidBox').hidden=!me;$('sKid').checked=kidOn();$('sKid').disabled=!can;$('kidErr').textContent='';
-  $('kidNote').textContent=can?'打開後只看到可以選的家務、自己的星星和禮物。':isChild()||(!isAdmin()&&!feat('kids'))?'請管理員先在設定裡打開「小朋友」。':'先到「照顧」新增小朋友，再回來打開。';
+function drawKidSet(){const api=!!window.choresify?.api,can=feat('kids')&&(isChild()||kids.length>0)||(isAdmin()&&kids.length>0),v=kidOn()?skid:kids.length===1?kids[0].id:'';
+  $('kidBox').hidden=!me||!api;$('pinB').hidden=isChild();$('pinI').value='';$('pinI').placeholder=pinSet?'已經設定，要改再輸入新的':'例如 4 個數字';$('sKid').checked=kidOn();$('sKid').disabled=!can||(isChild()&&!pinSet&&!kidOn());$('kidErr').textContent='';
+  $('kidNote').textContent=can&&isChild()&&!pinSet?'請大人先在自己的手機設定大人密碼。':can?'打開後只看到可以選的家務、自己的星星和禮物。':isChild()||(!isAdmin()&&!feat('kids'))?'請管理員先在設定裡打開「小朋友」。':'先到「照顧」新增小朋友，再回來打開。';
   $('kidW').innerHTML=(v?'':'<option value="">請選一位</option>')+kids.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');$('kidW').value=v;$('kidWB').hidden=isChild()||!$('sKid').checked}
 $('sKid').onchange=()=>{const on=$('sKid').checked;$('kidWB').hidden=isChild()||!on;if(on){$('sEld').checked=false;$('eldWB').hidden=true;if(isAdmin())$('fKids').checked=true}};
 $('sEld').addEventListener('change',()=>{if($('sEld').checked){$('sKid').checked=false;$('kidWB').hidden=true}});
 $('fKids').addEventListener('change',()=>{if(!$('fKids').checked){$('sKid').checked=false;$('kidWB').hidden=true}});
-const kidPick=()=>{if($('kidBox').hidden||!$('sKid').checked||isChild()||$('kidW').value)return true;$('kidErr').textContent='請選這支手機是誰在用。';$('kidW').focus();return false};
+const kidPick=()=>{const er=(t,i)=>{$('kidErr').textContent=t;$(i).focus();return false},pin=$('pinI').value.trim();if($('kidBox').hidden)return true;
+  if(!isChild()){if(pin&&!/^\d{4,8}$/.test(pin))return er('密碼請用 4 到 8 個數字。','pinI');if($('sKid').checked&&!pinSet&&!pin)return er('請先設定大人密碼，離開小朋友模式時要輸入。','pinI')}
+  if(!$('sKid').checked||isChild()||$('kidW').value)return true;return er('請選這支手機是誰在用。','kidW')};
+async function savePin(){const pin=$('pinI').value.trim();if($('kidBox').hidden||isChild()||!pin)return;await call('pin',{pin});pinSet=true}
 function saveKid(){if($('kidBox').hidden)return;const id=!$('sKid').checked?'':isChild()?me:$('kidW').value;if(id!==skid)setKid(id)}
 
 /* ---------- 遊戲化 ---------- */
@@ -2186,13 +2193,13 @@ $('sfrm').addEventListener('submit',async e=>{e.preventDefault();if(!eldPick()||
     const m={...members,push:{...members.push,[me]:$('sPush').checked}};
     if(isAdmin())m.features={pets:$('fPets').checked,kids:$('fKids').checked,elders:$('fElders').checked,meds:$('fMeds').checked,photos:$('fPhotos').checked};
     for(const x of sNames){const n=x.name.trim();if(n)m[x.k]={name:n}}
-    try{await db.doc('prefs/'+me).set({sound:soundOn,nick});await db.doc('meta/members').set(m);await saveEld();saveKid();$('setup').close();render()}catch(_){toast('儲存失敗，請再試一次')}
+    try{await db.doc('prefs/'+me).set({sound:soundOn,nick});await db.doc('meta/members').set(m);await savePin();await saveEld();saveKid();$('setup').close();render()}catch(_){toast('儲存失敗，請再試一次')}
     return}
   const push={...(members?.push||{})};if(me&&!$('pushBox').hidden)push[me]=$('sPush').checked;
   const nick={...(members?.nick||{})};if(me&&!$('nickBox').hidden){nick[me]={};for(const i of $('sNicks').querySelectorAll('[data-nk]')){const v=i.value.trim();if(v)nick[me][i.dataset.nk]=v}}
   const m={push,nick,features:{pets:$('fPets').checked,kids:$('fKids').checked,elders:$('fElders').checked,meds:$('fMeds').checked}};for(const x of sNames){const n=x.name.trim();if(n)m[x.k]={name:n}}
   if(!m.a||!m.b){toast('前兩位成員要有名字');return}
-  try{await db.doc('meta/members').set(m);await saveEld();saveKid();$('setup').close();if(!me)setTimeout(pickWho,300)}catch(_){toast('儲存失敗：你可能沒有編輯權限')}});
+  try{await db.doc('meta/members').set(m);await savePin();await saveEld();saveKid();$('setup').close();if(!me)setTimeout(pickWho,300)}catch(_){toast('儲存失敗：你可能沒有編輯權限')}});
 
 /* ---------- 家人與帳號（只有用帳號登入時） ---------- */
 const ROLE={admin:'管理員',adult:'成人',child:'孩子'};
@@ -2297,6 +2304,7 @@ setInterval(()=>{if(loaded.m&&loaded.t&&!document.querySelector('dialog[open]'))
   db.collection('avatars').onSnapshot(s=>{avatars=Object.fromEntries(s.docs.map(d=>[d.id,d.data().img]));if($('setup').open){drawAvatar();drawNames()}if(loaded.m)render()},()=>{});
   db.collection('kids').onSnapshot(s=>{kidReady=true;kids=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.created||0)-(b.created||0));if(loaded.m)render()},()=>{});
   db.collection('kidlog').where('date','>=',addD(today(),-95)).onSnapshot(s=>{kidlog=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m&&['kids','health'].includes(tab))render()},()=>{});
+  db.doc('meta/lock').onSnapshot(s=>{pinSet=!!s.data()?.set},()=>{});
   db.collection('stars').onSnapshot(s=>{stars=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m)render()},()=>{});
   db.collection('gifts').onSnapshot(s=>{gifts=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m)render()},()=>{});
   db.collection('elders').onSnapshot(s=>{eldReady=true;elders=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.created||0)-(b.created||0));if(loaded.m)render()},()=>{});

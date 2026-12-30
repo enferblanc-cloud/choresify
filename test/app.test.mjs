@@ -377,6 +377,26 @@ test('小朋友的星星：幾顆由大人決定，換禮物要大人答應', as
   for (const p of ['tasks/st', 'tasks/mine', 'gifts/g1']) await d2.send('delete', p);
 });
 
+test('離開小朋友模式的密碼：只有大人能設，內容不外流，連錯會鎖住', async () => {
+  const set = (b, pin) => b.post('/api/pin', { pin }), check = (b, pin) => b.post('/api/pin/check', { pin });
+  assert.match((await check(kid, '1234')).error, /還沒有設定/);
+  assert.equal((await set(kid, '1234')).status, 403);
+  for (const bad of ['123', '123456789', 'abcd', '', 1234]) assert.ok((await set(dad, bad)).error, String(bad));
+  const c = await kid.ws();
+  assert.equal((await set(mum, '2468')).ok, true); await settle();
+  assert.deepEqual(c.docs.get('meta/lock'), { set: true }); // 只知道有沒有設定
+  const all = JSON.stringify([...(await dad.ws()).docs]) + await (await dad.req('/api/admin/export')).text();
+  assert.ok(!all.includes('2468') && !/"(hash|salt)"/.test(all));
+  assert.notEqual(await c.send('set', 'meta/lock', { set: false }), 'ok');
+  assert.equal((await check(kid, '2468')).ok, true);
+  assert.match((await check(other, '2468')).error, /還沒有設定/); // 別的家庭各自獨立
+  const r = await Promise.all(Array.from({ length: 8 }, () => check(kid, '0000')));
+  assert.ok(r.every(x => x.error));
+  assert.match((await check(kid, '2468')).error, /請等/); // 鎖住時對的也不行
+  assert.equal((await set(dad, '1357')).ok, true); // 忘記或鎖住，大人改一組新的就好
+  assert.equal((await check(dad, '2468')).status, 400); assert.equal((await check(dad, '1357')).ok, true);
+});
+
 test('登出單一裝置、移除成員會立刻生效', async () => {
   const mum2 = new Browser(); await mum2.google('mum');
   const f = await (await mum2.req('/api/family')).json(); assert.equal(f.sessions.length, 2);

@@ -136,7 +136,7 @@ details summary{cursor:pointer;color:var(--soft);padding:10px 0;min-height:44px}
 .em-l{list-style:none;margin:0;padding:4px 18px;background:var(--card);border-radius:26px}.em-l li+li{border-top:2px solid var(--line)}.em-l li>*{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:8px 0;background:transparent;text-align:start;font-size:22px;border-radius:0}.em-l .n{flex:1;overflow-wrap:anywhere}.em-l small{font-size:18px;color:var(--soft)}.em-l .n small{display:block}.em-l .ck1{color:var(--ok);display:grid}.em-l .ck1 .svg{width:32px;height:32px;stroke-width:3}.em-l .v{font-weight:bold;font-size:26px;white-space:nowrap}
 .em-q{background:var(--sand);box-shadow:none}.em-q p{margin:0 0 4px}.em-q .go{min-height:64px;font-size:23px;margin-top:10px;background:var(--card);border:3px solid var(--ink)}
 .em-ok{background:var(--okbg);box-shadow:none;text-align:center;padding:26px 18px}.em-ok>.svg{width:64px;height:64px;color:var(--ok);stroke-width:2.600}.em-ok b{display:block;font-size:30px}.em-w{width:100%;min-height:76px;margin-top:28px;font-size:25px;font-weight:bold;border-radius:24px;background:var(--rose)}.em-x{display:block;margin:28px auto 0;padding:0 20px;font-size:18px;min-height:52px;color:var(--soft);background:linear-gradient(var(--acc),var(--acc)) no-repeat 0 0/0 100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}.em-x.hold{color:var(--onacc);background-size:100% 100%;transition:background-size 3s linear}
-.eldm dialog:not(#setup){font-size:22px;width:min(560px,96vw)}.eldm dialog:not(#setup) h2{font-size:28px}.eldm dialog:not(#setup) label,.eldm dialog:not(#setup) .note,.eldm dialog:not(#setup) .shErr{font-size:20px}.eldm dialog:not(#setup) .pchips button{font-size:20px;min-height:52px}.eldm dialog:not(#setup) .dl{flex-wrap:nowrap}.eldm dialog:not(#setup) .dl button{min-height:68px;font-size:24px;flex:1;margin:0!important;padding:0 6px}.eldm dialog:not(#setup) textarea{font-size:24px}.em-r{background:var(--sand);display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:12px}.em-r .svg{width:30px;height:30px}
+.eldm dialog:not(#setup){font-size:22px;width:min(560px,96vw)}.eldm dialog:not(#setup) h2{font-size:28px}.eldm dialog:not(#setup) label,.eldm dialog:not(#setup) .note,.eldm dialog:not(#setup) .shErr{font-size:20px}.eldm dialog:not(#setup) .pchips button{font-size:20px;min-height:52px}.eldm dialog:not(#setup) .dl{flex-wrap:nowrap}.eldm dialog:not(#setup) .dl button{min-height:68px;font-size:24px;flex:1;margin:0!important;padding:0 6px}.eldm dialog:not(#setup) textarea{font-size:24px}.em-e{color:var(--bad);margin:8px 0 0}.em-i{background:var(--rose);box-shadow:none;margin-top:28px}.em-i p{user-select:none;-webkit-user-select:none;margin:0 0 4px;overflow-wrap:anywhere}.em-i b{font-size:26px}.em-i .s{font-size:19px;margin-top:8px}.em-i .go{min-height:66px;font-size:23px;margin-top:12px;background:var(--card)}.em-i .u{background:transparent;border:2px solid var(--ink)}.em-r{background:var(--sand);display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:12px}.em-r .svg{width:30px;height:30px}
 .cbtn{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:12px}.cbtn button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 8px;background:var(--sand)}
 /* 健康紀錄 */
 .hr-h{display:flex;align-items:center;gap:14px;margin-top:14px}.hr-h h2{display:block;margin:0;font-size:25px}.hr-h p{margin:2px 0 0;color:var(--soft)}
@@ -474,7 +474,7 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
   <div class="dl"><button type="button" id="mdDel" style="margin-right:auto;color:var(--bad)">刪除</button><button type="button" id="mdCancel">取消</button><button type="submit" class="pk">儲存</button></div>
 </form></dialog>
 <dialog id="recD"><form id="rcF"><h2 style="margin-top:0" id="rcH"></h2><textarea id="rcT" rows="5" maxlength="1000" aria-label="內容"></textarea><div class="pchips" id="rcW" style="margin-top:8px"></div>
-  <div id="rcDB"><label class="l" for="rcD">日期</label><input id="rcD" type="date"></div><p class="note" id="rcN">會留言告訴家裡的大人。很不舒服時，請直接打電話給家人或叫救護車。</p><p class="shErr" id="rcE" role="alert"></p>
+  <div id="rcDB"><label class="l" for="rcD">日期</label><input id="rcD" type="date"></div><p class="note" id="rcN">補充的內容家裡的大人看得到。很不舒服時，請直接打電話給家人或叫救護車。</p><p class="shErr" id="rcE" role="alert"></p>
   <div class="dl"><button type="button" id="rcDel" style="margin-right:auto;color:var(--bad)">刪除</button><button type="button" id="rcX">取消</button><button type="submit" class="pk" id="rcOk">存好</button></div></form></dialog>
 <dialog id="petManD"><h2 style="margin-top:0">管理寵物</h2><div id="pmList"></div><div class="dl"><button type="button" id="pmClose">完成</button></div></dialog>
 
@@ -1459,7 +1459,9 @@ document.addEventListener('click',async e=>{
   else if(a==='rec')openRec('rec',...id.split('/'))
   else if(a==='recInfo')openRec('info',...id.split('/'))
   else if(a==='recEdit'){const g=eldOn()?'elders':hrFor.g,l=PG[g].logs().find(l=>l.id===id);if(l)openRec('rec',g,l[PG[g].key],l)}
-  else if(a==='ill')openRec('ill','elders',eld)
+  else if(a==='ill')await illSend()
+  else if(a==='illMore'){const l=illNow();if(l&&Date.now()-illAt>700)openRec('ill','elders',eld,l)}
+  else if(a==='illUndo'){const l=illNow();if(l&&Date.now()-illAt>700)await illUndo(l)}
 
   else if(a==='petManage')openPetManage();
   else if(a==='presets'){if($('addD').open)$('addD').close();openPresets()}
@@ -1910,7 +1912,7 @@ $('mdfrm').addEventListener('submit',async e=>{e.preventDefault();const name=$('
 let rc=null;
 const hrWho=()=>hrFor&&!isChild()&&feat(hrFor.g)&&PG[hrFor.g].list().find(x=>x.id===hrFor.id);
 const hm=t=>new Date(t).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false}),md1=s=>`${pd(s).getMonth()+1}/${pd(s).getDate()}`;
-const recText=l=>l.rec||[...(l.health||[]),l.temp?l.temp+'°C':''].filter(Boolean).join('、');
+const recText=l=>l.rec||[...(l.health||[]).filter((x,i,a)=>x!=='不舒服'||a.length===1),l.temp?l.temp+'°C':''].filter(Boolean).join('、');
 const RW=['血糖','血壓','胰島素','體重','體溫','吃藥','不舒服','想問醫生'];
 $('rcW').innerHTML=RW.map(w=>`<button type="button" data-w="${w}">${w}</button>`).join('');
 $('rcW').addEventListener('click',e=>{const w=e.target.closest('[data-w]')?.dataset.w;if(!w)return;const t=$('rcT'),v=t.value;t.value=v+(!v||/\s$/.test(v)?'':'，')+w+(w==='想問醫生'?'：':' ');t.focus();t.setSelectionRange(t.value.length,t.value.length)});
@@ -1919,18 +1921,19 @@ function openRec(mode,g,id,l=null){rc={mode,g,id,l};const c=PG[g].list().find(x=
   $('rcH').textContent={rec:l?'修改這一筆':'記一筆',info:`${c.name}的基本資料`,ill:'哪裡不舒服？'}[mode];
   $('rcT').value=mode==='info'?c.info||'':l?.rec||'';$('rcT').placeholder={rec:'例如：早上血糖 126，胰島素 14 單位。飯後有點頭暈',info:'例如：高血壓、糖尿病。對盤尼西林過敏。平常吃的藥、看哪位醫生',ill:'例如：早上起床頭暈'}[mode];
   $('rcW').style.display=mode==='rec'?'':'none';$('rcDB').hidden=mode!=='rec'||eldOn();$('rcD').max=today();$('rcD').value=l?.date||today();$('rcN').hidden=mode!=='ill';
-  $('rcDel').hidden=!l;$('rcOk').textContent=mode==='ill'?'告訴家人':'存好';$('rcE').textContent='';$('recD').showModal();$('rcT').focus()}
+  $('rcDel').hidden=!l||mode==='ill';$('rcOk').textContent=mode==='ill'?'告訴家人':'存好';$('rcE').textContent='';$('recD').showModal();$('rcT').focus()}
 $('rcX').onclick=()=>$('recD').close();
 $('rcDel').onclick=async()=>{const l=rc.l,p=PG[rc.g].log+'/'+l.id;try{await db.doc(p).delete()}catch(_){$('rcE').textContent='沒有成功，請再試一次。';return}
   $('recD').close();toast('已刪除',async()=>{try{await db.doc(p).set(l)}catch(_){toast('沒有存到，請再試一次')}})};
 $('rcF').addEventListener('submit',async e=>{e.preventDefault();const {mode,g,id,l}=rc,G=PG[g],t=$('rcT').value.trim(),err=x=>{$('rcE').textContent=x};
   if(!t&&mode!=='info'){err('還沒有打字。');return}
   if(mode==='info'){try{await db.doc(g+'/'+id).update({info:t})}catch(_){err('沒有存到，請再試一次。');return}$('recD').close();toast('存好了');return}
-  const day=mode==='rec'?$('rcD').value:today();if(!day||day>today()){err('請選今天或以前的日期。');return}
+  if(mode==='ill'){try{await sysMsg(uid(),`${eldNm()} 補充：${t}`);await db.doc('elderlog/'+l.id).update({health:[...(l.health||[]).filter(x=>x!=='不舒服'),t]})}catch(_){err('沒有送出去，請再試一次，或直接打電話給家人。');return}$('recD').close();toast('家人看得到了');return}
+  const day=$('rcD').value;if(!day||day>today()){err('請選今天或以前的日期。');return}
   const nid=l&&l.by===me?l.id:uid(),same=l&&l.date===day,at=same?l.at:day===today()?Date.now():+new Date(day+'T12:00');
-  const x={id:nid,[G.key]:id,by:me,date:day,at,mood:'',meal:'',sleep:'',sleepH:0,health:mode==='ill'?[t]:[],school:[],note:'',photo:null,...(mode==='rec'?{rec:t}:{}),...((same?l.nt:day!==today())?{nt:true}:{})};
-  try{await db.doc(G.log+'/'+nid).set(x);if(l&&l.id!==nid)await db.doc(G.log+'/'+l.id).delete()}catch(_){err(mode==='ill'?'沒有送出去，請再試一次，或直接打電話給家人。':'沒有存到，請再試一次。');return}
-  $('recD').close();if(mode==='ill')post(`${G.list().find(c=>c.id===id)?.name||G.one} 說不舒服：${t}`,true,true);toast(mode==='ill'?'已經留言告訴家人':'存好了')});
+  const x={id:nid,[G.key]:id,by:me,date:day,at,mood:'',meal:'',sleep:'',sleepH:0,health:[],school:[],note:'',photo:null,rec:t,...((same?l.nt:day!==today())?{nt:true}:{})};
+  try{await db.doc(G.log+'/'+nid).set(x);if(l&&l.id!==nid)await db.doc(G.log+'/'+l.id).delete()}catch(_){err('沒有存到，請再試一次。');return}
+  $('recD').close();toast('存好了')});
 function healthView(){
   const c=hrWho(),{g,id}=hrFor,G=PG[g],d1=today(),d0=addD(d1,1-hrDays);
   const ls=G.logs().filter(l=>l[G.key]===id&&l.date>=d0&&l.date<=d1&&recText(l)).sort((a,b)=>a.at-b.at),days=[...new Set(ls.map(l=>l.date))].sort().reverse();
@@ -1940,7 +1943,7 @@ function healthView(){
   <button class="hr-in np" data-a="rec" data-id="${g}/${esc(id)}">${I('edit','in')}<span>想記什麼就打什麼：血糖、血壓、藥、哪裡不舒服、想問醫生的事</span></button>
   <section class="hr-c"><div class="mdh"><h3>基本資料</h3><button class="lk np" data-a="recInfo" data-id="${g}/${esc(id)}">${c.info?'修改':'＋ 填寫'}</button></div>${c.info?`<p class="hr-t">${esc(c.info)}</p>`:'<p class="note" style="margin:0">長期病、過敏、平常吃的藥，寫一次就好。</p>'}${md.length?`<p class="hr-t">在記的藥和打針：${md.map(m=>esc(m.name+'（'+[medFreq(m)+(m.freq==='day'?(m.slots||[]).join('、'):''),m.note].filter(Boolean).join('，')+'）')).join('、')}</p>`:''}</section>
   <section class="hr-c"><div class="mdh"><h3>每天的紀錄</h3><select class="np" id="hrSel" aria-label="看多久">${[[14,'最近 2 週'],[30,'最近 1 個月'],[90,'最近 3 個月']].map(([n,t])=>`<option value="${n}" ${n===hrDays?'selected':''}>${t}</option>`).join('')}</select></div>
-  ${days.map(d=>`<div class="hr-d"><h4>${md1(d)}（${WD[pd(d).getDay()]}）</h4><div>${ls.filter(l=>l.date===d).map(l=>l.rec?`<button data-a="recEdit" data-id="${esc(l.id)}" aria-label="修改這一筆"><small>${l.nt?'':hm(l.at)}</small><span>${esc(l.rec)}</span></button>`:`<p><small>${hm(l.at)}</small><span>不舒服：${esc(recText(l))}</span></p>`).join('')}</div></div>`).join('')||'<p class="note" style="margin:0">這段時間還沒有紀錄。</p>'}</section>
+  ${days.map(d=>`<div class="hr-d"><h4>${md1(d)}（${WD[pd(d).getDay()]}）</h4><div>${ls.filter(l=>l.date===d).map(l=>l.rec?`<button data-a="recEdit" data-id="${esc(l.id)}" aria-label="修改這一筆"><small>${l.nt?'':hm(l.at)}</small><span>${esc(l.rec)}</span></button>`:`<p><small>${hm(l.at)}</small><span>${recText(l)==='不舒服'?'':'不舒服：'}${esc(recText(l))}</span></p>`).join('')}</div></div>`).join('')||'<p class="note" style="margin:0">這段時間還沒有紀錄。</p>'}</section>
   <p class="note">內容都是家人自己記的，給看診時參考。</p>
   <button class="pk np" style="width:100%;min-height:56px;font-size:18px" data-a="hrPrint" data-id="">列印或存成 PDF</button>`;
 }
@@ -1949,6 +1952,20 @@ $('main').addEventListener('change',e=>{if(e.target.id==='hrSel'){hrDays=+e.targ
 /* ---------- 長輩模式：這台裝置只顯示一位長輩今天要做的事 ---------- */
 const eldOn=()=>!!eld&&!!members&&!isChild()&&feat('elders')&&elders.some(x=>x.id===eld);
 function setEld(id){eld=id;eldReady=true;try{id?localStorage.setItem('chores.elder',id):localStorage.removeItem('chores.elder')}catch(_){}go('elders')}
+// 我不舒服：按一下就送出，之後 10 分鐘內可以補充或取消。illAt 擋掉連按兩下碰到下面的按鈕
+let illAt=0,illBusy=false,illErr='';
+const illNow=()=>elderlog.filter(l=>l.elderId===eld&&l.ill&&l.at>Date.now()-6e5).sort((a,b)=>b.at-a.at)[0],eldNm=()=>elders.find(x=>x.id===eld)?.name||'長輩';
+function illBox(){const l=illNow();
+  if(!l)return `<button class="em-w" data-a="ill" data-id="" ${illBusy?'disabled':''}>${illBusy?'正在告訴家人…':'我不舒服，告訴家人'}</button><p class="em-e" role="alert">${esc(illErr)}</p>`;
+  return `<section class="em-c em-i" role="status"><p><b>已經告訴家人了</b></p><p>${hm(l.at)} ${esc(recText(l))}</p><p class="s">很不舒服時，請直接打電話給家人或叫救護車。</p><button class="go" data-a="illMore" data-id="">${I('edit')}補充哪裡不舒服</button><button class="go u" data-a="illUndo" data-id="">按錯了，取消</button></section>`}
+const sysMsg=(id,text)=>db.doc('msgs/'+id).set({id,from:me,text,at:Date.now(),pin:false,sys:true,adult:true});
+async function illSend(){if(illBusy||illNow())return;illBusy=true;illErr='';render();const id=uid(),mid=uid();
+  try{await sysMsg(mid,`${eldNm()} 說不舒服`);illAt=Date.now();
+    await db.doc('elderlog/'+id).set({id,elderId:eld,by:me,date:today(),at:Date.now(),mood:'',meal:'',sleep:'',sleepH:0,health:['不舒服'],school:[],note:'',photo:null,ill:mid})}
+  catch(_){illErr=illAt>Date.now()-5e3?'已經留言告訴家人，但沒有記到健康紀錄。':'沒有送出去，請再按一次，或直接打電話給家人。'}
+  illBusy=false;render();document.querySelector('.em-i')?.scrollIntoView({block:'nearest'})}
+// 一分鐘內取消就當沒發生；再晚家人可能看過了，補一句說明
+async function illUndo(l){try{if(Date.now()-l.at<6e4)await db.doc('msgs/'+l.ill).delete();else await sysMsg(uid(),`${eldNm()} 剛才按錯了，沒有不舒服`);await db.doc('elderlog/'+l.id).delete();toast('已經取消')}catch(_){toast('沒有成功，請再試一次')}}
 function elderMode(){
   const c=elders.find(x=>x.id===eld),dt=new Date(),h=dt.getHours(),d0=today(),now=[],late=[],later=[],done=[];
   const cur=SLOT.findLastIndex(x=>h>=x[1]);
@@ -1967,7 +1984,7 @@ function elderMode(){
   ${rs.length?`<ul class="em-l">${rs.map(l=>`<li><button data-a="recEdit" data-id="${esc(l.id)}"><span class="n">${esc(l.rec)}<small>${hm(l.at)}</small></span></button></li>`).join('')}</ul>`:''}
   ${later.length&&!(later.length===1&&!now.length)?`<h3>等一下</h3><ul class="em-l">${later.map(x=>`<li><div><span class="n">${esc(x.m.name)}</span><small>${x.n?mdOf(x.n):x.s}</small></div></li>`).join('')}</ul>`:''}
   ${done.length?`<h3>做好了，家人看得到</h3><ul class="em-l">${done.map(x=>`<li><button ${a(x)} aria-label="取消 ${esc(x.s+x.m.name)} 的紀錄"><span class="ck1">${I('check')}</span><span class="n">${esc(x.m.name)}<small>${x.s} ${hm(x.g.at)}</small></span></button></li>`).join('')}</ul>`:''}
-  <button class="em-w" data-a="ill" data-id="">我不舒服，告訴家人</button><button class="em-x">家人用的設定（按住 3 秒）</button></div>`;
+  ${illBox()}<button class="em-x">家人用的設定（按住 3 秒）</button></div>`;
 }
 
 /* ---------- 遊戲化 ---------- */

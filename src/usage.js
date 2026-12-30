@@ -19,6 +19,7 @@ export function kindOf(col, old, d) {
   if (old) return col === 'tasks' && d.req && !old.req ? 'assign' : null;
   if (col === 'tasks') return d.special ? 'event' : 'task';
   if (col === 'msgs') return d.sys ? null : 'msg';
+  if (col === 'log' && d.back) return null; // 補記以前的日期不是今天的使用
   if (col === 'stars') return d.kind === 'gift' ? 'gift' : null;
   if (col === 'kudos') return { thanks: 'thanks', assigned: 'assign' }[d.kind] || null;
   return { log: 'done', nudges: 'nudge', petlog: 'pet', kidlog: 'kid', babylog: 'kid', elderlog: 'elder' }[col] || null;

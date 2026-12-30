@@ -203,7 +203,8 @@ export class House extends DurableObject {
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment(who);
     const since = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), recent = since(KEEP_DAYS), long = since(KEEP_LONG);
-    const docs = this.all().filter(([col, id, d]) => visible(who, col, id, d) && (!DATED.has(col) || !(d.date < (LONG.has(col) ? long : recent))));
+    const all = this.all().filter(([col, id, d]) => visible(who, col, id, d)), last = this.lastLogs(all);
+    const docs = all.filter(([col, id, d]) => !DATED.has(col) || !(d.date < (LONG.has(col) ? long : recent)) || (col === 'log' && last.has(id)));
     server.send(JSON.stringify({ t: 'hello', who: { k: who.k, role: who.role }, docs }));
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -223,6 +224,23 @@ export class House extends DurableObject {
       ws.send(JSON.stringify({ t: 'err', n, msg: String(e?.message || e) }));
       this.count(who, 'err');
     }
+  }
+
+  // 定期家務可能半年才做一次：每件家務最近的一筆完成紀錄，再久以前也要送，才知道上次是什麼時候
+  lastLogs(all) {
+    const keep = new Map(all.filter(([col, , d]) => col === 'tasks' && d.kind !== 'once').map(([, id]) => [id, null]));
+    for (const [col, id, d] of all) {
+      if (col !== 'log' || !keep.has(d.taskId)) continue;
+      const m = keep.get(d.taskId);
+      if (!m || d.date > m.date || (d.date === m.date && d.at > m.at)) keep.set(d.taskId, { id, date: d.date, at: d.at });
+    }
+    return new Set([...keep.values()].filter(Boolean).map(m => m.id));
+  }
+  tellLast(taskId) { // 撤銷後，前一次可能很久了，瀏覽器手上沒有，補送一次
+    const t = this.get('tasks', taskId);
+    if (!t || t.kind === 'once') return;
+    const r = this.sql.exec("SELECT id, data FROM docs WHERE col = 'log' AND json_extract(data, '$.taskId') = ? ORDER BY json_extract(data, '$.date') DESC, json_extract(data, '$.at') DESC LIMIT 1", taskId).toArray()[0];
+    if (r) { const data = JSON.parse(r.data); this.tell({ t: 'set', col: 'log', id: r.id, data }, data); }
   }
 
   dropCare(col, id) { // 刪掉一個人、一隻寵物或一項醫療需要時，相關的醫療紀錄和星星一起刪；撤銷完成紀錄時星星也收回
@@ -245,6 +263,7 @@ export class House extends DurableObject {
       if (!old) return {};
       this.sql.exec('DELETE FROM docs WHERE col = ? AND id = ?', col, id);
       this.dropCare(col, id);
+      if (col === 'log' && typeof old.taskId === 'string') this.tellLast(old.taskId);
       return { change: { t: 'del', col, id }, see: old };
     }
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('bad data');

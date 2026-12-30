@@ -289,7 +289,7 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 
 .who-h{display:flex;align-items:center;gap:8px;margin:20px 0 6px;font-size:18px;font-weight:bold}
 .who-h small{font-weight:normal;color:var(--soft);font-size:14px}
-.tile{flex-wrap:wrap}
+.tile{flex-wrap:wrap}.tile.rec{flex-wrap:nowrap}.rec .ts{flex-direction:column}.rago{flex:none;font-size:17px;text-align:end;max-width:92px}
 .cgrid button[aria-pressed=true]{background:var(--btn);color:var(--onbtn);border-color:var(--btn)}.cgrid button[aria-pressed=true]>.svg{color:inherit}
 .cgrid{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px;margin-top:4px}
 .cgrid button{min-height:64px;min-width:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:15px;font-weight:bold;background:var(--bg);border:2px solid var(--line);padding:8px 4px}.cgrid .face{width:40px;height:40px;margin:0;border-radius:50%}
@@ -603,6 +603,10 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
   <label class="l" for="kMsg">想說的話</label><textarea id="kMsg" rows="3" maxlength="200"></textarea>
   <div class="dl"><button type="button" id="kCancel">取消</button><button type="submit" class="pb">送出</button></div>
 </form></dialog>
+<dialog id="backD"><form id="bkF" novalidate><h2 style="margin-top:0" id="bkT"></h2>
+  <p class="note">不用很準，大概的日期就可以。</p><div class="pchips" id="bkX"></div>
+  <label class="l" for="bkI">日期</label><input id="bkI" type="date"><p class="shErr" id="bkE" role="alert"></p>
+  <div class="dl"><button type="button" id="bkNo">取消</button><button type="submit" class="pk">儲存</button></div></form></dialog>
 <dialog id="progD"><form id="pfrm">
   <h2 style="margin-top:0" id="progT">更新進度</h2>
   <p class="note">寫下做到哪裡，對方不用再問你。</p>
@@ -666,6 +670,17 @@ const logsOf=(t,from,to)=>log.filter(l=>l.taskId===t.id&&l.date>=from&&l.date<=t
 function freqTxt(t){
   const n=t.n||1;
   return {once:'一次性',day:n>1?`每天 ${n} 次`:'每天',week:`每週至少 ${n} 次`,month:`每月至少 ${n} 次`,every:n===1?'每天':`每 ${n} 天一次`,wd:'每週'+(t.days||[]).map(d=>WD[d]).join('、')}[t.kind||'once'];
+}
+// 最近一次完成。伺服器會一直留著每件家務的最近一筆，隔再久也找得到
+function lastLog(t){let m=null;for(const l of log)if(l.taskId===t.id&&(!m||l.date>m.date||(l.date===m.date&&l.at>m.at)))m=l;return m}
+// 定期家務：每兩週以上才做一次的
+const isRec=t=>(t.kind==='every'&&(t.n||1)>=14)||(t.kind==='month'&&(t.n||1)<=2);
+const dayTxt=d=>(Math.abs(diffD(d,today()))>300?pd(d).getFullYear()+'年':'')+mdOf(d),agoTxt=n=>n<=0?'今天':n===1?'昨天':n<60?n+' 天前':`約 ${Math.round(n/30.4)} 個月前`;
+const byTxt=l=>l.back?`${nm(l.by)}補記`:nm(l.by)+(l.cover?'（幫忙）':'');
+function recNext(t){ // [文字, 顏色]
+  const s=stat(t);
+  if(t.kind==='month')return s.done?[`下次大約 ${pd(today()).getMonth()%12===11?1:pd(today()).getMonth()+2}月`,'']:[s.c?`這個月再 ${s.n-s.c} 次`:'這個月要做',s.urgent?'r':'y'];
+  return s.next>today()?['下次大約 '+dayTxt(s.next),'']:['差不多該做了',s.late?'r':'y'];
 }
 function lastDone(t){let m='';for(const l of log)if(l.taskId===t.id&&l.date>m)m=l.date;return m}
 /* 回傳某天的狀態 */
@@ -861,8 +876,9 @@ const sortT=(a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||(a.time||'').lo
 const ownDot=t=>{const o=own(t);return o.length===1?tint(o[0]):o.length>1?`linear-gradient(90deg,${o.slice(0,3).map((k,i,a)=>tint(k)+' '+(i*100/a.length)+'% '+((i+1)*100/a.length)+'%').join(',')})`:'var(--acc)'};
 function lastTxt(t){
   if(t.kind==='once')return t.done&&t.doneBy?`${nm(t.doneBy)} 已完成`:'';
-  const l=log.filter(x=>x.taskId===t.id).sort((a,b)=>b.at-a.at)[0];
-  if(!l)return '還沒做過';
+  const l=lastLog(t);
+  if(!l)return isRec(t)?'還沒有紀錄':'還沒做過';
+  if(isRec(t))return `上次：${dayTxt(l.date)}（${agoTxt(diffD(today(),l.date))}），${byTxt(l)}`;
   const dd=diffD(today(),l.date);
   return `上次：${dd===0?'今天':dd===1?'昨天':dd+' 天前'} ${nm(l.by)}${l.cover?'（幫忙）':''}`;
 }
@@ -1114,7 +1130,7 @@ $('ntF').onsubmit=async e=>{e.preventDefault();const text=$('ntIn').value.trim()
     $('ntD').close();toast('公告貼好了')}catch(e){toast('儲存失敗，請再試一次')}};
 const gotRow=ls=>ls.length?`<div class="who-h">今天的成果<small>${ls.length}</small></div><div class="got">${ls.map(l=>`<button data-a="got" data-id="${esc(l.id)}" aria-label="${esc(l.title)}，${esc(nm(l.by))} 做的，查看或撤銷"><span class="ic">${logIco(l)}<i style="background:${col(l.by)};color:#fff">${I('check').replace(/ k\d/,'')}</i></span><span>${esc(l.title)}</span></button>`).join('')}</div>`:'';
 function feedHtml(){
-  const y=addD(today(),-1),ls=log.filter(l=>l.by!==me&&known(l.by)&&l.date>=y).sort((a,b)=>b.at-a.at).slice(0,3);
+  const y=addD(today(),-1),ls=log.filter(l=>l.by!==me&&!l.back&&known(l.by)&&l.date>=y).sort((a,b)=>b.at-a.at).slice(0,3);
   return ls.length?`<div class="who-h">家人動態</div><div class="feed">${ls.map(l=>`<div>${face('adult',l.by)}<p><b>${esc(nm(l.by))}</b> ${l.cover?'幫忙做了':'做完了'}「${esc(l.title)}」<small>${ago(l.at)}</small></p>${heartBtn(l)}</div>`).join('')}</div>`:'';
 }
 // Together feels lighter：今天有誰一起分擔。只說「一起」，不排名、不比較
@@ -1129,7 +1145,7 @@ function shareCard(left){
   return `<div class="share"><b>${ks.length>1?`${esc(names(ks))}正在一起分擔`:solo}</b><div class="sh-r"><div class="sh-f">${ks.map(k=>face('adult',k)).join('')}</div><div class="sh-t"><div class="sh-d" aria-hidden="true">${ls.slice(-24).map(l=>`<i style="background:${tint(l.by)}"></i>`).join('')}${'<i></i>'.repeat(Math.min(left,12))}</div>${ks.length>1?MOTTO:''}</div></div></div>`;
 }
 /* ---------- 績效＝每週回顧：這週一起完成了什麼、誰謝謝了誰 ---------- */
-const weekLogs=ws=>log.filter(l=>l.date>=ws&&l.date<=addD(ws,6)&&known(l.by));
+const weekLogs=ws=>log.filter(l=>!l.back&&l.date>=ws&&l.date<=addD(ws,6)&&known(l.by));
 const mdOf=s=>`${pd(s).getMonth()+1}月${pd(s).getDate()}日`;
 // 圓形圖：旁邊的清單寫出名稱和次數，不只靠顏色分辨
 const RVC=['light-dark(#2f86b0,#4aa3d2)','light-dark(#d98a1c,#cf8f2e)','light-dark(#7d5fc4,#a586ec)','light-dark(#c9507f,#e2699a)','light-dark(#4f9a3f,#63ab52)','light-dark(#b9b5ab,#c3c6dd)'];
@@ -1225,21 +1241,31 @@ function histHtml(t){
   const h=(t.reqlog||[]).slice(-6);if(!h.length)return '';
   return `<div class="reqh">${h.map(x=>`<div>${new Date(x.at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}　${esc(nm(x.by))} ${esc(x.act)}${x.to?' '+esc(nm(x.to)):''}${x.reason?`：「${esc(x.reason)}」`:''}${x.msg?`（${esc(x.msg)}）`:''}</div>`).join('')}</div>`;
 }
+const canBack=t=>{const l=lastLog(t);return isRec(t)&&(!l||(l.back&&(!isChild()||l.by===me)))}; // 真的有做過的紀錄就不用補
+function recList(list){
+  if(!list.length)return `<p class="empty">${E('box')}還沒有定期家務。按右下角「＋」，選每 2 週、每月或更久一次的家務。</p>`;
+  const row=t=>{const l=lastLog(t),[nx,c]=l?recNext(t):[freqTxt(t),''];
+    return `<div class="tile rec"><button class="ic" data-a="det" data-id="${esc(t.id)}" aria-label="查看 ${esc(t.title)}">${E(ico(t))}<i style="background:${ownDot(t)}"></i></button>
+    <div class="tx" data-a="det" data-id="${esc(t.id)}"><div class="tt">${esc(t.title)}</div><div class="ts">${l?`<span>上次 ${dayTxt(l.date)}，${esc(byTxt(l))}</span>`:''}<span class="${c}">${esc(nx)}</span></div></div>
+    ${l?`<b class="rago">${agoTxt(diffD(today(),l.date))}</b>`:canBack(t)?btn('back',t.id,'補上日期','sm'):''}</div>`};
+  const had=list.filter(lastLog).sort((a,b)=>lastLog(a).date.localeCompare(lastLog(b).date)),none=list.filter(t=>!lastLog(t));
+  return had.map(row).join('')+(none.length?`<h3>還沒有紀錄</h3><p class="note">記得上次大概是哪天的話，可以補上。</p>${none.map(row).join('')}`:'');
+}
 function choresView(){
   const os=others(),live=tasks.filter(t=>!(t.kind==='once'&&t.done));
   const F={mine:['我的',live.filter(t=>mineT(t,me))]};
   for(const k of os)F['m'+k]=[nm(k)+' 的',live.filter(t=>mineT(t,k)&&!mineT(t,me))];
-  F.open=['沒人負責',live.filter(t=>!own(t).length)];F.sp=['特別任務',live.filter(t=>t.special)];F.all=['全部',live];
+  F.open=['沒人負責',live.filter(t=>!own(t).length)];F.rec=['定期',live.filter(isRec)];F.sp=['特別任務',live.filter(t=>t.special)];F.all=['全部',live];
   if(!F[filt])filt='mine';
   let h=`<button class="fab" data-a="addMenu" data-id="" aria-label="新增家務">${I('plus')}</button>`;
   const reqs=[];
   if(reqs.length)h+=`<h2>${E('mail')} 別人分派給你的</h2>`+reqs.map(t=>`<div class="reqc"><div style="display:flex;gap:12px;align-items:center"><span class="ic">${E(ico(t))}</span><div><div class="tt">${esc(t.title)}</div><div class="note" style="margin:0">${esc(nm(t.req.from))} 分派給你・${reqLine(t.req)}</div>${t.req.msg?`<div>「${esc(t.req.msg)}」</div>`:''}</div></div>${histHtml(t)}<div class="acts" style="margin-top:10px">${reqBtns(t)}</div></div>`).join('');
-  const fc={mine:tint(me),open:'var(--acc)',sp:'#e07a5f',all:'var(--soft)'};for(const k of os)fc['m'+k]=tint(k);
+  const fc={mine:tint(me),open:'var(--acc)',rec:'#81b29a',sp:'#e07a5f',all:'var(--soft)'};for(const k of os)fc['m'+k]=tint(k);
   h+=`<div class="fgrid">${Object.entries(F).map(([k,[l,a]])=>`<button data-a="filt" data-id="${k}" aria-pressed="${filt===k}"><b>${a.length}</b><span><i class="dot" style="background:${fc[k]}"></i>${esc(l)}</span></button>`).join('')}</div>`;
   const list=F[filt][1].sort(sortT);
   const mode=t=>filt==='open'||!own(t).length?'open':'plain';
-  h+=filt==='open'?'<p class="note">點「我來」就變成你的。</p>':'<p class="note">點家務可以看詳細、分派給別人。右下角「＋」新增家務。</p>';
-  h+=filt==='sp'?(list.map(spCard).join('')+`<div class="acts">${btn('special','',I('plus','in')+'新增特別任務','pk')}</div>`):list.map(t=>tile(t,mode(t))).join('')||`<p class="empty">${E('box')}這裡還沒有家務</p>`;
+  h+=filt==='rec'?'<p class="note">每兩週以上做一次的家務，最久沒做的在最上面。</p>':filt==='open'?'<p class="note">點「我來」就變成你的。</p>':'<p class="note">點家務可以看詳細、分派給別人。右下角「＋」新增家務。</p>';
+  h+=filt==='rec'?recList(list):filt==='sp'?(list.map(spCard).join('')+`<div class="acts">${btn('special','',I('plus','in')+'新增特別任務','pk')}</div>`):list.map(t=>tile(t,mode(t))).join('')||`<p class="empty">${E('box')}這裡還沒有家務</p>`;
   const done=tasks.filter(t=>t.kind==='once'&&t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
   if(done.length)h+=`<details><summary>已完成的一次性任務（${done.length}）</summary>${done.map(t=>tile(t,'plain')).join('')}<div class="acts">${isChild()?'':btn('clear','','清除已完成','sm')}</div></details>`;
   return h;
@@ -1248,7 +1274,7 @@ function choresView(){
 /* ---------- 家務詳細 ---------- */
 let detId=null;
 function dots7(t){
-  if(!['day','wd','every','week','month'].includes(t.kind))return '';
+  if(isRec(t)||!['day','wd','every','week','month'].includes(t.kind))return '';
   const d0=today();let h='';
   for(let i=6;i>=0;i--){const k=addD(d0,-i),by=doneBy(t,k);h+=`<i title="${esc(k.slice(5))}" style="${by.length?`background:${by.length>1?'var(--acc)':tint(by[0])};border-color:transparent`:''}"></i>`}
   return `<div class="dots">近 7 天：${h}<span>（顏色＝誰做的）</span></div>`;
@@ -1271,6 +1297,7 @@ function drawDet(){
   if(ox.length&&!mine&&!s.done)A.push(btn('nudge',t.id,E('bell')+'提醒'+esc(ox.map(nm).join('、')),'pb'),btn('cover',t.id,E('help')+'我幫忙做','pa'));
   if(ox.length&&!mine)A.push(btn('thank',t.id,E('heart')+'送感謝','pk'));
   if(isPetTask(t))A.push(btn('petLog','',E('paw')+'記錄寵物狀況','k3'));
+  if(canBack(t))A.push(btn('back',t.id,E('calendar')+(lastLog(t)?'改上次的日期':'補上次的日期'),''));
   A.push(btn('prog',t.id,E('note')+'更新進度',''));
   if(!locked)A.push(btn('edit',t.id,E('edit')+'修改設定',''));
   if(own(t).length&&!t.priv&&!isChild())A.push(btn('unclaim',t.id,E('out')+'放回沒人負責',''));
@@ -1468,6 +1495,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b||!db)return;
   const a=b.dataset.a,id=b.dataset.id,t=T(id),o=other();
   if(a==='edit'){openEdit(t);return}
+  if(a==='back'){openBack(t);return}
   if(a==='gdo'){if(!me){pickWho();return}const tt=T(id);if(!tt)return;const m=multi(tt),n=tt.n||1,c0=m?perLogs(tt).length:0,fin=!m||c0+1>=n;
     b.classList.add(fin?'bye':'bump');setTimeout(async()=>{const lid=await complete(tt,false);if(!lid)return;toast(m&&!fin?`${tt.title} ${c0+1}/${n}`:`${tt.title} 完成`,()=>undoLog(lid));if(fin&&isPetTask(tt)&&pets.length)setTimeout(()=>openPetLog(null,tt.title),300)},fin?380:0);return}
   if(a==='det'){if($('notifD').open)$('notifD').close();openDet(id);return}
@@ -1558,7 +1586,7 @@ document.addEventListener('click',async e=>{
   else if(a==='nudge'){const tos=ownersExcept(t);try{for(const k of tos){const nid=uid();await db.doc('nudges/'+nid).set({id:nid,from:me,to:k,taskId:id,title:t.title,at:Date.now(),seen:false})}toast(`已提醒 ${tos.map(nm).join('、')}`)}catch(_){toast('提醒失敗')}}
   else if(a==='nudgeDone'){const n=nudges.find(x=>x.id===id),tt=n&&T(n.taskId);if(tt)await complete(tt,false);else try{await db.doc('nudges/'+id).update({seen:true})}catch(_){};toast('完成！')}
   else if(a==='nudgeOk'){try{await db.doc('nudges/'+id).update({seen:true})}catch(_){}}
-  else if(a==='thank'){if($('detD').open)$('detD').close();const l=log.filter(l=>l.taskId===id&&l.by!==me&&!isKid(l.by)).sort((x,y)=>y.at-x.at)[0];openKudos(l?l.by:(own(t).find(x=>x!==me)||o),`謝謝你做「${t.title}」，你今天超棒！`)}
+  else if(a==='thank'){if($('detD').open)$('detD').close();const l=log.filter(l=>l.taskId===id&&l.by!==me&&!l.back&&!isKid(l.by)).sort((x,y)=>y.at-x.at)[0];openKudos(l?l.by:(own(t).find(x=>x!==me)||o),`謝謝你做「${t.title}」，你今天超棒！`)}
   else if(a==='clear'){for(const x of tasks.filter(x=>x.kind==='once'&&x.done))try{await db.doc('tasks/'+x.id).delete()}catch(_){}}
   else if(a==='pin'){const m=msgs.find(x=>x.id===id);try{if(!m.pin)await unpin();await db.doc('msgs/'+id).update({pin:!m.pin})}catch(_){}}
   else if(a==='delmsg'){try{await db.doc('msgs/'+id).delete()}catch(_){}}
@@ -1579,7 +1607,7 @@ $('fWd').innerHTML=[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" value="
 function kindUI(){
   const k=$('fKind').value;
   $('nBox').hidden=!['day','week','month','every'].includes(k);
-  $('nLbl').textContent=k==='every'?'每隔幾天':'次數';
+  $('nLbl').textContent=k==='every'?'每隔幾天':'次數';$('fN').max=k==='every'?366:31;
   $('wdBox').hidden=k!=='wd';
   $('dateBox').hidden=!['once','every'].includes(k);
   $('dateLbl').textContent=k==='every'?'從哪天開始':'日期';
@@ -1593,7 +1621,7 @@ function drawSubs(){
 $('subList').addEventListener('input',e=>{const i=e.target.dataset.si;if(i!==undefined)subs[+i][e.target.dataset.f]=e.target.value});
 $('subList').addEventListener('click',e=>{const i=e.target.dataset.sdel;if(i!==undefined){subs.splice(+i,1);drawSubs()}});
 $('subAdd').onclick=()=>{subs.push({title:'',owner:'',done:false});drawSubs();$('subList').querySelector(`input[data-si="${subs.length-1}"]`).focus()};
-const QF=[['day',1,'每天'],['day',2,'每天 2 次'],['week',1,'每週 1 次'],['week',2,'每週 2 次'],['week',3,'每週 3 次'],['every',14,'每 2 週'],['month',1,'每月 1 次'],['once',1,'只做一次']];
+const QF=[['day',1,'每天'],['day',2,'每天 2 次'],['week',1,'每週 1 次'],['week',2,'每週 2 次'],['week',3,'每週 3 次'],['every',14,'每 2 週'],['month',1,'每月 1 次'],['every',90,'每 3 個月'],['every',180,'每半年'],['once',1,'只做一次']];
 let fIcon='';
 function drawIcons(){$('fIcons').innerHTML=PICK.map(x=>`<button type="button" data-ic="${x}" aria-pressed="${x===fIcon}" aria-label="圖示 ${x}">${I(x)}</button>`).join('')}
 $('fIcons').addEventListener('click',e=>{const x=e.target.closest('[data-ic]')?.dataset.ic;if(x){fIcon=x;drawIcons()}});
@@ -1619,7 +1647,7 @@ $('frm').addEventListener('submit',e=>{e.preventDefault();if(!editing)return;con
   if(k==='wd'&&!days.length){toast('請至少選一天');return}
   const rem=[2,1,0].filter(n=>$('r'+n).checked);
   const ti=$('fTitle').value.trim()||editing.title;if(!ti){toast('請輸入名稱');return}
-  const data={title:ti,icon:fIcon,owners:ow==='*'?MK():ow?ow.split(','):[],kind:k,n:Math.max(1,Math.min(31,parseInt($('fN').value)||1)),days,
+  const data={title:ti,icon:fIcon,owners:ow==='*'?MK():ow?ow.split(','):[],kind:k,n:Math.max(1,Math.min(k==='every'?366:31,parseInt($('fN').value)||1)),days,
     due:['once','every'].includes(k)?$('fDate').value:'',time:$('fTime').value,loc:$('fLoc').value.trim(),rem,notes:$('fNotes').value.trim(),
     subs:subs.filter(s=>s.title.trim()).map(s=>({title:s.title.trim(),owner:s.owner||'',done:!!s.done}))};
   if(editing.isNew){const {isNew,iconTouched,...base}=editing;save({...base,...data,...(!$('privBox').hidden&&$('fPriv').checked?{priv:me,owners:[me]}:{})});toast('已新增')}else{patch(editing.id,data);toast('已儲存')}
@@ -1700,6 +1728,18 @@ $('kCancel').onclick=()=>$('kudD').close();
 $('kfrm').addEventListener('submit',async e=>{e.preventDefault();const v=$('kMsg').value.trim();if(!v)return;const id=uid();
   try{await db.doc('kudos/'+id).set({id,kind:'thanks',from:me,to:kudoTo,text:v,at:Date.now(),seen:false});post(`♥ ${nm(me)} 對 ${nm(kudoTo)} 說：${v}`,true);toast('已送出感謝')}catch(_){toast('送出失敗')}
   $('kudD').close()});
+/* 補上次的日期：開始用 App 以前做的，或忘了記的。只存日期和補記的人，不算進每週回顧 */
+let backId=null;const BACK=[[14,'2 週前'],[30,'1 個月前'],[91,'3 個月前'],[182,'半年前']];
+function drawBack(){$('bkX').innerHTML=BACK.map(([n,l])=>`<button type="button" data-bk="${n}" aria-pressed="${$('bkI').value===addD(today(),-n)}">${l}</button>`).join('')}
+function openBack(t){if(!t)return;if(!me)return pickWho();backId=t.id;$('bkT').textContent=`上次「${t.title}」是哪天？`;$('bkI').max=addD(today(),-1);$('bkI').value=lastLog(t)?.date||'';$('bkE').textContent='';drawBack();$('backD').showModal()}
+$('bkX').addEventListener('click',e=>{const n=e.target.closest('[data-bk]')?.dataset.bk;if(n){$('bkI').value=addD(today(),-n);$('bkE').textContent='';drawBack()}});
+$('bkI').addEventListener('input',drawBack);$('bkNo').onclick=()=>$('backD').close();
+$('bkF').addEventListener('submit',async e=>{e.preventDefault();const t=T(backId),d=$('bkI').value;if(!t){$('backD').close();return}
+  if(!d||d>=today()){$('bkE').textContent=d?'請選今天以前的日期。今天做的，直接按「完成」就好。':'請選日期。';return}
+  const id=uid(),was=log.filter(l=>l.taskId===t.id&&l.back);
+  try{await db.doc('log/'+id).set({id,taskId:t.id,title:t.title,by:me,for:null,cover:false,photo:null,date:d,at:+pd(d)+432e5,back:true,...(t.priv?{priv:me}:{})})}catch(_){$('bkE').textContent='儲存失敗，請再試一次。';return}
+  for(const l of was)try{await db.doc('log/'+l.id).delete()}catch(_){}
+  $('backD').close();toast('已補上日期',was.length?null:()=>undoLog(id))});
 $('pCancel2').onclick=()=>$('progD').close();
 $('pfrm').addEventListener('submit',async e=>{e.preventDefault();const v=$('pText').value.trim(),t=T(progTask);if(!v||!t)return;
   await patch(t.id,{prog:[...(t.prog||[]),{by:me,text:v,at:Date.now()}].slice(-20)});say(t,`${nm(me)} 更新了「${t.title}」的進度：${v}`);$('progD').close();toast('進度已更新')});
@@ -2198,7 +2238,7 @@ function saveKid(){if($('kidBox').hidden)return;const id=!$('sKid').checked?'':i
 let soundOn=true;try{soundOn=localStorage.getItem('chores.sound')!=='0'}catch(e){}
 let combo={n:0,at:0},cheerAt=0,actx=null;
 const STAGES=[0,5,12,20,30,45],STAGE_NAME=['小屋','開花了','圍籬','燈串','新的樹','彩虹'];
-const famWeek=()=>log.filter(l=>l.date>=weekStart(today())).length;
+const famWeek=()=>log.filter(l=>!l.back&&l.date>=weekStart(today())).length;
 function stageInfo(){const n=famWeek();let st=0;for(let i=0;i<STAGES.length;i++)if(n>=STAGES[i])st=i;const next=STAGES[st+1];return{n,st,next,prev:STAGES[st]}}
 function chime(fin){if(!soundOn)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;
   (fin?[784,988,1319]:[880,1175]).forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(actx.destination);
@@ -2394,7 +2434,7 @@ setInterval(()=>{if(loaded.m&&loaded.t&&!document.querySelector('dialog[open]'))
     else if(!s.metadata?.fromCache){loaded.m=true;if(!$('setup').open){sNames=[{k:'a',name:''},{k:'b',name:''}];drawNames();$('fPhotosL').hidden=$('featNote').hidden=true;$('fPets').checked=$('fElders').checked=$('fMeds').checked=false;$('fKids').checked=true;$('eldBox').hidden=$('kidBox').hidden=$('pushBox').hidden=true;$('nickBox').hidden=true;$('setup').showModal()}}
   },()=>toast('讀取設定失敗'));
   db.collection('tasks').onSnapshot(s=>{tasks=s.docs.map(d=>({...d.data(),id:d.id}));loaded.t=true;ready()},()=>toast('讀取任務失敗'));
-  db.collection('log').where('date','>=',cutoff).onSnapshot(s=>{log=s.docs.map(d=>{const l={...d.data(),id:d.id};return l.kid?{...l,rby:l.by,by:'kid:'+l.kid}:l});if(loaded.m)render()},()=>{});
+  db.collection('log').onSnapshot(s=>{log=s.docs.map(d=>{const l={...d.data(),id:d.id};return l.kid?{...l,rby:l.by,by:'kid:'+l.kid}:l});if(loaded.m)render()},()=>{});
   db.collection('shop').onSnapshot(s=>{shop=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m)render()},()=>{});
   db.collection('buys').onSnapshot(s=>{buys=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m&&tab==='shop')render()},()=>{});
   db.collection('msgs').onSnapshot(s=>{msgs=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m&&['board','today'].includes(tab))render()},()=>{});

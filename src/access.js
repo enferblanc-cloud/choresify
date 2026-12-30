@@ -1,16 +1,16 @@
 // 誰能看、誰能改。所有規則都在伺服器執行，瀏覽器送來的「誰做的」一律不採信。
 export const KEYS = ['a', 'b', 'c', 'd', 'e', 'f'];
 export const ROLES = ['admin', 'adult', 'child'];
-export const COLLECTIONS = new Set(['meta', 'prefs', 'tasks', 'log', 'msgs', 'nudges', 'kudos', 'pets', 'petlog', 'kids', 'kidlog', 'xp', 'checkin', 'stickers', 'avatars', 'shop', 'buys', 'elders', 'elderlog', 'meds', 'medlog', 'stars', 'gifts']);
+export const COLLECTIONS = new Set(['meta', 'prefs', 'tasks', 'log', 'msgs', 'nudges', 'kudos', 'pets', 'petlog', 'kids', 'kidlog', 'xp', 'checkin', 'stickers', 'avatars', 'shop', 'buys', 'elders', 'elderlog', 'meds', 'medlog', 'stars', 'gifts', 'babylog']);
 // 記錄「誰」的欄位
-export const AUTHOR = { log: 'by', petlog: 'by', kidlog: 'by', checkin: 'by', stickers: 'by', buys: 'by', elderlog: 'by', medlog: 'by', msgs: 'from', kudos: 'from', nudges: 'from' };
+export const AUTHOR = { log: 'by', petlog: 'by', kidlog: 'by', checkin: 'by', stickers: 'by', buys: 'by', elderlog: 'by', medlog: 'by', babylog: 'by', msgs: 'from', kudos: 'from', nudges: 'from' };
 
 const deny = (msg = '沒有權限') => { throw Error(msg); };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
 
 // 小朋友和長輩的健康、醫療紀錄，孩子的帳號看不到；寵物的可以
-const PRIVATE = new Set(['kids', 'kidlog', 'elders', 'elderlog']);
+const PRIVATE = new Set(['kids', 'kidlog', 'elders', 'elderlog', 'babylog']);
 
 export function visible(who, col, id, d) {
   if (col === 'prefs') return id === who.k;
@@ -81,6 +81,17 @@ function gift(id, old, d) {
   return { id, title, cost, type: d.type === 'fun' ? 'fun' : 'gift', created: old?.created || Date.now() };
 }
 
+// 照顧 BB 的一筆：餵奶、換片、睡覺。輪流照顧，所以哪位大人都能補奶量、改時間、按醒來；誰記的、誰按醒來的由伺服器記
+const BABY = { milk: ['breast', 'formula'], nappy: ['pee', 'poop'], sleep: [''] };
+function babyEntry(k, old, d) {
+  const type = old ? old.type : d.type, kid = old ? old.kidId : d.kidId, soon = Date.now() + 5 * 60e3, time = x => Number.isFinite(x) && x > 0 && x <= soon;
+  if (!Object.hasOwn(BABY, type) || typeof kid !== 'string' || !BABY[type].includes(d.kind) || !time(d.at) || !/^\d{4}-\d\d-\d\d$/.test(d.date)) deny();
+  const out = { type, kidId: kid, kind: d.kind, by: old ? old.by : k, at: d.at, date: d.date };
+  if (type === 'milk' && d.ml != null) { if (!(Number.isInteger(d.ml) && d.ml > 0 && d.ml <= 999)) deny(); out.ml = d.ml; }
+  if (type === 'sleep' && d.end != null) { if (!time(d.end) || d.end < d.at) deny(); out.end = d.end; out.endBy = old?.end != null ? old.endBy : k; }
+  return out;
+}
+
 function childTask(k, old, d) {
   if (!old) {
     if (d.req) deny();
@@ -127,6 +138,7 @@ export function checkWrite(who, col, id, old, next) {
   // 私人與否在建立時決定，之後不能改
   if (old ? (old.priv || null) !== (d.priv || null) : d.priv && d.priv !== k) deny();
   if (col === 'shop') return shopItem(k, old, d);
+  if (col === 'babylog') return babyEntry(k, old, d);
   if (author) {
     if (!old) d[author] = k;
     else if (old[author] !== k) {
@@ -162,7 +174,7 @@ export function forget(k, col, id, d) {
   }
   if (col === 'prefs') { const nick = { ...d.nick }; delete nick[k]; return { ...d, nick }; }
   const swap = v => v === k ? 'gone' : v, out = { ...d };
-  for (const f of ['by', 'from', 'to', 'to2', 'for', 'cby', 'doneBy', 'gotBy', 'okBy']) if (f in out) out[f] = swap(out[f]);
+  for (const f of ['by', 'from', 'to', 'to2', 'for', 'cby', 'doneBy', 'gotBy', 'okBy', 'endBy']) if (f in out) out[f] = swap(out[f]);
   if (Array.isArray(out.owners)) out.owners = out.owners.filter(o => o !== k);
   if (out.req && (out.req.from === k || out.req.to === k)) out.req = null;
   if (Array.isArray(out.subs)) out.subs = out.subs.map(s => s.owner === k ? { ...s, owner: '' } : s);

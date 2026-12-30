@@ -377,6 +377,25 @@ test('小朋友的星星：幾顆由大人決定，換禮物要大人答應', as
   for (const p of ['tasks/st', 'tasks/mine', 'gifts/g1']) await d2.send('delete', p);
 });
 
+test('照顧 BB：餵奶、換片、睡覺', async () => {
+  const d = await dad.ws(), m = await mum.ws(), c = await kid.ws(), at = Date.now() - 3600e3, date = new Date(at).toISOString().slice(0, 10), G = i => d.docs.get('babylog/' + i);
+  assert.equal(await d.send('set', 'kids/bb', { id: 'bb', name: '小豆', baby: true }), 'ok');
+  const add = (s, id, x) => s.send('set', 'babylog/' + id, { id, kidId: 'bb', at, date, ...x });
+  assert.equal(await add(d, 'm1', { type: 'milk', kind: 'formula', by: 'b', junk: 1 }), 'ok'); await settle();
+  assert.deepEqual(G('m1'), { type: 'milk', kidId: 'bb', kind: 'formula', by: 'a', at, date });
+  assert.equal(await m.send('update', 'babylog/m1', { ml: 120, kidId: 'x', by: 'b' }), 'ok'); await settle(); // 另一位大人補奶量，仍算原本那個人記的
+  assert.deepEqual([G('m1').ml, G('m1').by, G('m1').kidId], [120, 'a', 'bb']);
+  assert.equal(await add(d, 's1', { type: 'sleep', kind: '' }), 'ok');
+  assert.equal(await m.send('update', 'babylog/s1', { end: at + 60e3, endBy: 'a' }), 'ok'); await settle();
+  assert.deepEqual([G('s1').by, G('s1').endBy, G('s1').end], ['a', 'b', at + 60e3]);
+  assert.equal(await m.send('update', 'babylog/s1', { end: null }), 'ok'); await settle(); assert.equal(G('s1').end, undefined);
+  for (const bad of [{ type: 'milk', kind: 'tea' }, { type: 'constructor', kind: '' }, { type: 'milk', kind: 'breast', ml: 5000 }, { type: 'nappy', kind: 'pee', at: Date.now() + 864e5 }, { type: 'sleep', kind: '', end: at - 1 }, { type: 'nappy', kind: 'pee', kidId: 'nobody' }]) assert.notEqual(await add(d, 'bad', bad), 'ok');
+  assert.ok(![...c.docs.keys(), ...(await kid.ws()).docs.keys()].some(k => k.startsWith('babylog/'))); // 孩子帳號看不到，也不能寫
+  assert.notEqual(await add(c, 'k', { type: 'nappy', kind: 'pee' }), 'ok');
+  assert.equal(await m.send('delete', 'babylog/s1'), 'ok');
+  assert.equal(await d.send('delete', 'kids/bb'), 'ok'); await settle(); assert.equal(G('m1'), undefined);
+});
+
 test('離開小朋友模式的密碼：只有大人能設，內容不外流，連錯會鎖住', async () => {
   const set = (b, pin) => b.post('/api/pin', { pin }), check = (b, pin) => b.post('/api/pin/check', { pin });
   assert.match((await check(kid, '1234')).error, /還沒有設定/);

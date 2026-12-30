@@ -174,20 +174,28 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .subs li{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:15px}
 .subs li.d span{text-decoration:line-through;color:var(--soft)}
 .shr{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:10px;border-radius:18px;background:var(--card);box-shadow:0 6px 20px var(--shade);padding:0 16px;text-align:start}.shr span{flex:1}.shr b{color:var(--soft);font-weight:normal}
-.db .shr{background:var(--sand);box-shadow:none}.db .shr b{color:var(--ink)}
-#shopD{padding-block:0}#shTop{position:sticky;top:0;z-index:1;background:var(--card);padding:16px 0 6px}
-#shopD .shh{display:flex;align-items:center;gap:8px;margin-bottom:12px}#shopD .shh h2{margin:0;flex:1}#shopD .shh button{background:transparent;padding:0 10px;color:var(--soft)}
+.db .shr{background:var(--sand);box-shadow:none}.db .shr b{color:var(--ink)}.shr .ic{width:36px;height:36px;border-radius:50%}.shr .ic .svg{width:22px;height:22px}
+#shopD{padding:0;overflow:hidden}#shopD[open]{display:flex;flex-direction:column}
+.shb{position:relative;flex:none;display:flex;align-items:flex-end;gap:10px;background:var(--rose);padding:40px 20px 0;overflow:hidden}
+.shb h2{margin:0;flex:1;white-space:nowrap;padding-bottom:22px;font-size:24px}.shb .bk{width:124px;height:88px;flex:none;display:block;margin-inline-end:34px}@media(max-width:360px){.shb .bk{width:100px;height:71px}.shb h2{font-size:22px}}.shb .aw{position:absolute;inset:0 0 auto;width:100%;height:32px;display:block}
+.shb button{position:absolute;right:12px;top:42px;width:44px;padding:0;background:transparent;display:grid;place-items:center}
+@media(max-height:560px){.shb .bk{display:none}.shb h2{padding-bottom:12px}}
+#shTop{flex:none;padding:14px 20px 4px}#shBody{flex:1;overflow:auto;padding:0 20px 20px}
+.shn{display:flex;align-items:center;justify-content:space-between;min-height:44px;color:var(--soft);font-size:14px}.shn button{background:transparent;padding:0 4px;color:var(--soft);font-size:14px}
 #shF{position:relative;margin:0}#shIn{min-height:52px;border-radius:18px;padding-inline-end:60px}#shF button{position:absolute;inset:4px 4px 4px auto;width:44px;padding:0;border-radius:14px;display:grid;place-items:center}
 #shErr{color:var(--bad);margin:6px 0 0}#shErr:empty{display:none}
 #shHint:empty{display:none}#shHint{margin-top:10px}
-.shl{margin:8px 0 0;padding:0;list-style:none}.shl li{display:flex;align-items:center}
-.shl label{flex:1;display:flex;align-items:center;gap:14px;min-height:50px;cursor:pointer;font-size:18px;overflow-wrap:anywhere}
-.shl input{appearance:none;width:28px;height:28px;flex:none;margin:0;padding:0;border:2px solid var(--soft);border-radius:50%;background:transparent;display:grid;place-items:center;cursor:pointer}
-.shl input:checked{background:var(--ok);border-color:var(--ok)}.shl input:checked::after{content:'';width:7px;height:13px;border:solid var(--on);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
-.shl .d span{text-decoration:line-through;color:var(--soft)}.shl .new{animation:pop .3s}
+.shl{margin:0;padding:0;list-style:none}.shl li{display:flex;align-items:center}
+.shl label{position:relative;flex:1;display:flex;align-items:center;gap:14px;min-height:58px;cursor:pointer;font-size:18px;overflow-wrap:anywhere}
+.shl input{position:absolute;opacity:0;width:44px;height:44px;margin:0;cursor:pointer}
+.shl .ic{width:46px;height:46px;border-radius:50%;transition:background .2s}.shl .ic .svg{width:28px;height:28px}
+.shl input:focus-visible+.ic{outline:3px solid var(--focus);outline-offset:2px}
+.shl .d .ic{--ib:var(--ok);--ik:var(--on);animation:burst .4s}.shl .d .ic .svg{fill:none;stroke-width:2.6}
+.shl .d .n{text-decoration:line-through;color:var(--soft)}.shl .new{animation:pop .3s}
+.pchips .pi{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:0 14px 0 5px}.pi .ic{width:30px;height:30px;border-radius:50%}.pi .ic .svg:not(.in){width:19px;height:19px}
 .shl li button{width:44px;padding:0;background:transparent;color:var(--bad);display:grid;place-items:center;flex:none}
 .shp{color:var(--soft);font-size:14px;margin:18px 0 8px}.pchips button .in{width:14px;height:14px;margin-inline-start:4px}
-#shFin{position:sticky;bottom:0;background:var(--card);padding:14px 0 20px}#shFin:empty{padding:0 0 20px;position:static}#shFin button{width:100%;min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px}
+#shFin{flex:none;padding:10px 20px 20px}#shFin:empty{display:none}#shFin button{width:100%;min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px}
 #presetD{width:min(760px,96vw);padding:0;overflow:hidden}
 .ph{padding:16px 18px 8px}
 .pbody:focus-visible{outline:0}.pbody{overflow:auto;max-height:calc(90vh - 160px);padding:0 18px 12px}
@@ -425,8 +433,10 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 
 <dialog id="detD"><div id="detBody"></div></dialog>
 
-<dialog id="shopD"><div id="shTop"><div class="shh"><h2>購物清單</h2><button type="button" id="shEd" aria-pressed="false">編輯</button><button type="button" id="shClose" aria-label="關閉"><svg class="svg in" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-<form id="shF"><input id="shIn" maxlength="600" autocomplete="off" enterkeyhint="done" aria-label="要買的東西" placeholder="要買什麼？"><button class="pk" type="submit" aria-label="加入"><svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></form><p id="shErr" role="alert"></p>
+<dialog id="shopD"><div class="shb"><svg class="aw" aria-hidden="true"><defs><pattern id="awn" width="52" height="32" patternUnits="userSpaceOnUse"><path fill="#e07a5f" d="M0 0h26v19a13 13 0 0 1-26 0z"/><path fill="#fff8ef" d="M26 0h26v19a13 13 0 0 1-26 0z"/><path fill="#3d405b" opacity=".12" d="M0 0h52v5H0z"/></pattern></defs><rect width="100%" height="32" fill="url(#awn)"/></svg><h2>購物清單</h2>
+<svg class="bk" viewBox="0 0 124 88" aria-hidden="true"><g transform="rotate(-24 34 34)"><rect x="26" y="2" width="17" height="56" rx="8.500" fill="#e5a368"/><path d="M30 14l9 5M30 25l9 5" stroke="#fff0d8" stroke-width="3" stroke-linecap="round"/></g><path fill="#81b29a" d="M52 46C40 38 38 22 46 14c4 3 6 6 7 10 1-7 5-13 11-15 5 9 3 22-4 30z"/><path stroke="#5f9179" stroke-width="2" stroke-linecap="round" fill="none" d="M54 44c0-9 2-17 6-24M50 38c0-6-1-11-3-15"/><path fill="#fff" d="M68 18l5-9h15l5 9v32H68z"/><path fill="#8fc4d6" d="M68 18l5-9h15l5 9zM68 28h25v9H68z"/><circle cx="101" cy="36" r="12" fill="#e07a5f"/><path d="M101 25c0-4 2-7 5-8" stroke="#3d405b" stroke-width="2.500" stroke-linecap="round" fill="none"/><path fill="#f2cc8f" d="M16 46h92l-8 42H24z"/><path stroke="#dfae62" stroke-width="3" stroke-linecap="round" d="M34 58l2 26M90 58l-2 26"/><rect x="10" y="41" width="104" height="12" rx="6" fill="#dfae62"/><g fill="#3d405b"><circle cx="53" cy="65" r="2.600"/><circle cx="71" cy="65" r="2.600"/></g><path d="M58 70c2 3 6 3 8 0" stroke="#3d405b" stroke-width="2.400" stroke-linecap="round" fill="none"/><g fill="#e07a5f" opacity=".45"><circle cx="46" cy="70" r="3.500"/><circle cx="78" cy="70" r="3.500"/></g></svg>
+<button type="button" id="shClose" aria-label="關閉"><svg class="svg in" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="shTop"><form id="shF"><input id="shIn" maxlength="600" autocomplete="off" enterkeyhint="done" aria-label="要買的東西" placeholder="要買什麼？"><button class="pk" type="submit" aria-label="加入"><svg class="svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></form><p id="shErr" role="alert"></p>
 <div class="pchips" id="shHint"></div></div><div id="shBody"></div><div id="shFin"></div></dialog>
 
 <dialog id="dlg"><form id="frm">
@@ -716,9 +726,31 @@ child:'M12 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.5 22v-6l-2-1 1-4a4.5 4.5 0 0 1 9 0l1
 plane:'M2 16l20-8-3 9-6-2-3 4v-5l9-6-11 5z',
 star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
 medic:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
+greens:'M9 13c-4-1-5-4-4-8 3-1 5 0 7 2 2-2 4-3 7-2 1 4 0 7-4 8l-1 6a2 2 0 0 1-4 0zM12 7v7',
+carrot:'M14 9c-4-2-6 0-7 3l-3 8 8-3c3-1 5-3 2-8zM14 9l1-5M15 9l5-3M15 9.500l5 1.500M9 12l2 2M7.500 16l1.500 1',
+apple:'M12 8c-2-1.600-7-1.400-7 4.500C5 17 8 21 10 21c1 0 1.200-.5 2-.5s1 .5 2 .5c2 0 5-4 5-8.500C19 6.600 14 6.400 12 8zM12 8c0-2 .8-4 3-5',
+banana:'M7 3c-1 7 4 13 13 12l1 2.500C11 22 2 15 4.500 4zM7 3L4.500 4',
+citrus:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 4v16M5.100 8l13.800 8M18.900 8L5.100 16',
+mushroom:'M4 12a8 8 0 0 1 16 0zM9.500 12v6a2.500 2.500 0 0 0 5 0v-6M9 8.500h.01M14 7.500h.01',
+steak:'M5 8c3-5 11-5 14 0 2 5-1 6-4 7s-3 5-7 4-5-7-3-11zM8 10.500a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+drum:'M20 8A5.500 5.500 0 0 0 10 6c-2 3-1 5-3 8l3 3c3-2 5-1 8-3a6 6 0 0 0 2-6zM8.500 15.500L6 18M6 18a1.700 1.700 0 1 0-1.700 1.700A1.700 1.700 0 1 0 6 18',
+egg:'M12 3c3.500 0 6.500 6 6.500 10.500a6.500 6.500 0 0 1-13 0C5.500 9 8.500 3 12 3zM8.800 13.500a3.200 3.200 0 0 0 2.200 3',
+milk:'M8 3h8v3l2 4v11H6V10l2-4zM8 6h8M6 10h12M9.500 15h5',
+cheese:'M3 12l12-7c3 0 6 3 6 7zM3 12h18v7H3zM8 15.500h.01M13 15.500h3',
+bread:'M6 11a3.500 3.500 0 0 1 1-6.500h10a3.500 3.500 0 0 1 1 6.500v9H6zM10 9.500v6M14 9.500v6',
+sack:'M8 3h8l-1.500 3c3 2 4.500 6 4.500 9 0 4-2 6-7 6s-7-2-7-6c0-3 1.500-7 4.500-9zM9.500 6h5M10 14h4',
+bottle:'M10 3h4v4l2 3v11H8V10l2-3zM8 13h8M8 17.500h8',
+jar:'M7 3h10v3H7zM7 6c-1 1-1 1.500-1 2.500V19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8.500c0-1 0-1.500-1-2.500M6 11h12M6 16h12',
+can:'M6 5.500c0-3 12-3 12 0v13c0 3-12 3-12 0zM6 5.500c0 3 12 3 12 0M6 11c0 2.600 12 2.600 12 0',
+cookie:'M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM9 9h.01M14 8h.01M9 14.500h.01M15 13h.01M12.500 17h.01',
+snow:'M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M10 4.500l2 2 2-2M10 19.500l2-2 2 2',
+roll:'M5 8a3 4 0 1 0 6 0a3 4 0 1 0-6 0M8 4h9c1.700 0 3 2 3 4v11l-2.200-1.500L15.500 19l-2.300-1.500L11 19V8M8 8h.01',
+pump:'M8 10h8l1 3v8H7v-8zM12 10V6M15 6H9c-1.200 0-2 .6-2 1.700M10 16h4',
+brush:'M3 19L14.500 7.500l2 2L5 21zM13 6l4-3 4 4-3 4zM16.500 6l1.500 1.500',
+battery:'M3 8h15v8H3zM18 10.500h3v3h-3M11 9.800L8.500 12.300h4L10 14.500',
 cake:'M4 21h16v-8H4zM4 16c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 0M12 13V9M12 6.5c-1-1-1-2.5 0-3.5 1 1 1 2.5 0 3.5'
 };
-const ICC={towel:4,fan:6,bulb:6,plane:6,star:6,medic:3,cake:6,broom:1,bucket:1,vacuum:1,sponge:1,window:1,bath:1,toilet:1,plank:1,
+const ICC={greens:5,carrot:3,apple:3,banana:2,citrus:2,mushroom:6,steak:3,drum:6,egg:2,milk:4,cheese:2,bread:6,sack:6,bottle:3,jar:6,can:4,cookie:6,snow:4,roll:4,pump:1,brush:1,battery:5,towel:4,fan:6,bulb:6,plane:6,star:6,medic:3,cake:6,broom:1,bucket:1,vacuum:1,sponge:1,window:1,bath:1,toilet:1,plank:1,
 bowl:2,pan:2,fridge:2,cart:2,cup:2,
 cat:3,dog:3,fish:3,paw:3,
 shirt:4,basket:4,bed:4,
@@ -764,7 +796,7 @@ function ringBtn(t,act){
 }
 function gbtn(t,mode,fx=''){
   const s=stat(t),m=multi(t),n=m?Math.max(1,Math.min(12,t.n||1)):1,ls=m?perLogs(t):[],c=ls.length;
-  const bad=!s.done&&(s.late?s.label:s.urgent?'要加快':''),per=bad?`<small class="gper r">${bad}</small>`:perName(t)&&!weekLater(t)?`<small class="gper">${perName(t)}</small>`:''; // 和今天的家務排在一起時，標出次數是整週（月）的
+  const bad=!s.done&&(s.late?s.label:s.urgent?'要加快':''),per=bad?`<small class="gper r">${bad}</small>`:isShop(t)?`<small class="gper">${shopCount()}</small>`:perName(t)&&!weekLater(t)?`<small class="gper">${perName(t)}</small>`:''; // 和今天的家務排在一起時，標出次數是整週（月）的
   const R=29,C=2*Math.PI*R,seg=C/n,gap=n>1?6:0;
   let arcs='';for(let i=0;i<n;i++){const l=ls[i];arcs+=`<circle cx="34" cy="34" r="${R}" fill="none" stroke="${l?arcCol(l.by):'var(--line)'}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${Math.max(.1,seg-gap)} ${C}" stroke-dashoffset="${-i*seg}" transform="rotate(-90 34 34)"/>`}
   const act=mode==='mine'?(isShop(t)?'shop':'gdo'):'det',o=own(t); // 購物家務先打開清單，在清單裡按完成
@@ -1049,7 +1081,7 @@ function todayView(){
   const logsT=log.filter(l=>l.date===today()&&(todayMode==='me'?l.by===me:true)).sort((a,b)=>b.at-a.at),fin=!remain&&logsT.length>0;
   let h=`<div class="art ${artTime(hr)} ${hr<6||hr>=20?'':'day'}">${sceneSvg(hr,fin)}<div class="art-t"><div class="greet">${greet}，${todayMode==='me'?esc(nm(me)):'大家'}</div><div class="abig">${!remain?(fin?'完成！':tasks.length?'放假':'歡迎！'):`${tot-done}<small> 件</small>`}</div></div>
    <div class="aring">${ringArt(pct,artTime(hr)==='night')}<div><b>${done}/${tot}</b></div></div></div>`;
-  h+=`<div class="mode"><button data-a="tmode" data-id="me" aria-pressed="${todayMode==='me'}">我的</button><button data-a="tmode" data-id="all" aria-pressed="${todayMode==='all'}">全家</button></div>`+shopRow()+petSay();
+  h+=`<div class="mode"><button data-a="tmode" data-id="me" aria-pressed="${todayMode==='me'}">我的</button><button data-a="tmode" data-id="all" aria-pressed="${todayMode==='all'}">全家</button></div>`+petSay();
 
   const sps=specialList(60);
   const spDay=t=>diffD(t.due,today()),spNow=sps.filter(t=>spDay(t)<=1),spSoon=sps.filter(t=>spDay(t)>1&&spDay(t)<=7).slice(0,3),spRest=sps.length-spNow.length-spSoon.length; // 今明兩天的排最上面，一週內的排在家務後面，更遠的收起來
@@ -1057,7 +1089,7 @@ function todayView(){
   if(fin)h+=finCard(logsT);else if(todayMode==='all')h+=shareCard(remain);
   if(todayMode==='me'){
     const mine=tasks.filter(t=>mineT(t,me)&&todayPart(t)).sort(ord);
-    h+=(mine.length?`<div class="gg">${mine.map(t=>gbtn(t,'mine',mine.length===1?'last':multi(t)&&perLogs(t).length===(t.n||1)-1?'near':'')).join('')}</div>`:'')+(mine.length||fin||!tasks.length?'':`<p class="empty">${E('sparkle')}今天沒有你的家務</p>`);
+    h+=(mine.length||fin||!tasks.length?'':`<p class="empty">${E('sparkle')}今天沒有你的家務</p>`)+(l=>l&&`<div class="gg">${l}</div>`)(mine.map(t=>gbtn(t,'mine',mine.length===1?'last':multi(t)&&perLogs(t).length===(t.n||1)-1?'near':'')).join('')+shopCard(inScope));
     const open=items.filter(t=>!own(t).length&&!dayDone(t)).sort(ord);
     if(open.length)h+=`<button class="hint" data-a="goOpen" data-id="">${I('question','in')}<span>${open.length} 件還沒人分擔，來接一件？</span><b>›</b></button>`;
   }else{
@@ -1072,7 +1104,7 @@ function todayView(){
     }
     const open=items.filter(t=>!own(t).length&&!dayDone(t)).sort(ord);
     if(open.length)h+=`<div class="who-h"><span class="dot" style="background:var(--acc);width:16px;height:16px"></span>沒人負責<small>${open.length}</small></div>`+`<div class="gg">${open.map(t=>gbtn(t,'open')).join('')}</div>`;
-    h+=mineH;
+    const sc=shopCard(inScope);h+=mineH+(sc&&`<div class="who-h">全家一起</div><div class="gg">${sc}</div>`);
   }
   h+=gotRow(logsT);
   if(spSoon.length)h+=`<div class="who-h wk-h">${I('star','in')}快到的特別任務</div>`+spSoon.map(spCard).join('');
@@ -1170,12 +1202,21 @@ const AISLE=Object.entries({
  冷凍:'水餃 冷凍蔬菜 冰淇淋 冰塊',
  日用品:'衛生紙 廚房紙巾 面紙 濕紙巾 洗碗精 洗衣精 柔軟精 漂白水 垃圾袋 保鮮膜 鋁箔紙 菜瓜布 洗手乳 沐浴乳 洗髮精 牙膏 牙刷 棉花棒 電池 燈泡 尿布',
  寵物:'貓砂 貓糧 貓罐頭 狗糧 狗罐頭 寵物零食'}).map(([k,v])=>[k,v.split(' ')]);
+// 每樣東西的圖示；沒列到的用那一區的圖示
+const SHICO=Object.entries({carrot:'蘿蔔 地瓜 薑 南瓜',apple:'蘋果 番茄 草莓 水果 芒果 藍莓 葡萄',banana:'香蕉',citrus:'橘子 柳橙 檸檬 奇異果 果汁',mushroom:'菇',drum:'雞肉 雞腿 雞胸 雞翅',fish:'魚 蝦 海鮮',egg:'蛋',milk:'奶 豆漿 優格',cheese:'起司 奶油 豆腐',bread:'麵包 吐司 貝果',bowl:'麵 粥 水餃',sack:'米 麵粉 麥片',can:'罐頭 玉米罐',jar:'果醬 蜂蜜 味噌 咖哩 糖 鹽',cup:'咖啡 茶',bottle:'水 啤酒 酒 油 醋 醬油 番茄醬',roll:'衛生紙 紙巾 面紙 保鮮膜 鋁箔紙',brush:'牙膏 牙刷',trash:'垃圾袋',battery:'電池',bulb:'燈泡',sponge:'菜瓜布',child:'尿布',paw:'貓 狗 寵物',snow:'冰'}).flatMap(([i,v])=>v.split(' ').map(w=>[w,i]));
+const AICO=['greens','steak','milk','jar','cookie','snow','pump','paw','basket'];
+const shopIco=s=>{let best=null;for(const [w,i] of SHICO)if(s.includes(w)&&(!best||w.length>best[0].length))best=[w,i];const a=aisle(s);
+  return a===7?(s.includes('罐')?'can':'paw'):best?best[1]:AICO[a]};
+const shopIc=s=>`<span class="ic">${I(shopIco(s))}</span>`;
 const STARTER=['牛奶','雞蛋','麵包','米','青菜','水果','衛生紙','洗碗精'];
 const aisle=s=>{let best=AISLE.length,len=0;AISLE.forEach(([,ws],i)=>{for(const w of ws)if(w.length>len&&s.includes(w)){best=i;len=w.length}});return best};
 const shopKey=s=>s.trim().toLowerCase(),shopTodo=()=>shop.filter(x=>!x.got);
-let shSeen=new Set(),shFrom='',shMine=false,shEdit=false,shNew=new Set(); // shSeen：這次打開後看過的項目，打勾後先留在原位，點錯可以馬上改回來
-function shopRow(from=''){const n=shopTodo().length;return `<button class="shr" data-a="shop" data-id="${esc(from)}">${I('cart')}<span>購物清單</span><b>${n?n+' 項':''} ›</b></button>`}
-function openShop(from){shSeen=new Set();shFrom=from||'';shMine=shEdit=false;$('shIn').value='';$('shErr').textContent='';drawShop();if(!$('shopD').open)$('shopD').showModal();$('shopD').scrollTop=0}
+let shSeen=new Set(),shFrom='',shMine=false,shEdit=false,shNew=new Set(),shTick=''; // shSeen：這次打開後看過的項目，打勾後先留在原位，點錯可以馬上改回來
+const shopCount=()=>{const n=shopTodo().length;return n?`要買 ${n} 項`:'還沒有東西'};
+function shopRow(from=''){return `<button class="shr" data-a="shop" data-id="${esc(from)}"><span class="ic">${I('basket')}</span><span>購物清單</span><b>${shopCount()} ›</b></button>`}
+// 今天頁：和家務圖卡一樣大，排在最後；這一頁已經有購物家務的卡片時不重複放
+const shopCard=scope=>tasks.some(t=>isShop(t)&&scope(t)&&own(t).length&&(todayPart(t)||weekLater(t)))?'':`<div class="gb" role="button" tabindex="0" data-a="shop" data-id="" aria-label="購物清單，${shopCount()}"><span class="gr"><span class="ic">${I('basket')}</span></span><span class="gn">購物清單</span><small class="gper">${shopCount()}</small></div>`;
+function openShop(from){shSeen=new Set();shFrom=from||'';shTick='';shMine=shEdit=false;$('shIn').value='';$('shErr').textContent='';drawShop();if(!$('shopD').open)$('shopD').showModal();$('shBody').scrollTop=0}
 // 買過的（最近的在前），清單上已經有的不列
 function shopPast(){const on=new Set(shop.filter(x=>!x.got||shSeen.has(x.id)).map(x=>shopKey(x.title)));
   return [on,[...new Map(shop.filter(x=>x.got&&!on.has(shopKey(x.title))).sort((a,b)=>(b.gotAt||0)-(a.gotAt||0)).map(x=>[shopKey(x.title),x])).values()]]}
@@ -1183,17 +1224,18 @@ const shopSplit=s=>s.split(/[、，；;\n]|,(?!\d)/);
 function drawHint(){ // 打字時的建議：先找買過的，再找常見的
   const q=shopKey(shopSplit($('shIn').value).pop()),[on,past]=shopPast(),all=[...new Set([...past.map(x=>x.title),...AISLE.flatMap(a=>a[1])])];
   const hit=q?all.filter(w=>shopKey(w).includes(q)&&shopKey(w)!==q&&![...on].some(o=>o.includes(shopKey(w)))).sort((a,b)=>shopKey(b).startsWith(q)-shopKey(a).startsWith(q)).slice(0,5):[];
-  $('shHint').innerHTML=hit.map(w=>`<button type="button" data-shw="${esc(w)}">${esc(w)}</button>`).join('');
+  $('shHint').innerHTML=hit.map(w=>`<button type="button" class="pi" data-shw="${esc(w)}">${shopIc(w)}${esc(w)}</button>`).join('');
 }
 function drawShop(){
   for(const x of shopTodo())shSeen.add(x.id);
   const [,past]=shopPast(),l=shop.filter(x=>shSeen.has(x.id)).map(x=>[aisle(x.title),x]).sort((a,b)=>a[0]-b[0]||(a[1].at||0)-(b[1].at||0)); // 同一區的排在一起，逛的時候不用來回找
   const f=document.activeElement?.dataset?.shg;
-  $('shEd').hidden=!l.length&&!past.length;$('shEd').textContent=shEdit?'完成':'編輯';$('shEd').setAttribute('aria-pressed',shEdit);
-  const X=I('close','in');
-  $('shBody').innerHTML=(l.length?`<ul class="shl">${l.map(([,x])=>`<li class="${x.got?'d':''} ${shNew.has(shopKey(x.title))?'new':''}"><label><input type="checkbox" data-shg="${esc(x.id)}" ${x.got?'checked':''}><span>${esc(x.title)}</span></label>${shEdit?`<button type="button" data-shx="${esc(x.id)}" aria-label="刪除 ${esc(x.title)}">${X}</button>`:''}</li>`).join('')}</ul>`:'')
-   +(past.length?`<p class="shp">買過的，點一下加回來</p><div class="pchips">${past.slice(0,shEdit?60:8).map(x=>shEdit?`<button type="button" data-shx="${esc(x.id)}" aria-label="刪除 ${esc(x.title)}">${esc(x.title)}${X}</button>`:`<button type="button" data-shw="${esc(x.title)}">${esc(x.title)}</button>`).join('')}</div>`
-    :l.length?'':`<p class="shp">常買的，點一下就加入</p><div class="pchips">${STARTER.map(w=>`<button type="button" data-shw="${w}">${w}</button>`).join('')}</div>`);
+  const X=I('close','in'),n=l.filter(a=>!a[1].got).length,ed=l.length||past.length?`<button type="button" id="shEd" aria-pressed="${shEdit}">${shEdit?'完成':'編輯'}</button>`:'';
+  const chip=(w,x)=>`<button type="button" class="pi" ${x?`data-shx="${esc(x.id)}" aria-label="刪除 ${esc(w)}"`:`data-shw="${esc(w)}"`}>${shopIc(w)}${esc(w)}${x?X:''}</button>`;
+  $('shBody').innerHTML=(l.length?`<div class="shn"><span>${n?`還要買 ${n} 項`:'都買到了！'}</span>${ed}</div><ul class="shl">${l.map(([,x])=>`<li class="${x.got?'d':''} ${shNew.has(shopKey(x.title))?'new':''}"><label><input type="checkbox" data-shg="${esc(x.id)}" ${x.got?'checked':''}><span class="ic" ${x.got&&shTick!==x.id?'style="animation:none"':''}>${I(x.got?'check':shopIco(x.title))}</span><span class="n">${esc(x.title)}</span></label>${shEdit?`<button type="button" data-shx="${esc(x.id)}" aria-label="刪除 ${esc(x.title)}">${X}</button>`:''}</li>`).join('')}</ul>`:'')
+   +(past.length?`<div class="shn"><span>買過的，點一下加回來</span>${l.length?'':ed}</div><div class="pchips">${past.slice(0,shEdit?60:8).map(x=>chip(x.title,shEdit&&x)).join('')}</div>`
+    :l.length?'':`<div class="shn">常買的，點一下就加入</div><div class="pchips">${STARTER.map(w=>chip(w)).join('')}</div>`);
+  shTick='';
   shNew.clear();
   // 從購物家務打開，或剛剛買了東西，才問要不要順便完成家務
   const t=T(shFrom)||(shMine&&tasks.filter(t=>isShop(t)&&mineT(t,me)&&todoNow(t)).sort(sortT)[0]),can=t&&(t.kind==='once'?!t.done:!stat(t).done);
@@ -1216,12 +1258,12 @@ $('shIn').addEventListener('input',drawHint);
 $('shIn').addEventListener('paste',e=>{const v=e.clipboardData?.getData('text')||'';if(!/\n/.test(v.trim()))return; // 貼上多行的清單
   e.preventDefault();$('shIn').setRangeText(v.trim().split(/\s*\n\s*/).join('、'),$('shIn').selectionStart,$('shIn').selectionEnd,'end')});
 $('shHint').addEventListener('pointerdown',e=>e.preventDefault()); // 點建議時不要收起鍵盤
-$('shBody').addEventListener('change',e=>{const id=e.target.dataset.shg;if(!id)return;const got=e.target.checked;if(got)shMine=true;db.doc('shop/'+id).update(got?{got,gotAt:Date.now()}:{got}).catch(shopFail)});
-$('shopD').addEventListener('click',e=>{const x=e.target.closest('[data-shx]')?.dataset.shx,w=e.target.closest('[data-shw]')?.dataset.shw;
+$('shBody').addEventListener('change',e=>{const id=e.target.dataset.shg;if(!id)return;const got=e.target.checked;if(got){shMine=true;shTick=id}db.doc('shop/'+id).update(got?{got,gotAt:Date.now()}:{got}).catch(shopFail)});
+$('shopD').addEventListener('click',e=>{if(e.target.id==='shEd'){shEdit=!shEdit;drawShop();$('shEd')?.focus();return}
+  const x=e.target.closest('[data-shx]')?.dataset.shx,w=e.target.closest('[data-shw]')?.dataset.shw;
   if(x)db.doc('shop/'+x).delete().catch(shopFail);
   else if(w){let l=[w];if(e.target.closest('#shHint')){l=[...shopSplit($('shIn').value).slice(0,-1),w];$('shIn').value=''}
     addShop(l).catch(shopFail)}});
-$('shEd').onclick=()=>{shEdit=!shEdit;drawShop()};
 $('shClose').onclick=()=>$('shopD').close();
 
 const ownerPills=ownerChips;

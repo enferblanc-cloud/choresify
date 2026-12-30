@@ -123,6 +123,7 @@ details summary{cursor:pointer;color:var(--soft);padding:10px 0;min-height:44px}
 .cal button.out{opacity:.35}.cal button.td{background:var(--acc);color:var(--onacc)}.cal button.sel{outline:3px solid var(--ink)}
 .cal .dd{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}.cal .dd i{width:7px;height:7px;border-radius:50%}
 .cal small{font-size:11px;color:var(--ok)}.cal button.td small{color:var(--onacc)}
+.hr .hx{grid-column:2/-1;overflow-wrap:anywhere;color:var(--ink)}.pwarn div{overflow-wrap:anywhere}
 .md{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.mdh{display:flex;justify-content:space-between;align-items:center;min-height:40px}.mdh h3{margin:0}.mdh .lk{min-height:40px;text-decoration:none;color:var(--hot);font-weight:bold}
 .mdr{padding:8px 0}.mdn{display:flex;align-items:center;gap:12px;width:100%;background:transparent;padding:0;text-align:start}.mdn .ic{width:44px;height:44px;border-radius:50%}.mdn .ic .svg{width:26px;height:26px}.mdn b{display:block;font-size:17px;line-height:1.3}.mdn small{color:var(--soft);font-size:14px}.mdn small.r{color:var(--bad);font-weight:bold}
 .mds{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0 56px}.mds:empty{display:none}.mdb{display:inline-flex;align-items:center;gap:6px;border-radius:999px;border:2px solid var(--line);background:var(--card);padding:0 16px;font-size:15px}.mdb small{font-size:13px;opacity:.9}.mdb.due{border-color:var(--hot);color:var(--hot);font-weight:bold}.mdb.on{background:var(--ok);border-color:var(--ok);color:var(--on)}
@@ -1719,13 +1720,13 @@ $('pmClose').onclick=()=>$('petManD').close();
 
 /* ---------- 小朋友和長輩：同一套每日紀錄，選項不同 ---------- */
 const KIDO={mood:['開心','普通','不開心','哭鬧／發脾氣'],meal:['吃得很好','普通','吃很少','不肯吃'],sleep:['睡得好','普通','睡不好','沒午睡'],
-  health:['發燒','咳嗽','流鼻水','肚子痛','嘔吐','拉肚子','受傷','出疹子'],school:['準時上學','功課完成','功課沒做完','有測驗／考試','老師有通知','要帶東西']};
+  healthEx:'例如：發燒 38.2 度，下午開始咳嗽',school:['準時上學','功課完成','功課沒做完','有測驗／考試','老師有通知','要帶東西']};
 const ELDO={mood:['開心','普通','心情低落','煩躁'],meal:['吃得很好','普通','吃很少','不肯吃'],sleep:['睡得好','普通','睡不好','半夜常醒'],
-  health:['頭暈','疼痛','咳嗽','發燒','沒胃口','便祕','拉肚子','跌倒'],school:['有出門走走','有運動','有朋友來訪','要回診','要補藥']};
+  healthEx:'例如：早上起床頭暈，坐一下就好了',school:['有出門走走','有運動','有朋友來訪','要回診','要補藥']};
 const PG={kids:{one:'小朋友',ic:'child',face:'kid',log:'kidlog',key:'kidId',o:KIDO,list:()=>kids,logs:()=>kidlog,day:'學校',noteEx:'例如：老師說明天要帶水壺',intro:'接送、吃飯、睡覺、身體狀況，誰照顧都記一下，大家都知道。',empty:'新增後可以記錄每天的心情、吃飯、睡覺、健康和學校的事，家人都看得到。',ageEx:'例如：6',nameEx:'例如：小明'},
-  elders:{one:'長輩',ic:'elder',face:'elder',log:'elderlog',key:'elderId',o:ELDO,list:()=>elders,logs:()=>elderlog,day:'今天',noteEx:'例如：下午散步半小時，膝蓋有點痛',intro:'吃飯、睡覺、身體狀況，誰陪伴都記一下，大家都放心。',empty:'新增後可以記錄每天的心情、吃飯、睡覺和身體狀況，家人一起照應。',ageEx:'例如：75',nameEx:'例如：外婆'}};
+  elders:{one:'長輩',ic:'elder',face:'elder',log:'elderlog',key:'elderId',o:ELDO,list:()=>elders,logs:()=>elderlog,day:'今天',noteEx:'例如：下午去公園散步半小時',intro:'吃飯、睡覺、身體狀況，誰陪伴都記一下，大家都放心。',empty:'新增後可以記錄每天的心情、吃飯、睡覺和身體狀況，家人一起照應。',ageEx:'例如：75',nameEx:'例如：外婆'}};
 let pg='kids'; // 開著的視窗是哪一種
-const KBAD={mood:['哭鬧／發脾氣','煩躁'],meal:['不肯吃'],sleep:['睡不好'],health:[...KIDO.health,...ELDO.health],school:['功課沒做完']};
+const KBAD={mood:['哭鬧／發脾氣','煩躁'],meal:['不肯吃'],sleep:['睡不好'],school:['功課沒做完']};
 const KMILD={mood:['不開心','心情低落'],meal:['吃很少'],sleep:['沒午睡','半夜常醒'],school:['有測驗／考試','老師有通知','要帶東西','要回診','要補藥']};
 const klv=(k,v)=>!v?'':KBAD[k]?.includes(v)?'r':KMILD[k]?.includes(v)?'y':'g';
 let kl={};
@@ -1756,14 +1757,14 @@ function peopleView(g){
       <div class="pcell">${I('heart','in')}<span>心情</span>${kv('mood',t?.mood)}</div>
       <div class="pcell">${I('bowl','in')}<span>吃飯</span>${kv('meal',t?.meal)}</div>
       <div class="pcell">${I('bed','in')}<span>睡覺</span>${kv('sleep',t?.sleep,t?.sleepH?` ${t.sleepH} 小時`:'')}</div>
-      <div class="pcell">${I('medic','in')}<span>健康</span>${t?(t.health.length?`<span class="pv r">${esc(t.health.join('、'))}${t.temp?' '+esc(t.temp)+'°C':''}</span>`:`<span class="pv g">沒有不舒服</span>`):'<span class="pv">未記錄</span>'}</div>
+      <div class="pcell">${I('medic','in')}<span>健康</span>${t?(t.health.length?`<span class="pv r">有特別情況</span>`:`<span class="pv g">沒有特別情況</span>`):'<span class="pv">未記錄</span>'}</div>
     </div>
     ${t?.school.length?`<div class="note" style="margin:8px 0 0">${I('note','in')} ${G.day}：${esc(t.school.join('、'))}</div>`:''}
     ${t?.notes.length?`<div class="plog">${t.notes.map(esc).join('<br>')}</div>`:''}
     ${t?.photos.length?`<div style="margin-top:6px">${t.photos.map(id=>`<a class="photo" href="/_blob/${encodeURIComponent(id)}" target="_blank" rel="noopener">照片</a>`).join(' ')}</div>`:''}
     ${medHtml(g,c.id)}
     <details><summary>最近 14 天紀錄</summary><div class="hist"><div class="hr hh"><span>日期</span><span>心情</span><span>吃飯</span><span>睡覺</span><span>健康</span></div>${Array.from({length:14},(_,i)=>{const k=addD(today(),-i),d=kidDay(c,k,g),dt=pd(k);
-      return `<div class="hr"><span>${dt.getMonth()+1}/${dt.getDate()} ${WD[dt.getDay()]}</span>${d?`<span class="${klv('mood',d.mood)}">${esc(d.mood||'—')}</span><span class="${klv('meal',d.meal)}">${esc(d.meal||'—')}</span><span class="${klv('sleep',d.sleep)}">${esc(d.sleep||'—')}</span><span class="${d.health.length?'r':'g'}">${esc(d.health.join('、')||'好')}</span>`:'<span class="mut">沒有紀錄</span><span></span><span></span><span></span>'}</div>`}).join('')}</div></details>
+      return `<div class="hr"><span>${dt.getMonth()+1}/${dt.getDate()} ${WD[dt.getDay()]}</span>${d?`<span class="${klv('mood',d.mood)}">${esc(d.mood||'—')}</span><span class="${klv('meal',d.meal)}">${esc(d.meal||'—')}</span><span class="${klv('sleep',d.sleep)}">${esc(d.sleep||'—')}</span><span class="${d.health.length?'r':'g'}">${d.health.length?'有情況':'好'}</span>${d.health.length?`<span class="hx">${esc(d.health.join('、'))}${d.temp?' '+esc(d.temp)+'°C':''}</span>`:''}`:'<span class="mut">沒有紀錄</span><span></span><span></span><span></span>'}</div>`}).join('')}</div></details>
     </div>`;
   }
   h+=`<div class="acts" style="margin-top:12px">${btn('special','',I('star','in')+(g==='kids'?'新增接送／活動':'新增回診／活動'),'pk')}${btn('kidAdd',g,I('plus','in')+'新增'+G.one,'sm')}${btn('kidManage',g,I('edit','in')+'管理','sm')}</div>`;
@@ -1776,27 +1777,26 @@ function drawKidLog(){
   $('klBody').innerHTML=`<label class="l">${I('heart','in')} 心情</label>${kChips('mood')}
    <label class="l">${I('bowl','in')} 吃飯</label>${kChips('meal')}
    <label class="l">${I('bed','in')} 睡覺</label>${kChips('sleep')}<div class="stp"><button type="button" data-kst="-0.5" aria-label="減少">−</button><b>${kl.sleepH||0}</b><button type="button" data-kst="0.5" aria-label="增加">＋</button><span class="note" style="margin:0">小時（選填）</span></div>
-   <label class="l">${I('medic','in')} 身體不舒服（可複選，沒有就不用選）</label>${kChips('health',true)}
-   ${kl.health.includes('發燒')?`<label class="l" for="klTemp">體溫 °C</label><input id="klTemp" inputmode="decimal" maxlength="5" value="${esc(kl.temp||'')}" placeholder="例如 38.2">`:''}
+   <label class="l">${I('medic','in')} 特別身體情況（選填）</label><textarea id="klHealth" rows="2" maxlength="200" aria-label="特別身體情況" placeholder="${PG[pg].o.healthEx}">${esc(kl.health)}</textarea>
    <label class="l">${I('note','in')} ${PG[pg].day}（可複選）</label>${kChips('school',true)}`;
 }
 function openKidLog(id){pg=id.split('/')[0];const G=PG[pg];$('klT').textContent=`記錄${G.one}今天的狀況`;$('klNote').placeholder=G.noteEx;
-  kl={kidId:id.split('/')[1],mood:'',meal:'',sleep:'',sleepH:0,temp:'',health:[],school:[],photo:null};$('klNote').value='';$('klPhoto').textContent='加照片';$('klPhoto').hidden=!pics();drawKidLog();$('kidD').showModal()}
+  kl={kidId:id.split('/')[1],mood:'',meal:'',sleep:'',sleepH:0,health:'',school:[],photo:null};$('klNote').value='';$('klPhoto').textContent='加照片';$('klPhoto').hidden=!pics();drawKidLog();$('kidD').showModal()}
 $('klKids').addEventListener('click',e=>{const b=e.target.closest('[data-kk]');if(b){kl.kidId=b.dataset.kk;drawKidLog()}});
-$('klBody').addEventListener('input',e=>{if(e.target.id==='klTemp')kl.temp=e.target.value.trim()});
+$('klBody').addEventListener('input',e=>{if(e.target.id==='klHealth')kl.health=e.target.value});
 $('klBody').addEventListener('click',e=>{
   const st=e.target.closest('[data-kst]');if(st){kl.sleepH=Math.max(0,Math.min(16,(kl.sleepH||0)+ +st.dataset.kst));drawKidLog();return}
   const b=e.target.closest('[data-v]');if(!b)return;const k=b.closest('[data-k]').dataset.k,v=b.dataset.v;
-  if(k==='health'||k==='school'){const a=kl[k];a.includes(v)?a.splice(a.indexOf(v),1):a.push(v)}else kl[k]=kl[k]===v?'':v;
+  if(k==='school'){const a=kl[k];a.includes(v)?a.splice(a.indexOf(v),1):a.push(v)}else kl[k]=kl[k]===v?'':v;
   drawKidLog();
 });
 $('klPhoto').onclick=()=>{photoTask='__kid';$('photoIn').value='';$('photoIn').click()};
 $('klCancel').onclick=()=>$('kidD').close();
-$('klfrm').addEventListener('submit',async e=>{e.preventDefault();const note=$('klNote').value.trim();
-  if(!kl.mood&&!kl.meal&&!kl.sleep&&!kl.health.length&&!kl.school.length&&!note&&!kl.photo){toast('至少選一項');return}
+$('klfrm').addEventListener('submit',async e=>{e.preventDefault();const note=$('klNote').value.trim(),health=kl.health.trim();
+  if(!kl.mood&&!kl.meal&&!kl.sleep&&!health&&!kl.school.length&&!note&&!kl.photo){toast('至少選一項');return}
   const id=uid(),G=PG[pg],c=G.list().find(x=>x.id===kl.kidId);
-  try{await db.doc(G.log+'/'+id).set({id,[G.key]:kl.kidId,by:me,date:today(),at:Date.now(),mood:kl.mood,meal:kl.meal,sleep:kl.sleep,sleepH:kl.sleepH||0,temp:kl.temp||'',health:kl.health,school:kl.school,note,photo:kl.photo||null});
-    if(kl.health.length)post(`${nm(me)} 記錄 ${c?.name||G.one} 身體不舒服：${kl.health.join('、')}${kl.temp?'（'+kl.temp+'°C）':''}`,true,true);
+  try{await db.doc(G.log+'/'+id).set({id,[G.key]:kl.kidId,by:me,date:today(),at:Date.now(),mood:kl.mood,meal:kl.meal,sleep:kl.sleep,sleepH:kl.sleepH||0,health:health?[health]:[],school:kl.school,note,photo:kl.photo||null});
+    if(health)post(`${nm(me)} 記錄 ${c?.name||G.one} 的特別身體情況：${health}`,true,true);
     const tell=kl.school.filter(x=>['老師有通知','要帶東西','要回診','要補藥'].includes(x));if(tell.length)post(`${nm(me)}：${c?.name||G.one} ${tell.join('、')}${note?'——'+note:''}`,true,true);
     $('kidD').close();toast('已記錄')}catch(_){toast('儲存失敗')}});
 function openKidAdd(g){pg=g;$('kaT').textContent='新增'+PG[g].one;$('kaName').placeholder=PG[g].nameEx;$('kaAge').placeholder=PG[g].ageEx;$('kaName').value='';$('kaAge').value='';$('kidAddD').showModal()}

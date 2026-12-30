@@ -127,6 +127,7 @@ details summary{cursor:pointer;color:var(--soft);padding:10px 0;min-height:44px}
 .md{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.mdh{display:flex;justify-content:space-between;align-items:center;min-height:40px}.mdh h3{margin:0}.mdh .lk{min-height:40px;text-decoration:none;color:var(--hot);font-weight:bold}
 .mdr{padding:8px 0}.mdn{display:flex;align-items:center;gap:12px;width:100%;background:transparent;padding:0;text-align:start}.mdn .ic{width:44px;height:44px;border-radius:50%}.mdn .ic .svg{width:26px;height:26px}.mdn b{display:block;font-size:17px;line-height:1.3}.mdn small{color:var(--soft);font-size:14px}.mdn small.r{color:var(--bad);font-weight:bold}
 .cr>summary{list-style:none;padding:8px 0;color:inherit}.cr summary::-webkit-details-marker{display:none}.cr>summary .mdn::after{content:'';flex:none;width:8px;height:8px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline:auto 6px}.cr[open]>summary .mdn::after{transform:rotate(-135deg)}.cr .mdn>span:last-child{min-width:0;overflow-wrap:anywhere}.cr .past{margin-inline-start:56px}.cr .past+details,.cr>.lk{margin-inline-start:56px}
+.crs>summary{display:flex;align-items:center;gap:8px;list-style:none;padding:0;color:inherit}.crs>summary b{font-size:17px}.crs>summary small{color:var(--soft);font-size:14px}.crs>summary::-webkit-details-marker{display:none}.crs>summary::after{content:'';width:8px;height:8px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline:auto 6px}.crs[open]>summary::after{transform:rotate(-135deg)}
 #fSplit[hidden]{display:none}
 .abw{display:flex;align-items:center;gap:6px;max-width:100%;margin-top:3px;font-size:15px;font-weight:normal;line-height:1.3;color:var(--ink)}.abw i{display:flex;flex:none;font-style:normal}.abw .face,.abw .ic{width:24px;height:24px;margin:0;border-radius:50%;flex:none}.abw .ic .svg{width:16px;height:16px}.abw i>*+*{margin-inline-start:-6px!important}.abw span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gb .abw{flex-wrap:wrap;justify-content:center;gap:2px 6px;margin:-4px 0 0;padding:0 6px;font-size:14px}
 .mds{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0 56px}.mds:empty{display:none}.mdb{display:inline-flex;align-items:center;gap:6px;border-radius:999px;border:2px solid var(--line);background:var(--card);padding:0 16px;font-size:15px}.mdb small{font-size:13px;opacity:.9}.mdb.due{border-color:var(--hot);color:var(--hot);font-weight:bold}.mdb.on{background:var(--ok);border-color:var(--ok);color:var(--on)}
@@ -1581,7 +1582,7 @@ document.addEventListener('change',e=>{
   const c=e.target.closest('[data-a="sub"]');if(!c||!db)return;
   const t=T(c.dataset.id);if(!t)return;const s=t.subs.map(x=>({...x}));s[+c.dataset.i].done=c.checked;patch(t.id,{subs:s});
 });
-function go(k){tab=k;rvWeek='';if(k==='shop')freshShop();try{history.replaceState(null,'','#'+k)}catch(_){}render();scrollTo({top:0})}
+function go(k){tab=k;crOpen.clear();rvWeek='';if(k==='shop')freshShop();try{history.replaceState(null,'','#'+k)}catch(_){}render();scrollTo({top:0})}
 
 document.addEventListener('submit',async e=>{
   if(e.target.id==='msgF'){e.preventDefault();const v=$('msgIn').value.trim();if(!v)return;if(!me)return pickWho();await post(v);$('msgIn').value=''}
@@ -2044,7 +2045,7 @@ function choreHtml(g,c){
     const k=r+'/'+x.title,d=dayRows(x.ls,phLinks),ul=a=>`<ul class="past">${a.join('')}</ul>`;
     return fold(k,'cr',`<span class="mdn"><span class="ic">${E(ico(x.t||x))}</span><span><b>${esc(x.title)}</b><small>${esc(x.l?logTxt(x.l):'還沒有紀錄')}</small></span></span>`,
       `${d.length?ul(d.slice(0,5)):''}${d.length>5?fold(k+'/more','','更早的紀錄',ul(d.slice(5))):''}${x.t?`<button class="lk" data-a="det" data-id="${esc(x.t.id)}">打開這件家務</button>`:''}`)});
-  return `<section class="md"><div class="mdh"><h3>家務紀錄</h3></div>${rows.slice(0,5).join('')}${rows.length>5?fold(r,'',`其他 ${rows.length-5} 件家務`,rows.slice(5).join('')):''}</section>`;
+  return `<section class="md">${fold(r,'crs',`<b>家務紀錄</b><small>${rows.length} 件</small>`,rows.join(''))}</section>`;
 }
 // 今天頁：今天要做的吃藥、打針（晚一點的時段也先列出來），全部做完就只剩一句話
 function medToday(){

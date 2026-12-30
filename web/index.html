@@ -1474,7 +1474,7 @@ document.addEventListener('click',async e=>{
   if(a==='edit'){openEdit(t);return}
   if(a==='back'){openBack(t);return}
   if(a==='gdo'){if(!me){pickWho();return}const tt=T(id);if(!tt)return;const m=multi(tt),n=tt.n||1,c0=m?perLogs(tt).length:0,fin=!m||c0+1>=n;
-    b.classList.add(fin?'bye':'bump');setTimeout(async()=>{const lid=await complete(tt,false);if(!lid)return;toast(m&&!fin?`${tt.title} ${c0+1}/${n}`:`${tt.title} 完成`,()=>undoLog(lid));if(fin&&isPetTask(tt)&&pets.length)setTimeout(()=>openPetLog(null,tt.title),300)},fin?380:0);return}
+    b.classList.add(fin?'bye':'bump');setTimeout(async()=>{const lid=await complete(tt,false);if(!lid)return;toast(m&&!fin?`${tt.title} ${c0+1}/${n}`:`${tt.title} 完成`,()=>undoLog(lid));},fin?380:0);return}
   if(a==='det'){if($('notifD').open)$('notifD').close();openDet(id);return}
   if(a==='got'){openGot(id);return}
   if(a==='notice'){openNotice();return}
@@ -1547,7 +1547,7 @@ document.addEventListener('click',async e=>{
   else if(a==='decline'){if($('detD').open)$('detD').close();if($('notifD').open)$('notifD').close();openDecline(t)}
   else if(a==='fwd'){if($('detD').open)$('detD').close();if($('notifD').open)$('notifD').close();openFwd(t)}
   else if(a==='reqCancel'){await patch(id,{req:null,reqlog:[...(t.reqlog||[]),{by:me,act:'收回了分派',at:Date.now()}]});toast('已收回')}
-  else if(a==='done'){b.classList.add('burst');const c0=multi(t)?perLogs(t).length:0;const lid=await complete(t,false);if(!lid)return;{const n=t.n||1,c=c0+1;toast(multi(t)?(c>=n?`達標 ${Math.min(c,n)}/${n}`:`${c}/${n}`):'完成',()=>undoLog(lid))}if(isPetTask(t)&&pets.length){if($('detD').open)$('detD').close();setTimeout(()=>openPetLog(null,t.title),500)}}
+  else if(a==='done'){b.classList.add('burst');const c0=multi(t)?perLogs(t).length:0;const lid=await complete(t,false);if(!lid)return;{const n=t.n||1,c=c0+1;toast(multi(t)?(c>=n?`達標 ${Math.min(c,n)}/${n}`:`${c}/${n}`):'完成',()=>undoLog(lid))}}
   else if(a==='undo'){
     if(t.kind==='once'){patch(id,{done:false,doneBy:null,doneAt:null});const l=log.filter(l=>l.taskId===id).sort((x,y)=>y.at-x.at)[0];if(l)try{await db.doc('log/'+l.id).delete()}catch(_){}}
     else{const l=log.filter(l=>l.taskId===id&&l.date===today()&&l.by===me).sort((x,y)=>y.at-x.at)[0];if(l)try{await db.doc('log/'+l.id).delete()}catch(_){}}
@@ -1794,10 +1794,10 @@ function drawPetLog(){
    <label class="l">${I('cup','in')} 喝水</label>${chipRow('water')}
    <label class="l">${I('warn','in')} 有沒有特別問題（可複選）</label>${chipRow('issues',true)}`;
 }
-function openPetLog(petId,taskTitle){
+function openPetLog(petId){
   if(!pets.length){openPetAdd();return}
   pl={petId:petId||pets[0].id,poop:'',poopN:0,pee:'',peeN:0,food:'',water:'',issues:[],photo:null};
-  $('plTitle').textContent=taskTitle?`順便記錄一下今天的狀況`:'記錄寵物今天的狀況';$('plNote').value='';$('plPhoto').textContent='加照片';$('plPhoto').hidden=!pics();
+  $('plTitle').textContent='記錄寵物今天的狀況';$('plNote').value='';$('plPhoto').textContent='加照片';$('plPhoto').hidden=!pics();
   drawPetLog();$('petD').showModal();toastUp();
 }
 $('plPets').addEventListener('click',e=>{const b=e.target.closest('[data-pp]');if(b){pl.petId=b.dataset.pp;drawPetLog()}});

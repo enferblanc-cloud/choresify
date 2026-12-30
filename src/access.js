@@ -69,7 +69,7 @@ export function starEntry(who, id, old, d, get, list) {
   if (!child && (typeof kid !== 'string' || !get('kids', kid))) deny();
   if (d.kind === 'earn') { // 編號和完成紀錄相同，一筆完成只能得一次星星
     const l = get('log', id), t = l && get('tasks', l.taskId);
-    if (!l || !t || !(t.stars > 0) || l.by !== k || (!child && l.kid !== kid)) deny();
+    if (!l || !t || !(t.stars > 0) || l.by !== k || (!child && l.kid !== kid) || l.back) deny();
     if (!(Math.abs(Date.parse(l.date) + 432e5 - now) < 2 * 864e5)) deny(); // 只能是這一兩天做的
     if (all.filter(s => s.taskId === t.id && s.date === l.date).length >= (t.kind === 'day' ? t.n || 1 : 1)) deny('這件今天已經拿過星星了');
     return { id, kind: 'earn', who: kid, n: t.stars, title: t.title, taskId: t.id, date: l.date, at: now, by: k, state: 'ok' };
@@ -144,6 +144,10 @@ export function checkWrite(who, col, id, old, next) {
   if (old ? (old.priv || null) !== (d.priv || null) : d.priv && d.priv !== k) deny();
   if (col === 'shop') return shopItem(k, old, d);
   if (col === 'babylog') return babyEntry(k, old, d);
+  if (col === 'log') { // back：補記以前做過的日期，不算剛完成的
+    if (old ? !!old.back !== !!d.back : d.back !== undefined && d.back !== true) deny();
+    if (d.back && !(/^\d{4}-\d\d-\d\d$/.test(d.date) && Date.parse(d.date) < Date.now() + 864e5)) deny();
+  }
   if (author) {
     if (!old) d[author] = k;
     else if (old[author] !== k) {

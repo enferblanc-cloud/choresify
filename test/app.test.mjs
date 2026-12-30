@@ -440,6 +440,26 @@ test('離開小朋友模式的密碼：只有大人能設，內容不外流，�
   assert.equal((await check(dad, '2468')).status, 400); assert.equal((await check(dad, '1357')).ok, true);
 });
 
+test('家務的過往：最近 12 次隔再久也看得到；撤銷後往前遞補', async () => {
+  const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), d = await dad.ws(), m = await mum.ws();
+  const L = (ws, id, taskId, n, x = {}) => ws.send('set', 'log/' + id, { id, taskId, title: '洗窗簾', date: day(n), at: Date.now() - n * 864e5, ...x });
+  assert.equal(await d.send('set', 'tasks/cur', { id: 'cur', title: '洗窗簾', kind: 'every', n: 90, owners: [] }), 'ok');
+  assert.equal(await d.send('set', 'tasks/one', { id: 'one', title: '修門', kind: 'once', owners: [] }), 'ok');
+  assert.equal(await m.send('set', 'tasks/pcur', { id: 'pcur', title: '秘密', kind: 'every', n: 90, priv: 'b', owners: ['b'] }), 'ok');
+  for (let n = 220; n >= 100; n -= 10) assert.equal(await L(m, 'c' + n, 'cur', n), 'ok'); // 13 次
+  await L(d, 'o200', 'one', 200); await L(d, 'x200', 'deleted-task', 200); await L(m, 'p200', 'pcur', 200, { priv: 'b' });
+  const fresh = await dad.ws(), logs = s => [...s.docs.keys()].filter(k => /^log\/[cxop]\d+$/.test(k)).sort();
+  const seen = logs(fresh); assert.equal(seen.length, 12); assert.ok(!seen.includes('log/c220')); assert.equal(fresh.docs.get('log/c100').by, 'b');
+  assert.deepEqual(logs(await mum.ws()), [...seen, 'log/p200']);
+  assert.equal(await fresh.send('delete', 'log/c100'), 'ok'); await settle();
+  assert.equal(logs(fresh).length, 12); assert.ok(fresh.docs.has('log/c220')); assert.ok(!fresh.docs.has('log/c100'));
+  // 補記：記得是誰補的，日期不能是未來，不算今天的使用，也不能換星星
+  assert.equal(await L(d, 'b1', 'cur', 120, { by: 'b', back: true }), 'ok'); assert.equal(d.docs.get('log/b1').by, 'a');
+  assert.notEqual(await L(d, 'b2', 'cur', -5, { back: true }), 'ok');
+  assert.notEqual(await L(d, 'b3', 'cur', 5, { back: true, date: '昨天' }), 'ok');
+  assert.notEqual(await d.send('update', 'log/b1', { back: false }), 'ok');
+});
+
 test('登出單一裝置、移除成員會立刻生效', async () => {
   const mum2 = new Browser(); await mum2.google('mum');
   const f = await (await mum2.req('/api/family')).json(); assert.equal(f.sessions.length, 2);

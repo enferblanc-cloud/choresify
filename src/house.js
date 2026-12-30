@@ -4,6 +4,7 @@ import { dayOf, addDays, kindOf } from './usage.js';
 
 const DATED = new Set(['log', 'petlog', 'kidlog', 'checkin', 'buys', 'elderlog', 'medlog', 'babylog']); // 只送最近的紀錄給瀏覽器
 const KEEP_DAYS = 70, KEEP_LONG = 400, LONG = new Set(['buys', 'medlog', 'elderlog', 'kidlog']); // 購買、醫療和身體狀況留久一點，才查得到上次，也看得到三個月的健康紀錄
+const KEEP_LAST = 12; // 每件家務至少看得到最近 12 次
 const FLUSH = 10 * 60e3;
 const MAX_DOC = 100_000;
 const MAX_HOUSE = 800_000_000; // 免費方案一個資料庫上限 1 GB，留一些給文字資料
@@ -203,7 +204,8 @@ export class House extends DurableObject {
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment(who);
     const since = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), recent = since(KEEP_DAYS), long = since(KEEP_LONG);
-    const docs = this.all().filter(([col, id, d]) => visible(who, col, id, d) && (!DATED.has(col) || !(d.date < (LONG.has(col) ? long : recent))));
+    const all = this.all().filter(([col, id, d]) => visible(who, col, id, d)), last = this.lastLogs(all);
+    const docs = all.filter(([col, id, d]) => !DATED.has(col) || !(d.date < (LONG.has(col) ? long : recent)) || (col === 'log' && last.has(id)));
     server.send(JSON.stringify({ t: 'hello', who: { k: who.k, role: who.role }, docs }));
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -223,6 +225,19 @@ export class House extends DurableObject {
       ws.send(JSON.stringify({ t: 'err', n, msg: String(e?.message || e) }));
       this.count(who, 'err');
     }
+  }
+
+  // 有些家務半年才做一次：每件家務最近的幾筆完成紀錄，再久以前也要送，才看得到過往
+  lastLogs(all) {
+    const keep = new Map(all.filter(([col, , d]) => col === 'tasks' && d.kind !== 'once').map(([, id]) => [id, []]));
+    for (const [col, id, d] of all) if (col === 'log') keep.get(d.taskId)?.push({ id, date: d.date, at: d.at });
+    return new Set([...keep.values()].flatMap(l => l.sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : b.at - a.at).slice(0, KEEP_LAST)).map(m => m.id));
+  }
+  tellLast(taskId) { // 撤銷一筆後，補送遞補上來的那一筆，瀏覽器手上可能沒有
+    const t = this.get('tasks', taskId);
+    if (!t || t.kind === 'once') return;
+    const r = this.sql.exec("SELECT id, data FROM docs WHERE col = 'log' AND json_extract(data, '$.taskId') = ? ORDER BY json_extract(data, '$.date') DESC, json_extract(data, '$.at') DESC LIMIT 1 OFFSET ?", taskId, KEEP_LAST - 1).toArray()[0];
+    if (r) { const data = JSON.parse(r.data); this.tell({ t: 'set', col: 'log', id: r.id, data }, data); }
   }
 
   dropCare(col, id) { // 刪掉一個人、一隻寵物或一項醫療需要時，相關的醫療紀錄和星星一起刪；撤銷完成紀錄時星星也收回
@@ -245,6 +260,7 @@ export class House extends DurableObject {
       if (!old) return {};
       this.sql.exec('DELETE FROM docs WHERE col = ? AND id = ?', col, id);
       this.dropCare(col, id);
+      if (col === 'log' && typeof old.taskId === 'string') this.tellLast(old.taskId);
       return { change: { t: 'del', col, id }, see: old };
     }
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('bad data');

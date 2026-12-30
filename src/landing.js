@@ -138,7 +138,7 @@ ${o.contact ? `<div><h2>聯絡我們</h2><ul><li><a href="mailto:${esc(o.contact
 export function landingPage(req, o) {
   const go = `<a class="btn big" href="${o.signedIn ? '/">打開 GaaLok' : '/login">開始使用'}</a>`;
   return shell(o, { title: TITLE, desc: DESC, path: '/', sections: true, home: o.signedIn ? '/welcome' : '/', body: `
-<section class="hero"><div class="in"><div><h1>家是一起分擔，<br>樂是有你同行。</h1><p class="motto" lang="en">Together feels lighter.</p><p class="lead">GaaLok 讓全家人打開手機，就看得到誰負責、做完沒；小朋友和長輩，也有看得懂、按得到的專屬畫面。</p><div class="cta">${go}<a class="more" href="#features">先看看怎麼用</a></div><p class="fine">不用下載 App，用瀏覽器就能打開。</p></div>
+<section class="hero"><div class="in"><div><h1>家是一起分擔，<br>樂在有你同行。</h1><p class="motto" lang="en">Together feels lighter.</p><p class="lead">GaaLok 讓全家人打開手機，就看得到誰負責、做完沒；小朋友和長輩，也有看得懂、按得到的專屬畫面。</p><div class="cta">${go}<a class="more" href="#features">先看看怎麼用</a></div><p class="fine">不用下載 App，用瀏覽器就能打開。</p></div>
 <div class="play">${DUO}<div class="pill card" id="pill">${BADGES}<span id="msg" aria-live="polite">一起做，真輕鬆！</span><button class="btn" id="put" type="button" hidden>再來一件</button></div></div></div></section>
 <section class="story" id="features"><div class="in"><div class="card"><h2>一起做，<wbr>輕在這三個地方</h2><ul>${STORY.map(([to, art, t, d]) => `<li><a href="${to}">${art}<h3>${t}</h3><span>${d}</span></a></li>`).join('')}</ul><p class="asked">收到家人的邀請？<a href="#invite">看看怎麼加入</a></p></div></div></section>
 <section class="modes" id="modes"><div class="in"><h2>小朋友和長輩，<wbr>都有自己的畫面</h2><p class="sub">在他們的手機上打開專屬模式，就只看得到自己需要的東西。</p><div class="pair">

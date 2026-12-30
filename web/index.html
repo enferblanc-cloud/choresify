@@ -126,6 +126,10 @@ details summary{cursor:pointer;color:var(--soft);padding:10px 0;min-height:44px}
 .hr .hx{grid-column:2/-1;overflow-wrap:anywhere;color:var(--ink)}.pwarn div{overflow-wrap:anywhere}
 .md{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.mdh{display:flex;justify-content:space-between;align-items:center;min-height:40px}.mdh h3{margin:0}.mdh .lk{min-height:40px;text-decoration:none;color:var(--hot);font-weight:bold}
 .mdr{padding:8px 0}.mdn{display:flex;align-items:center;gap:12px;width:100%;background:transparent;padding:0;text-align:start}.mdn .ic{width:44px;height:44px;border-radius:50%}.mdn .ic .svg{width:26px;height:26px}.mdn b{display:block;font-size:17px;line-height:1.3}.mdn small{color:var(--soft);font-size:14px}.mdn small.r{color:var(--bad);font-weight:bold}
+.cr>summary{list-style:none;padding:8px 0;color:inherit}.cr summary::-webkit-details-marker{display:none}.cr>summary .mdn::after{content:'';flex:none;width:8px;height:8px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline:auto 6px}.cr[open]>summary .mdn::after{transform:rotate(-135deg)}.cr .mdn>span:last-child{min-width:0;overflow-wrap:anywhere}.cr .past{margin-inline-start:56px}.cr .past+details,.cr>.lk{margin-inline-start:56px}
+.crs>summary{display:flex;align-items:center;gap:8px;list-style:none;padding:0;color:inherit}.crs>summary b{font-size:17px}.crs>summary small{color:var(--soft);font-size:14px}.crs>summary::-webkit-details-marker{display:none}.crs>summary::after{content:'';width:8px;height:8px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline:auto 6px}.crs[open]>summary::after{transform:rotate(-135deg)}
+#fSplit[hidden]{display:none}
+.abw{display:flex;align-items:center;gap:6px;max-width:100%;margin-top:3px;font-size:15px;font-weight:normal;line-height:1.3;color:var(--ink)}.abw i{display:flex;flex:none;font-style:normal}.abw .face,.abw .ic{width:24px;height:24px;margin:0;border-radius:50%;flex:none}.abw .ic .svg{width:16px;height:16px}.abw i>*+*{margin-inline-start:-6px!important}.abw span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gb .abw{flex-wrap:wrap;justify-content:center;gap:2px 6px;margin:-4px 0 0;padding:0 6px;font-size:14px}
 .mds{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0 56px}.mds:empty{display:none}.mdb{display:inline-flex;align-items:center;gap:6px;border-radius:999px;border:2px solid var(--line);background:var(--card);padding:0 16px;font-size:15px}.mdb small{font-size:13px;opacity:.9}.mdb.due{border-color:var(--hot);color:var(--hot);font-weight:bold}.mdb.on{background:var(--ok);border-color:var(--ok);color:var(--on)}
 .bb{margin-top:8px}.bbl .hr-d{grid-template-columns:44px minmax(0,1fr)}.bb .mdr+.mdr{border-top:1px solid var(--line)}.bb .mdn b em{font-style:normal;color:var(--hot);margin-inline-start:8px}.bb .mdb{min-height:48px;flex:1;justify-content:center;max-width:180px}.bbl{margin-top:8px}.kmr{display:inline-flex;align-items:center;gap:6px;margin-inline-start:auto;min-height:44px}
 .mdt{margin:12px 0}.mdt h3{margin:0 0 4px}.mdt .mdr{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.mdt .mdn{flex:1 1 150px;width:auto;min-width:0}.mdt .mds{margin:0 0 0 auto;gap:6px;justify-content:flex-end}.mdt .mdb{padding:0 14px;flex:none}.mdt .mdb small{display:none}
@@ -506,6 +510,7 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
   <h2 id="dlgT" style="margin-top:0">家務</h2>
   <label class="l" for="fTitle">名稱</label><input id="fTitle" required maxlength="80" placeholder="例如：幫貓剪指甲">
   <label class="l">圖示</label><div class="icons" id="fIcons"></div>
+  <div id="abBox"><label class="l">關於誰（選填）</label><div class="kidsel" id="fAbout"></div><div class="kidsel" id="fSplit" role="group" aria-label="選了好幾位時怎麼做" style="margin-top:10px"><button type="button" data-sp="">一起做</button><button type="button" data-sp="1">分開做</button></div><p class="note" id="abNote" style="margin:6px 0 0"></p></div>
   <label class="l" for="fOwn">誰負責</label><select id="fOwn"></select>
   <div class="ck" id="privBox" style="margin-top:8px"><label><input type="checkbox" id="fPriv">只有我看得到（建立後不能改）</label></div>
   <label class="l">多久做一次</label>
@@ -675,7 +680,8 @@ function lastLog(t){let m=null;for(const l of log)if(l.taskId===t.id&&(!m||l.dat
 const dayTxt=d=>(Math.abs(diffD(d,today()))>300?pd(d).getFullYear()+'年':'')+mdOf(d),agoTxt=n=>n<=0?'今天':n===1?'昨天':n<60?n+' 天前':`約 ${Math.round(n/30.4)} 個月前`;
 const byTxt=l=>l.back?`${nm(l.by)}補記`:nm(l.by)+(l.cover?'（幫忙）':'');
 // 重複的家務在清單上寫上次是哪天、誰做的；特別任務和一次性的沒有
-const lastLine=t=>{if(t.special||t.kind==='once')return '';const l=lastLog(t);if(!l)return '還沒有紀錄';const n=diffD(today(),l.date);return `上次 ${n<2?agoTxt(n):dayTxt(l.date)}，${byTxt(l)}${n<2?'':'，'+agoTxt(n)}`};
+const lastLine=t=>{if(t.special||t.kind==='once')return '';const l=lastLog(t);return l?logTxt(l):'還沒有紀錄'};
+const logTxt=l=>{const n=diffD(today(),l.date);return `上次 ${n<2?agoTxt(n):dayTxt(l.date)}，${byTxt(l)}${n<2?'':'，'+agoTxt(n)}`};
 function lastDone(t){let m='';for(const l of log)if(l.taskId===t.id&&l.date>m)m=l.date;return m}
 /* 回傳某天的狀態 */
 function stat(t,day=today()){
@@ -871,7 +877,7 @@ const ownDot=t=>{const o=own(t);return o.length===1?tint(o[0]):o.length>1?`linea
 const doneTxt=t=>t.kind==='once'&&t.done&&t.doneBy?`${nm(t.doneBy)} 已完成`:'';
 const dayDone=t=>{const s=stat(t);return s.done||(s.period&&logsOf(t,today(),today()).length>0)};
 const pdots=s=>s.n>1&&s.n<=8?`<span class="pdots">${Array.from({length:s.n},(_,i)=>`<i class="${i<s.c?'f':''}"></i>`).join('')}</span>`:'';
-const photoLinks=(t,day)=>logsOf(t,day,day).filter(l=>l.photo).map(l=>`<a class="photo" href="/_blob/${encodeURIComponent(l.photo)}" target="_blank" rel="noopener">照片</a>`).join(' ');
+const photoLinks=(t,day)=>phLinks(logsOf(t,day,day)),phLinks=ls=>ls.filter(l=>l.photo).map(l=>`<a class="photo" href="/_blob/${encodeURIComponent(l.photo)}" target="_blank" rel="noopener">照片</a>`).join(' ');
 
 /* 一張家務圖卡；mode: mine / theirs / open / plain */
 const multi=t=>t.kind==='week'||t.kind==='month'||(t.kind==='day'&&(t.n||1)>1);
@@ -893,11 +899,11 @@ function gbtn(t,mode,fx=''){
   const R=29,C=2*Math.PI*R,seg=C/n,gap=n>1?6:0;
   let arcs='';for(let i=0;i<n;i++){const l=ls[i];arcs+=`<circle cx="34" cy="34" r="${R}" fill="none" stroke="${l?arcCol(l.by):'var(--line)'}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${Math.max(.1,seg-gap)} ${C}" stroke-dashoffset="${-i*seg}" transform="rotate(-90 34 34)"/>`}
   const act=mode==='mine'?(isShop(t)?'shop':'gdo'):'det',o=own(t); // 購物家務先打開清單，在清單裡按完成
-  return `<div class="gb ${fx} ${(s.late||s.urgent)&&!s.done?'late':''}" role="button" tabindex="0" data-a="${act}" data-id="${esc(t.id)}" aria-label="${esc(t.title)}${m?`，${perName(t)}${c}/${n}`:''}${bad?'，'+bad:''}">
+  return `<div class="gb ${fx} ${(s.late||s.urgent)&&!s.done?'late':''}" role="button" tabindex="0" data-a="${act}" data-id="${esc(t.id)}" aria-label="${esc(t.title)}${abTxt(t)&&'，'+esc(abTxt(t))}${m?`，${perName(t)}${c}/${n}`:''}${bad?'，'+bad:''}">
    ${mode!=='mine'?`<span class="gd" style="background:${o.length===1?tint(o[0]):'var(--acc)'}"></span>`:''}
    ${m?`<span class="gc">${c}/${n}</span>`:''}
    <span class="gr"><svg viewBox="0 0 68 68" aria-hidden="true">${arcs}</svg><span class="ic">${E(ico(t))}</span></span>
-   <span class="gn">${esc(t.title)}</span>${per}</div>`;
+   <span class="gn">${esc(t.title)}</span>${abTag(t)}${per}</div>`;
 }
 function tile(t,mode){
   const s=stat(t),dd=dayDone(t),by=doneBy(t);
@@ -924,7 +930,7 @@ function tile(t,mode){
   const isDone=multi(t)?s.done:dd;
   return `<div class="tile ${isDone&&mode!=='plain'?'done':''} ${(s.late||s.urgent)&&!s.done?'late':''}">
    <button class="ic" data-a="det" data-id="${esc(t.id)}" aria-label="查看 ${esc(t.title)}">${E(ico(t))}<i style="background:${ownDot(t)}"></i></button>
-   <div class="tx" data-a="det" data-id="${esc(t.id)}"><div class="tt">${esc(t.title)}</div>${tab==='today'&&mode!=='plain'?'':`<div class="ts">${info.join('')}</div>`}${tab==='chores'&&lastLine(t)?`<div class="ts">${esc(lastLine(t))}</div>`:''}${mode==='plain'||multi(t)?'':(s.period||t.kind==='day'?pdots(s):'')}${mode!=='plain'&&s.period&&s.n>8?`<div class="pbar"><i style="width:${Math.min(100,s.c/s.n*100)}%"></i></div>`:''}</div>
+   <div class="tx" data-a="det" data-id="${esc(t.id)}"><div class="tt">${esc(t.title)}</div>${abTag(t)}${tab==='today'&&mode!=='plain'?'':`<div class="ts">${info.join('')}</div>`}${tab==='chores'&&lastLine(t)?`<div class="ts">${esc(lastLine(t))}</div>`:''}${mode==='plain'||multi(t)?'':(s.period||t.kind==='day'?pdots(s):'')}${mode!=='plain'&&s.period&&s.n>8?`<div class="pbar"><i style="width:${Math.min(100,s.c/s.n*100)}%"></i></div>`:''}</div>
    ${act?`<div class="ta">${act}</div>`:''}${mode==='open'?claimGrid(t):''}</div>`;
 }
 const claimGrid=t=>t.req?'':isChild()?`<div class="cgrid"><button data-a="claim" data-id="${esc(t.id)}">我來</button></div>`:`<div class="cgrid" style="grid-template-columns:repeat(${Math.min(4,others().length+2)},minmax(0,1fr))">${[[`data-a="claim"`,'user','我來',me],...others().map(k=>[`data-a="assignTo" data-k="${k}"`,'user',nm(k)+'來',k]),[`data-a="share"`,'users','一起','']].map(([a,i,l,k])=>`<button ${a} data-id="${esc(t.id)}" style="--c:${k?col(k):'var(--acc)'}">${k?face('adult',k):I(i)}<span>${esc(l)}</span></button>`).join('')}</div>`;
@@ -987,7 +993,7 @@ function specialList(days=60){const d0=today(),end=addD(d0,days);return tasks.fi
 function spCard(t){const d=pd(t.due),dd=diffD(t.due,today()),o=own(t);
   const cd=dd<0?`已過 ${-dd} 天`:dd===0?'就是今天！':dd===1?'明天':`還有 ${dd} 天`;
   return `<div class="spc ${dd<=0?'today':''}" style="--c:${o.length===1?tint(o[0]):'var(--acc)'}" data-a="det" data-id="${esc(t.id)}"><div class="spd"><small>${d.getMonth()+1}月</small><b>${d.getDate()}</b><small>星期${WD[d.getDay()]}</small></div>
-   <div style="flex:1;min-width:0"><div class="tt">${esc(t.title)}</div><div class="ts"><span class="cd">${cd}</span>${t.time?`<span>${I('clock','in')} ${esc(t.time)}</span>`:''}${t.loc&&tab!=='today'?`<span>${I('loc','in')} ${esc(t.loc)}</span>`:''}</div>${tab==='today'?'':`<div class="ts">${o.length?o.map(k=>`<span class="chip"><span class="dot" style="background:${tint(k)}"></span>${k===me?'我':esc(nm(k))}</span>`).join(''):'<span class="chip" style="background:var(--acc);color:var(--onacc)">還沒決定誰去</span>'}`}</div></div></div>`}
+   <div style="flex:1;min-width:0"><div class="tt">${esc(t.title)}</div>${abTag(t)}<div class="ts"><span class="cd">${cd}</span>${t.time?`<span>${I('clock','in')} ${esc(t.time)}</span>`:''}${t.loc&&tab!=='today'?`<span>${I('loc','in')} ${esc(t.loc)}</span>`:''}</div>${tab==='today'?'':`<div class="ts">${o.length?o.map(k=>`<span class="chip"><span class="dot" style="background:${tint(k)}"></span>${k===me?'我':esc(nm(k))}</span>`).join(''):'<span class="chip" style="background:var(--acc);color:var(--onacc)">還沒決定誰去</span>'}`}</div></div></div>`}
 function openSpecial(){
   $('spTitle').value='';$('spDate').value='';$('spTime').value='';$('spLoc').value='';$('spNotes').value='';
   $('sr7').checked=false;$('sr2').checked=true;$('sr1').checked=true;$('sr0').checked=true;spWho=me;drawSpWho();
@@ -1249,12 +1255,13 @@ function choresView(){
 
 /* ---------- 家務詳細 ---------- */
 let detId=null;
+const dayRows=(ls,ph)=>{const by={};for(const l of ls)(by[l.date]??=[]).push(l); // 一天一行，新的在前
+  return Object.keys(by).sort().reverse().slice(0,30).map(d=>{const x=by[d].sort((a,b)=>a.at-b.at),n=diffD(today(),d);
+    return `<li><b>${dayTxt(d)}</b><span>${[...new Set(x.map(byTxt))].map(esc).join('、')}${x.length>1?` ${x.length} 次`:''} ${ph(x)}</span><small>${agoTxt(n)}</small></li>`})};
 const canBack=t=>{const l=lastLog(t);return !l||(l.back&&(!isChild()||l.by===me))}; // 真的有做過的紀錄就不用補
 function pastHtml(t,open){ // 過往：一天一行，先列最近 5 天
   if(t.special||t.kind==='once')return '';
-  const by={};for(const l of log)if(l.taskId===t.id)(by[l.date]??=[]).push(l);
-  const rows=Object.keys(by).sort().reverse().slice(0,30).map(d=>{const ls=by[d].sort((a,b)=>a.at-b.at),n=diffD(today(),d);
-    return `<li><b>${dayTxt(d)}</b><span>${[...new Set(ls.map(byTxt))].map(esc).join('、')}${ls.length>1?` ${ls.length} 次`:''} ${photoLinks(t,d)}</span><small>${agoTxt(n)}</small></li>`});
+  const rows=dayRows(log.filter(l=>l.taskId===t.id),phLinks);
   return `<h3>過往</h3>${rows.length?`<ul class="past">${rows.slice(0,5).join('')}</ul>${rows.length>5?`<details id="pastMore" ${open?'open':''}><summary>更早的紀錄</summary><ul class="past">${rows.slice(5).join('')}</ul></details>`:''}`:'<p class="note">還沒有紀錄。記得上次大概是哪天的話，可以補上。</p>'}${canBack(t)?btn('back',t.id,rows.length?'改日期':'補上日期','sm'):''}`;
 }
 function openDet(id){detId=id;$('detBody').innerHTML='';drawDet();if(!$('detD').open)$('detD').showModal()}
@@ -1275,10 +1282,10 @@ function drawDet(){
   }
   if(ox.length&&!mine&&!s.done)A.push(btn('nudge',t.id,E('bell')+'提醒'+esc(ox.map(nm).join('、')),'pb'),btn('cover',t.id,E('help')+'我幫忙做','pa'));
   if(ox.length&&!mine)A.push(btn('thank',t.id,E('heart')+'送感謝','pk'));
-  if(isPetTask(t))A.push(btn('petLog','',E('paw')+'記錄寵物狀況','k3'));
+  const pet=abWho(t).find(x=>x.g==='pets');if(pet||isPetTask(t))A.push(btn('petLog',pet?.c.id||'',E('paw')+'記錄寵物狀況','k3'));
   A.push(btn('prog',t.id,E('note')+'更新進度',''));
   if(own(t).length&&!t.priv&&!isChild())A.push(btn('unclaim',t.id,E('out')+'放回沒人負責',''));
-  $('detBody').innerHTML=`<div class="dh"><span class="ic">${E(ico(t))}</span><div style="flex:1"><div class="tt" style="font-size:22px">${esc(t.title)}</div><div class="hs" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${ownerChips(t)}<span class="chip">${esc(freqTxt(t))}</span>${t.priv?'<span class="chip">只有我看得到</span>':''}</div></div><button data-a="closeDet" data-id="" aria-label="關閉" style="width:44px;padding:0;display:grid;place-items:center">${I('close','in')}</button></div>
+  $('detBody').innerHTML=`<div class="dh"><span class="ic">${E(ico(t))}</span><div style="flex:1"><div class="tt" style="font-size:22px">${esc(t.title)}</div>${abTag(t)}<div class="hs" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${ownerChips(t)}<span class="chip">${esc(freqTxt(t))}</span>${t.priv?'<span class="chip">只有我看得到</span>':''}</div></div><button data-a="closeDet" data-id="" aria-label="關閉" style="width:44px;padding:0;display:grid;place-items:center">${I('close','in')}</button></div>
   <div class="db">
    ${t.req?`<div class="reqc" style="margin:0 0 10px"><b>${t.req.to===me?`${esc(nm(t.req.from))} 分派給你`:`已分派給 ${esc(nm(t.req.to))}，等待回覆`}</b><div class="note" style="margin:2px 0 0">${reqLine(t.req)}</div>${t.req.msg?`<div>「${esc(t.req.msg)}」</div>`:''}</div>`:''}
    <div class="dst"><div class="tt" style="color:${s.done||dd?'var(--ok)':s.late||s.urgent?'var(--bad)':'var(--mid)'}">${esc(s.label)} ${pdots(s)}</div>${locked?'':btn('edit',t.id,I('edit','in')+' 修改','sm')}</div>
@@ -1429,7 +1436,7 @@ function calView(){
   if(nod.length)h+=`<div class="daycol"><h3>還沒排日期</h3>${nod.map(t=>calRow(t)).join('')}</div>`;
   return h;
 }
-function calRow(t,showStat){const s=stat(t);return `<div class="row"><span data-a="det" data-id="${esc(t.id)}" style="cursor:pointer">${E(ico(t))} ${t.time?esc(t.time)+' ':''}${esc(t.title)}</span><span>${ownerPills(t)}${showStat?` <span class="st ${s.done?'ok':'mid'}">${esc(s.label)}</span>`:''}</span></div>`}
+function calRow(t,showStat){const s=stat(t);return `<div class="row"><span data-a="det" data-id="${esc(t.id)}" style="cursor:pointer">${E(ico(t))} ${t.time?esc(t.time)+' ':''}${esc(abNm(t))}</span><span>${ownerPills(t)}${showStat?` <span class="st ${s.done?'ok':'mid'}">${esc(s.label)}</span>`:''}</span></div>`}
 
 function boardView(){
   const pins=msgs.filter(x=>x.pin&&!x.sys),rest=msgs.filter(x=>!x.pin||x.sys).sort((a,b)=>b.at-a.at).slice(0,80);
@@ -1445,9 +1452,11 @@ function boardView(){
 /* ---------- 寫入 ---------- */
 async function save(t){try{await db.doc('tasks/'+t.id).set(t)}catch(e){toast('儲存失敗，請再試一次')}}
 const say=(t,text)=>t?.priv?null:post(text,true); // 私人任務不發訊息
+// 刪除前先把猜到的「關於誰」存好，伺服器才知道要把紀錄留在誰的照顧頁
+async function delTask(t){if(!t.about&&abOf(t).length)try{await db.doc('tasks/'+t.id).update({about:abOf(t)})}catch(_){}await db.doc('tasks/'+t.id).delete()}
 async function patch(id,p){try{await db.doc('tasks/'+id).update(p)}catch(e){toast('儲存失敗，請再試一次')}}
 async function post(text,sys=false,adult=false){const id=uid();try{await db.doc('msgs/'+id).set({id,from:me,text,at:Date.now(),pin:false,sys,...(adult?{adult:true}:{})})}catch(e){toast('送出失敗')}}
-const newTask=(title,extra={})=>({id:uid(),title,owners:[],kind:'once',n:1,days:[],due:'',time:'',loc:'',rem:[0],notes:'',subs:[],done:false,created:Date.now(),...extra});
+const newTask=(title,extra={})=>({id:uid(),title,owners:[],kind:'once',n:1,days:[],due:'',time:'',loc:'',rem:[0],notes:'',subs:[],done:false,created:Date.now(),...(ab=>ab.length?{about:ab}:{})(abGuess(title)),...extra});
 async function addLog(t,cover,photo,kid){const id=uid(),o=own(t);await db.doc('log/'+id).set({id,taskId:t.id,title:t.title,by:me,for:cover?(o.find(x=>x!==me)||o[0]||null):null,cover:!!cover,photo:photo||null,date:today(),at:Date.now(),...(t.priv?{priv:me}:{}),...(kid?{kid}:{})});return id}
 async function complete(t,cover,photo){
   const fin=!multi(t)||perLogs(t).length+1>=(t.n||1),el=lastEl;lastEl=null;
@@ -1474,7 +1483,7 @@ document.addEventListener('click',async e=>{
   if(a==='edit'){openEdit(t);return}
   if(a==='back'){openBack(t);return}
   if(a==='gdo'){if(!me){pickWho();return}const tt=T(id);if(!tt)return;const m=multi(tt),n=tt.n||1,c0=m?perLogs(tt).length:0,fin=!m||c0+1>=n;
-    b.classList.add(fin?'bye':'bump');setTimeout(async()=>{const lid=await complete(tt,false);if(!lid)return;toast(m&&!fin?`${tt.title} ${c0+1}/${n}`:`${tt.title} 完成`,()=>undoLog(lid));},fin?380:0);return}
+    b.classList.add(fin?'bye':'bump');setTimeout(async()=>{const lid=await complete(tt,false);if(!lid)return;toast(m&&!fin?`${abNm(tt)} ${c0+1}/${n}`:`${abNm(tt)} 完成`,()=>undoLog(lid));},fin?380:0);return}
   if(a==='det'){if($('notifD').open)$('notifD').close();openDet(id);return}
   if(a==='got'){openGot(id);return}
   if(a==='notice'){openNotice();return}
@@ -1564,7 +1573,7 @@ document.addEventListener('click',async e=>{
   else if(a==='nudgeDone'){const n=nudges.find(x=>x.id===id),tt=n&&T(n.taskId);if(tt)await complete(tt,false);else try{await db.doc('nudges/'+id).update({seen:true})}catch(_){};toast('完成！')}
   else if(a==='nudgeOk'){try{await db.doc('nudges/'+id).update({seen:true})}catch(_){}}
   else if(a==='thank'){if($('detD').open)$('detD').close();const l=log.filter(l=>l.taskId===id&&l.by!==me&&!l.back&&!isKid(l.by)).sort((x,y)=>y.at-x.at)[0];openKudos(l?l.by:(own(t).find(x=>x!==me)||o),`謝謝你做「${t.title}」，你今天超棒！`)}
-  else if(a==='clear'){for(const x of tasks.filter(x=>x.kind==='once'&&x.done))try{await db.doc('tasks/'+x.id).delete()}catch(_){}}
+  else if(a==='clear'){for(const x of tasks.filter(x=>x.kind==='once'&&x.done))try{await delTask(x)}catch(_){}}
   else if(a==='pin'){const m=msgs.find(x=>x.id===id);try{if(!m.pin)await unpin();await db.doc('msgs/'+id).update({pin:!m.pin})}catch(_){}}
   else if(a==='delmsg'){try{await db.doc('msgs/'+id).delete()}catch(_){}}
 });
@@ -1573,7 +1582,7 @@ document.addEventListener('change',e=>{
   const c=e.target.closest('[data-a="sub"]');if(!c||!db)return;
   const t=T(c.dataset.id);if(!t)return;const s=t.subs.map(x=>({...x}));s[+c.dataset.i].done=c.checked;patch(t.id,{subs:s});
 });
-function go(k){tab=k;rvWeek='';if(k==='shop')freshShop();try{history.replaceState(null,'','#'+k)}catch(_){}render();scrollTo({top:0})}
+function go(k){tab=k;crOpen.clear();rvWeek='';if(k==='shop')freshShop();try{history.replaceState(null,'','#'+k)}catch(_){}render();scrollTo({top:0})}
 
 document.addEventListener('submit',async e=>{
   if(e.target.id==='msgF'){e.preventDefault();const v=$('msgIn').value.trim();if(!v)return;if(!me)return pickWho();await post(v);$('msgIn').value=''}
@@ -1599,17 +1608,22 @@ $('subList').addEventListener('input',e=>{const i=e.target.dataset.si;if(i!==und
 $('subList').addEventListener('click',e=>{const i=e.target.dataset.sdel;if(i!==undefined){subs.splice(+i,1);drawSubs()}});
 $('subAdd').onclick=()=>{subs.push({title:'',owner:'',done:false});drawSubs();$('subList').querySelector(`input[data-si="${subs.length-1}"]`).focus()};
 const QF=[['day',1,'每天'],['day',2,'每天 2 次'],['week',1,'每週 1 次'],['week',2,'每週 2 次'],['week',3,'每週 3 次'],['every',14,'每 2 週'],['month',1,'每月 1 次'],['once',1,'只做一次']];
-let fIcon='';
+let fIcon='',fAb=[],fAbT=false,fSp=false; // fAbT：自己選過「關於誰」，就不再依名稱猜
+function drawAb(){const L=abAll();$('abBox').hidden=!L.length;$('fAbout').innerHTML=L.map(({g,c,r})=>`<button type="button" data-ab="${esc(r)}" aria-pressed="${fAb.includes(r)}">${I(g==='pets'?petIco(c):PG[g].ic,'in')}${esc(c.name)}</button>`).join('');
+  const many=!!editing?.isNew&&fAb.length>1;$('fSplit').hidden=!many;for(const b of $('fSplit').children)b.setAttribute('aria-pressed',!!b.dataset.sp===fSp);
+  $('abNote').textContent=!many?'做完會自動記到「照顧」頁。':fSp?`會新增 ${fAb.length} 件家務，每位一件，各自完成。`:'只有一件家務，按一次完成，每位都會記到。'}
+$('fSplit').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(b){fSp=!!b.dataset.sp;drawAb()}});
+$('fAbout').addEventListener('click',e=>{const r=e.target.closest('[data-ab]')?.dataset.ab;if(!r)return;fAbT=true;fAb=fAb.includes(r)?fAb.filter(x=>x!==r):[...fAb,r];drawAb()});
 function drawIcons(){$('fIcons').innerHTML=PICK.map(x=>`<button type="button" data-ic="${x}" aria-pressed="${x===fIcon}" aria-label="圖示 ${x}">${I(x)}</button>`).join('')}
 $('fIcons').addEventListener('click',e=>{const x=e.target.closest('[data-ic]')?.dataset.ic;if(x){fIcon=x;drawIcons()}});
 function drawQF(){const k=$('fKind').value,n=+$('fN').value||1;$('fQuick').innerHTML=QF.map(([qk,qn,l],i)=>`<button type="button" data-qf="${i}" aria-pressed="${qk===k&&(qk==='once'||qn===n)}">${l}</button>`).join('')}
 $('fQuick').addEventListener('click',e=>{const i=e.target.closest('[data-qf]')?.dataset.qf;if(i===undefined)return;const [k,n]=QF[+i];$('fKind').value=k;$('fN').value=n;if(k==='every'&&!$('fDate').value)$('fDate').value=today();kindUI();drawQF()});
 $('fN').addEventListener('input',drawQF);$('fKind').addEventListener('change',drawQF);
-$('fTitle').addEventListener('input',()=>{if(editing?.isNew&&!editing.iconTouched){fIcon=ico({title:$('fTitle').value});drawIcons()}});
+$('fTitle').addEventListener('input',()=>{if(editing&&!editing.about&&!fAbT){fAb=abGuess($('fTitle').value);drawAb()}if(editing?.isNew&&!editing.iconTouched){fIcon=ico({title:$('fTitle').value});drawIcons()}});
 $('fIcons').addEventListener('click',()=>{if(editing)editing.iconTouched=true});
 function openEdit(t,isNew){
   if(!t)return;editing=isNew?{...t,isNew:true}:t;$('dlgT').textContent=isNew?'新增家務':'修改設定';$('fDel').hidden=!!isNew;
-  fIcon=ico(t);drawIcons();
+  fIcon=ico(t);drawIcons();fAb=[...abOf(t)];fAbT=fSp=false;drawAb();
   $('fOwn').innerHTML=`<option value="">還沒人認領</option>`+MK().map(k=>`<option value="${k}">${esc(nm(k))}</option>`).join('')+(own(t).length>1&&own(t).length<MK().length?`<option value="${own(t).join(',')}">${esc(own(t).map(nm).join('＋'))}</option>`:'')+`<option value="*">大家一起分擔</option>`;
   $('fTitle').value=t.title;$('fOwn').value=own(t).length>1?(own(t).length>=MK().length?'*':own(t).join(',')):own(t).join('');$('fKind').value=t.kind||'once';$('fN').value=t.n||1;
   for(const c of $('fWd').querySelectorAll('input'))c.checked=(t.days||[]).includes(+c.value);
@@ -1627,11 +1641,12 @@ $('frm').addEventListener('submit',e=>{e.preventDefault();if(!editing)return;con
   const data={title:ti,icon:fIcon,owners:ow==='*'?MK():ow?ow.split(','):[],kind:k,n:Math.max(1,Math.min(k==='every'?366:31,parseInt($('fN').value)||1)),days,
     due:['once','every'].includes(k)?$('fDate').value:'',time:$('fTime').value,loc:$('fLoc').value.trim(),rem,notes:$('fNotes').value.trim(),
     subs:subs.filter(s=>s.title.trim()).map(s=>({title:s.title.trim(),owner:s.owner||'',done:!!s.done}))};
-  if(editing.isNew){const {isNew,iconTouched,...base}=editing;save({...base,...data,...(!$('privBox').hidden&&$('fPriv').checked?{priv:me,owners:[me]}:{})});toast('已新增')}else{patch(editing.id,data);toast('已儲存')}
+  if(fAbT||fAb.length||editing.about)data.about=fAb;
+  if(editing.isNew){const {isNew,iconTouched,...base}=editing;const nt={...base,...data,...(!$('privBox').hidden&&$('fPriv').checked?{priv:me,owners:[me]}:{})};if(fSp&&fAb.length>1){fAb.forEach((r,i)=>save({...nt,id:i?uid():nt.id,about:[r]}));toast(`已新增 ${fAb.length} 件`)}else{save(nt);toast('已新增')}}else{patch(editing.id,data);toast('已儲存')}
   $('dlg').close()});
 $('fCancel').onclick=()=>$('dlg').close();
 $('fDel').onclick=async()=>{if(!editing)return;if($('fDel').dataset.sure!=='1'){$('fDel').dataset.sure='1';$('fDel').textContent='確定刪除？再按一次';return}
-  try{await db.doc('tasks/'+editing.id).delete()}catch(_){}$('dlg').close()};
+  try{await delTask(editing)}catch(_){}$('dlg').close()};
 $('dlg').addEventListener('close',()=>{$('fDel').dataset.sure='';$('fDel').textContent='刪除'});
 
 /* ---------- 挑選家務 ---------- */
@@ -1775,6 +1790,7 @@ function petsView(){
     ${t?.notes.length?`<div class="plog">${t.notes.map(esc).join('<br>')}</div>`:''}
     ${t?.photos.length?`<div style="margin-top:6px">${t.photos.map(id=>`<a class="photo" href="/_blob/${encodeURIComponent(id)}" target="_blank" rel="noopener">照片</a>`).join(' ')}</div>`:''}
     ${medHtml('pets',p.id)}
+    ${choreHtml('pets',p)}
     <details><summary>最近 14 天紀錄</summary><div class="hist"><div class="hr hh"><span>日期</span><span>大便</span><span>小便</span><span>飲食</span><span>狀況</span></div>${Array.from({length:14},(_,i)=>{const k=addD(today(),-i),d=petDay(p,k),dt=pd(k);
       return `<div class="hr"><span>${dt.getMonth()+1}/${dt.getDate()} ${WD[dt.getDay()]}</span>${d?`<span class="${lvl('poop',d.poop)}">${esc(d.poop||'—')}${d.poopN?' ×'+d.poopN:''}</span><span class="${lvl('pee',d.pee)}">${esc(d.pee||'—')}${d.peeN?' ×'+d.peeN:''}</span><span class="${lvl('food',d.food)}">${esc(d.food||'—')}</span><span class="${d.issues.length?'r':''}">${esc(d.issues.join('、')||(d.notes.length?'有備註':'—'))}</span>`:'<span class="mut">沒有紀錄</span><span></span><span></span><span></span>'}</div>`}).join('')}</div></details>
     </div>`;
@@ -1861,7 +1877,7 @@ const kv=(k,v,x)=>v?`<span class="pv ${klv(k,v)}">${esc(v)}${x||''}</span>`:'<sp
 function peopleView(g){
   const G=PG[g],list=G.list();
   if(!list.length)return `<div class="empty" style="margin-top:16px">${I(G.ic,'xl')}<b>還沒有${G.one}的資料</b><p class="note">${G.empty}</p><button class="pk" data-a="kidAdd" data-id="${g}">新增${G.one}</button>${isAdmin()?`<p class="note" style="margin:14px 0 0">想照顧的不是${G.one}？長輩、寵物也可以。<button class="lk" data-a="openSet" data-id="">到設定裡改</button></p>`:''}</div>`;
-  const sps=tasks.filter(t=>t.special&&!t.done&&t.due&&t.due>=today()&&list.some(c=>t.title.includes(c.name))).sort(sortT);
+  const sps=tasks.filter(t=>t.special&&!t.done&&t.due&&t.due>=today()&&list.some(c=>t.title.includes(c.name)||abOf(t).includes(g+'/'+c.id))).sort(sortT);
   let h=g==='kids'?asks().map(s=>`<section class="wb sk-q">${askH(s)}</section>`).join(''):'';
   for(const c of g==='kids'?[...list].sort((a,b)=>!!b.baby-!!a.baby):list){ // BB 一天要記很多次，放最上面
     if(g==='kids'&&c.baby){h+=babyCard(c);continue}
@@ -1878,6 +1894,7 @@ function peopleView(g){
     ${t?.notes.length?`<div class="plog">${t.notes.map(esc).join('<br>')}</div>`:''}
     ${t?.photos.length?`<div style="margin-top:6px">${t.photos.map(id=>`<a class="photo" href="/_blob/${encodeURIComponent(id)}" target="_blank" rel="noopener">照片</a>`).join(' ')}</div>`:''}
     ${medHtml(g,c.id)}
+    ${choreHtml(g,c)}
     ${g==='kids'?`<div class="cbtn"><button data-a="stars" data-id="">${st()} ${starN(starW(c))} 顆星星，看家務和禮物</button></div>`:''}
     <div class="cbtn"><button data-a="hr" data-id="${g}/${esc(c.id)}">${I('note','in')}健康紀錄（給醫生看）</button></div>
     <details><summary>最近 14 天紀錄</summary><div class="hist"><div class="hr hh"><span>日期</span><span>心情</span><span>吃飯</span><span>睡覺</span><span>健康</span></div>${Array.from({length:14},(_,i)=>{const k=addD(today(),-i),d=kidDay(c,k,g),dt=pd(k);
@@ -1956,6 +1973,7 @@ function babyCard(c){
     ${ls.length?`<div class="cbtn"><button data-a="bbAll" data-id="${id}" aria-expanded="${open}">${open?'收起紀錄':'看最近 3 天的紀錄'}</button></div>`:''}
     ${open?`<div class="bbl">${[...new Set(ls.map(l=>l.date))].map(d=>`<div class="hr-d"><h4>${d===today()?'今天':d===addD(today(),-1)?'昨天':md1(d)}</h4><div>${ls.filter(l=>l.date===d).map(l=>`<button data-a="bbEdit" data-id="${esc(l.id)}" aria-label="修改這一筆"><small>${hm(l.at)}</small><span>${BB[l.type]?.[0]||''}・${esc(bbWhat(l))}・${esc(nm(l.by))}</span></button>`).join('')}</div></div>`).join('')}<p class="note">時間記錯了，點那一筆就能改。</p></div>`:''}
     ${medHtml('kids',c.id)}
+    ${choreHtml('kids',c)}
     <div class="cbtn"><button data-a="hr" data-id="kids/${id}">${I('note','in')}健康紀錄（給醫生看）</button></div></div>`;
 }
 let bbBusy=false,bbl=null; // bbBusy 擋掉連點兩下
@@ -2003,6 +2021,31 @@ function medHtml(kind,who){
   if(!feat('meds'))return '';
   const l=meds.filter(m=>m.kind===kind&&m.who===who).sort((a,b)=>(a.created||0)-(b.created||0)),due=new Set(medDue());
   return `<section class="md"><div class="mdh"><h3>醫療需要</h3>${isChild()?'':`<button class="lk" data-a="medAdd" data-id="${kind}/${esc(who)}">＋ 加一項</button>`}</div>${l.map(m=>medRow(m,due)).join('')||'<p class="note" style="margin:0">還沒有要記錄的藥或打針。</p>'}</section>`;
+}
+/* 家務連到照顧對象：t.about 是 ['pets/id', …]。沒選過的依名稱猜：寫了名字就是他，寫貓、狗、寵物就是家裡的貓、狗、寵物。
+   照顧頁直接讀完成紀錄，不另外存一份，所以撤銷時會一起消失 */
+const abAll=()=>CARE.filter(g=>feat(g)&&(g==='pets'||!isChild())).flatMap(g=>(g==='pets'?pets:PG[g].list()).map(c=>({g,c,r:g+'/'+c.id})));
+function abGuess(s){s=s||'';const L=abAll(),n=L.filter(x=>x.c.name?.length>1&&s.includes(x.c.name));if(n.length)return n.map(x=>x.r);
+  return L.filter(x=>x.g==='pets'&&(/寵物|獸醫/.test(s)||(x.c.type==='cat'&&s.includes('貓'))||(x.c.type==='dog'&&s.includes('狗')))).map(x=>x.r)}
+const abOf=t=>Array.isArray(t.about)?t.about:abGuess(t.title),abWho=t=>{const a=abOf(t);return abAll().filter(x=>a.includes(x.r))};
+// 家務上寫出照顧誰：小頭像加名字。三位以上寫「等 N 位」。小朋友模式和孩子的帳號只看得到寵物
+const abShow=t=>abWho(t).filter(x=>x.g==='pets'||!kidOn()),abTxt=t=>{const L=abShow(t);return L.length>2?`${L[0].c.name}等 ${L.length} 位`:L.map(x=>x.c.name).join('、')};
+const abTag=t=>{const L=abShow(t);return L.length?`<span class="abw"><i>${L.slice(0,3).map(x=>cFace(x.g,x.c)).join('')}</i><span>${L.length>2?L.length+' 位':esc(abTxt(t))}</span></span>`:''},abNm=t=>t.title+(abTxt(t)&&`（${abTxt(t)}）`);
+const crOpen=new Set(); // 展開的項目，畫面重畫時不要收起來
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.cr;if(k)e.target.open?crOpen.add(k):crOpen.delete(k)},true);
+const fold=(k,cls,sum,body)=>`<details class="${cls}" data-cr="${esc(k)}" ${crOpen.has(k)?'open':''}><summary>${sum}</summary>${body}</details>`;
+function choreHtml(g,c){
+  const r=g+'/'+c.id,by=new Map(),put=(title,t)=>{let x=by.get(title);if(!x)by.set(title,x={title,ls:[]});if(t&&(!x.t||t.kind!=='once'))x.t=t;return x};
+  const linked=new Set(tasks.filter(t=>abOf(t).includes(r)).map(t=>t.id));
+  for(const t of tasks)if(linked.has(t.id)&&t.kind!=='once')put(t.title,t);
+  for(const l of log){const t=T(l.taskId);if(t?linked.has(t.id):l.about?.includes(r))put(t?t.title:l.title,t).ls.push(l)}
+  if(!by.size)return '';
+  const last=x=>x.ls.reduce((m,l)=>!m||l.date>m.date||(l.date===m.date&&l.at>m.at)?l:m,null),day=x=>x.t?.kind==='day'?1:0;
+  const rows=[...by.values()].map(x=>({...x,l:last(x)})).sort((a,b)=>day(a)-day(b)||(b.l?.date||'').localeCompare(a.l?.date||'')||(b.l?.at||0)-(a.l?.at||0)).map(x=>{ // 每天做的排後面，洗澡、剪毛才不會被蓋過
+    const k=r+'/'+x.title,d=dayRows(x.ls,phLinks),ul=a=>`<ul class="past">${a.join('')}</ul>`;
+    return fold(k,'cr',`<span class="mdn"><span class="ic">${E(ico(x.t||x))}</span><span><b>${esc(x.title)}</b><small>${esc(x.l?logTxt(x.l):'還沒有紀錄')}</small></span></span>`,
+      `${d.length?ul(d.slice(0,5)):''}${d.length>5?fold(k+'/more','','更早的紀錄',ul(d.slice(5))):''}${x.t?`<button class="lk" data-a="det" data-id="${esc(x.t.id)}">打開這件家務</button>`:''}`)});
+  return `<section class="md">${fold(r,'crs',`<b>家務紀錄</b><small>${rows.length} 件</small>`,rows.join(''))}</section>`;
 }
 // 今天頁：今天要做的吃藥、打針（晚一點的時段也先列出來），全部做完就只剩一句話
 function medToday(){
@@ -2143,7 +2186,7 @@ function kidMode(){
   <section class="km-j">${jar(n)}<div><p>我的星星</p><b class="km-n">${n}</b>${next?`<p>再 ${next.cost-n} 顆<br>可以換「${esc(next.title)}」</p>`:gs.length?'<p>每一樣都換得到了！</p>':''}</div></section>
   ${ans.map(s=>`<section class="em-c km-a ${s.state}">${I(s.state==='ok'?'gift':'star')}<div>${s.state==='ok'?`<b>大人答應了！</b>${esc(s.title)}`:`<b>${esc(s.title)}，這次先不換</b>${-s.n} 顆星星還給你了`}</div></section>`).join('')}
   <h3>選一件來做</h3>
-  ${todo.length?`<div class="km-g">${todo.map(t=>`<button data-a="kdTask" data-id="${esc(t.id)}" aria-label="${esc(t.title)}${t.stars?`，${t.stars} 顆星`:''}"><span class="ic">${I(ico(t))}</span><b>${esc(t.title)}</b><span class="sts">${st().repeat(t.stars||0)}</span></button>`).join('')}</div>`:`<section class="em-c em-ok">${I(done.length?'check':'star')}<b>${done.length?'今天的都做完了':'現在沒有家務可以選'}</b>${done.length?'謝謝你，家輕了一點':'請大人幫你選幾件家務，放上星星'}</section>`}
+  ${todo.length?`<div class="km-g">${todo.map(t=>`<button data-a="kdTask" data-id="${esc(t.id)}" aria-label="${esc(t.title)}${t.stars?`，${t.stars} 顆星`:''}"><span class="ic">${I(ico(t))}</span><b>${esc(t.title)}</b>${abTag(t)}<span class="sts">${st().repeat(t.stars||0)}</span></button>`).join('')}</div>`:`<section class="em-c em-ok">${I(done.length?'check':'star')}<b>${done.length?'今天的都做完了':'現在沒有家務可以選'}</b>${done.length?'謝謝你，家輕了一點':'請大人幫你選幾件家務，放上星星'}</section>`}
   ${gs.length||wait.length?`<h3>用星星換</h3>${wait.map(s=>`<section class="em-c km-w"><div class="em-t"><span class="ic">${I(gIc(gifts.find(g=>g.id===s.giftId)||{}))}</span><div><b>${esc(s.title)}</b><small>等大人答應</small></div></div><button class="go u" data-a="kdBack" data-id="${esc(s.id)}">不換了，拿回 ${-s.n} 顆星</button></section>`).join('')}
   <ul class="em-l km-l">${gs.map(g=>{const ok=n>=g.cost;return `<li><${ok?`button data-a="kdGift" data-id="${esc(g.id)}"`:'div'}><span class="ic">${I(gIc(g))}</span><span class="n">${esc(g.title)}<span class="km-p" aria-hidden="true"><i style="width:${Math.min(100,n/g.cost*100)}%"></i></span><small>${ok?`用 ${g.cost} 顆星`:`${n}/${g.cost}，還差 ${g.cost-n} 顆`}</small></span>${ok?'<span class="km-b">換</span>':''}</${ok?'button':'div'}></li>`}).join('')}</ul>`:''}
   ${done.length?`<h3>今天做好了</h3><ul class="em-l">${done.map(l=>{const s=stars.find(s=>s.id===l.id&&s.state!=='no');return `<li><div><span class="ck1">${I('check')}</span><span class="n">${esc(l.title)}</span><span class="sts">${st().repeat(s?.n||0)}</span></div></li>`}).join('')}</ul>`:''}

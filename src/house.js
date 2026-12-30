@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { AUTHOR, CARED, COLLECTIONS, KEYS, checkDelete, checkWrite, forget, noPhoto, starEntry, visible } from './access.js';
+import { AUTHOR, CARED, COLLECTIONS, KEYS, aboutOf, checkDelete, checkWrite, forget, noPhoto, starEntry, visible } from './access.js';
 import { dayOf, addDays, kindOf } from './usage.js';
 
 const DATED = new Set(['log', 'petlog', 'kidlog', 'checkin', 'buys', 'elderlog', 'medlog', 'babylog']); // 只送最近的紀錄給瀏覽器
@@ -229,8 +229,12 @@ export class House extends DurableObject {
 
   // 有些家務半年才做一次：每件家務最近的幾筆完成紀錄，再久以前也要送，才看得到過往
   lastLogs(all) {
-    const keep = new Map(all.filter(([col, , d]) => col === 'tasks' && d.kind !== 'once').map(([, id]) => [id, []]));
-    for (const [col, id, d] of all) if (col === 'log') keep.get(d.taskId)?.push({ id, date: d.date, at: d.at });
+    const keep = new Map(all.filter(([col, , d]) => col === 'tasks' && (d.kind !== 'once' || d.about?.length)).map(([, id]) => [id, []]));
+    for (const [col, id, d] of all) if (col === 'log') {
+      const gone = d.about?.length && `${d.about} ${d.title}`; // 家務已經刪掉，但照顧頁還要看得到
+      if (gone && !keep.has(gone)) keep.set(gone, []);
+      keep.get(gone || d.taskId)?.push({ id, date: d.date, at: d.at });
+    }
     return new Set([...keep.values()].flatMap(l => l.sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : b.at - a.at).slice(0, KEEP_LAST)).map(m => m.id));
   }
   tellLast(taskId) { // 撤銷一筆後，補送遞補上來的那一筆，瀏覽器手上可能沒有
@@ -252,6 +256,17 @@ export class House extends DurableObject {
     }
   }
 
+  keepAbout(taskId, about) { // 家務刪掉後，把「關於誰」留在完成紀錄上，照顧頁才查得到以前做過什麼
+    for (const r of this.sql.exec("SELECT id, data FROM docs WHERE col = 'log' AND json_extract(data, '$.taskId') = ?", taskId).toArray()) this.change('log', r.id, { ...JSON.parse(r.data), about });
+  }
+  dropAbout(ref) { // 照顧對象刪掉後，家務和完成紀錄都還在，只是不再連到他
+    for (const r of this.sql.exec("SELECT col, id, data FROM docs WHERE col IN ('tasks', 'log') AND json_extract(data, '$.about') IS NOT NULL").toArray()) {
+      const d = JSON.parse(r.data);
+      if (Array.isArray(d.about) && d.about.includes(ref)) this.change(r.col, r.id, { ...d, about: d.about.filter(x => x !== ref) });
+    }
+  }
+  change(col, id, data) { this.put(col, id, data); this.tell({ t: 'set', col, id, data }, data); }
+
   write(who, { op, col, id, data }) {
     if (!COLLECTIONS.has(col) || typeof id !== 'string' || !id || id.length > 200) throw Error('bad path');
     const old = this.get(col, id);
@@ -260,6 +275,8 @@ export class House extends DurableObject {
       if (!old) return {};
       this.sql.exec('DELETE FROM docs WHERE col = ? AND id = ?', col, id);
       this.dropCare(col, id);
+      if (CARED.has(col)) this.dropAbout(`${col}/${id}`);
+      if (col === 'tasks' && old.about?.length) this.keepAbout(id, old.about);
       if (col === 'log' && typeof old.taskId === 'string') this.tellLast(old.taskId);
       return { change: { t: 'del', col, id }, see: old };
     }
@@ -275,9 +292,11 @@ export class House extends DurableObject {
     } else if (old && col === 'meds') data = { ...data, kind: old.kind, who: old.who };
     if (col === 'babylog' && !old && (typeof data.kidId !== 'string' || !this.get('kids', data.kidId))) throw Error('not found');
     if (col === 'log') { // 大人的手機開著小朋友模式時，記下是哪位小朋友做的
+      data = { ...data, about: old?.about }; // 只由伺服器在刪除家務時寫
       if (old) data = { ...data, kid: old.kid };
       else if (data.kid !== undefined && (who.role === 'child' || typeof data.kid !== 'string' || !this.get('kids', data.kid))) throw Error('not found');
     }
+    if (col === 'tasks' && (data.about !== undefined || (op === 'set' && old?.about))) data = { ...data, about: aboutOf(who, old?.about, data.about, r => { const i = r.indexOf('/'); return !!this.get(r.slice(0, i), r.slice(i + 1)); }) };
     if (col === 'stars') { data = starEntry(who, id, old, data, (c, i) => this.get(c, i), () => this.stars()); op = 'set'; }
     const next = checkWrite(who, col, id, old, op === 'update' ? { ...old, ...data } : data);
     this.put(col, id, next);

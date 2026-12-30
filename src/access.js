@@ -31,6 +31,13 @@ const AVATAR = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/, MAX_
 const isAvatar = x => typeof x === 'string' && x.length <= MAX_AVATAR && AVATAR.test(x);
 // 照顧對象的照片存在他們自己的資料裡（img），所以誰看得到、什麼時候刪除都跟著資料走。備份不含照片
 export const CARED = new Set(['kids', 'elders', 'pets']);
+// 家務是關於誰：['pets/id', 'kids/id']，新加的一定要存在。孩子的帳號看不到小朋友和長輩，只能改寵物，其他的原樣留著
+export function aboutOf(who, old, list, has) {
+  const was = Array.isArray(old) ? old : [], child = who.role === 'child';
+  const next = (Array.isArray(list) ? list : []).filter(r => typeof r === 'string' && (was.includes(r) || (r.length < 100 && CARED.has(r.split('/')[0]) && has(r))));
+  const pet = r => r.startsWith('pets/');
+  return [...new Set(child ? [...was.filter(r => !pet(r)), ...next.filter(pet)] : next)].sort().slice(0, 30);
+}
 export const noPhoto = (col, d) => { if (!CARED.has(col) || !('img' in d)) return d; const { img, ...rest } = d; return rest; };
 
 function members(who, old, d) {

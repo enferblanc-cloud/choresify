@@ -1,9 +1,9 @@
 // 誰能看、誰能改。所有規則都在伺服器執行，瀏覽器送來的「誰做的」一律不採信。
 export const KEYS = ['a', 'b', 'c', 'd', 'e', 'f'];
 export const ROLES = ['admin', 'adult', 'child'];
-export const COLLECTIONS = new Set(['meta', 'prefs', 'tasks', 'log', 'msgs', 'nudges', 'kudos', 'pets', 'petlog', 'kids', 'kidlog', 'xp', 'checkin', 'stickers', 'avatars', 'shop']);
+export const COLLECTIONS = new Set(['meta', 'prefs', 'tasks', 'log', 'msgs', 'nudges', 'kudos', 'pets', 'petlog', 'kids', 'kidlog', 'xp', 'checkin', 'stickers', 'avatars', 'shop', 'buys']);
 // 記錄「誰」的欄位
-export const AUTHOR = { log: 'by', petlog: 'by', kidlog: 'by', checkin: 'by', stickers: 'by', msgs: 'from', kudos: 'from', nudges: 'from' };
+export const AUTHOR = { log: 'by', petlog: 'by', kidlog: 'by', checkin: 'by', stickers: 'by', buys: 'by', msgs: 'from', kudos: 'from', nudges: 'from' };
 
 const deny = (msg = '沒有權限') => { throw Error(msg); };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -41,10 +41,11 @@ function members(who, old, d) {
 function shopItem(k, old, d) {
   const title = typeof d.title === 'string' ? d.title.trim().slice(0, 80) : '', num = x => Number.isFinite(x) ? x : null;
   if (!title) deny();
-  const got = d.got === true, again = old?.got && !got; // 買過的又放回清單，算這次放的人加的
+  const got = d.got === true, gotAt = got ? num(d.gotAt) : null, again = old?.got && !got; // 買過的又放回清單，算這次放的人加的
   return {
     title, by: old && !again ? old.by : k, at: num(d.at), got,
-    gotBy: got ? (old?.got ? old.gotBy : k) : null, gotAt: got ? num(d.gotAt) : null,
+    gotBy: got ? (old?.got && old.gotAt === gotAt ? old.gotBy : k) : null, gotAt, // 每週固定的會一直買，時間變了就是又買了一次
+    weekly: d.weekly === true,
   };
 }
 
@@ -104,7 +105,7 @@ export function checkDelete(who, col, id, old) {
   if (!visible(who, col, id, old)) deny('not found');
   if (col === 'meta' || col === 'xp' || col === 'prefs') deny();
   if (col === 'avatars') { if (id !== who.k && who.role !== 'admin') deny(); return; }
-  if (col === 'shop') return;
+  if (col === 'shop' || col === 'buys') return; // 點錯可以改回來，不管是誰點的
   if (who.role !== 'child') { if (col === 'msgs' && old.from !== who.k && who.role !== 'admin') deny(); return; }
   if (AUTHOR[col] ? old[AUTHOR[col]] === who.k : col === 'tasks' && old.cby === who.k) return;
   deny();

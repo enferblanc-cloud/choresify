@@ -234,13 +234,22 @@ test('購物清單：全家一起加，記得誰加的、誰買的', async () =>
   assert.equal(await k.send('set', 'shop/i1', { title: ' 牛奶 ', by: 'a', at: 1, got: false, priv: 'c', extra: 1 }), 'ok');
   assert.equal(await m.send('set', 'shop/i2', { title: '雞蛋', at: 5 }), 'ok'); // 兩個人同時加，兩項都在
   await settle();
-  assert.deepEqual(d.docs.get('shop/i1'), { title: '牛奶', by: 'c', at: 1, got: false, gotBy: null, gotAt: null });
+  assert.deepEqual(d.docs.get('shop/i1'), { title: '牛奶', by: 'c', at: 1, got: false, gotBy: null, gotAt: null, weekly: false });
   assert.equal(await m.send('update', 'shop/i1', { got: true, gotBy: 'a', by: 'b', gotAt: 9 }), 'ok');
   await settle(); assert.equal(d.docs.get('shop/i1').gotBy, 'b'); assert.equal(d.docs.get('shop/i1').by, 'c');
   assert.equal(await d.send('update', 'shop/i1', { got: false }), 'ok');
   await settle(); assert.equal(m.docs.get('shop/i1').by, 'a'); assert.equal(m.docs.get('shop/i1').gotBy, null);
   assert.notEqual(await d.send('set', 'shop/i3', { title: '  ' }), 'ok');
   assert.ok(!o.docs.has('shop/i1'));
+  // 每週固定：下一次由別人買，就記成那個人
+  assert.equal(await d.send('update', 'shop/i2', { weekly: true, got: true, gotAt: 10 }), 'ok');
+  assert.equal(await m.send('update', 'shop/i2', { got: true, gotAt: 20 }), 'ok');
+  await settle(); assert.equal(d.docs.get('shop/i2').gotBy, 'b'); assert.equal(d.docs.get('shop/i2').weekly, true);
+  // 購買紀錄不能冒名，也不能改別人的；點錯時誰都能拿掉
+  assert.equal(await k.send('set', 'buys/i2_20', { title: '雞蛋', by: 'a', date: '2026-12-30', at: 20 }), 'ok');
+  await settle(); assert.equal(d.docs.get('buys/i2_20').by, 'c');
+  assert.notEqual(await d.send('update', 'buys/i2_20', { title: '糖' }), 'ok');
+  assert.equal(await m.send('delete', 'buys/i2_20'), 'ok');
   for (const id of ['i1', 'i2']) assert.equal(await k.send('delete', 'shop/' + id), 'ok');
   await settle(); assert.ok(!d.docs.has('shop/i1'));
 });
@@ -319,4 +328,15 @@ test('刪除整個家庭', async () => {
   assert.equal((await other.req('/api/me')).status, 401); assert.equal((await dad.req('/api/me')).status, 200);
   const again = new Browser(); await again.google('other');
   assert.equal((await again.req('/')).headers.get('location'), '/join');
+});
+
+test('新家庭預設只有小朋友；匯入有寵物的舊備份會打開寵物', async () => {
+  const b = new Browser(); await b.google('newhome'); await b.post('/api/join', { houseName: '新家', name: '新' });
+  const f = async () => (await b.ws()).docs.get('meta/members').features;
+  assert.deepEqual(await f(), { pets: false, kids: true, photos: false });
+  const imp = docs => b.post('/api/admin/import', { docs });
+  assert.ok(!(await imp([['meta', 'members', { a: { name: 'x' }, features: { pets: false } }], ['pets', 'p0', { name: '舊' }]])).error);
+  assert.equal((await f()).pets, false);
+  assert.ok(!(await imp([['pets', 'p1', { name: '橘子' }]])).error);
+  assert.deepEqual(await f(), { pets: true, kids: true, photos: false });
 });

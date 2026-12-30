@@ -2,8 +2,8 @@ import { DurableObject } from 'cloudflare:workers';
 import { AUTHOR, COLLECTIONS, KEYS, checkDelete, checkWrite, forget, visible } from './access.js';
 import { dayOf, addDays, kindOf } from './usage.js';
 
-const DATED = new Set(['log', 'petlog', 'kidlog', 'checkin']); // 只送最近的紀錄給瀏覽器
-const KEEP_DAYS = 70;
+const DATED = new Set(['log', 'petlog', 'kidlog', 'checkin', 'buys']); // 只送最近的紀錄給瀏覽器
+const KEEP_DAYS = 70, KEEP_BUYS = 400; // 購買紀錄留久一點，才查得到上次什麼時候買的
 const FLUSH = 10 * 60e3;
 const MAX_DOC = 100_000;
 const MAX_HOUSE = 800_000_000; // 免費方案一個資料庫上限 1 GB，留一些給文字資料
@@ -39,8 +39,8 @@ export class House extends DurableObject {
   }
 
   /* ---------- 成員 ---------- */
-  start(house, name) { // 新家庭：較敏感的功能先關著，由管理員自己打開
-    this.put('meta', 'members', { house, a: { name }, push: {}, features: { pets: true, kids: false, photos: false } });
+  start(house, name) { // 新家庭：照顧先放小朋友，寵物和照片由管理員自己打開
+    this.put('meta', 'members', { house, a: { name }, push: {}, features: { pets: false, kids: true, photos: false } });
   }
   saveMembers(m) {
     this.put('meta', 'members', m);
@@ -125,6 +125,9 @@ export class House extends DurableObject {
         } else if (old) skipped++;
         else { this.put(col, id, d); added++; }
       }
+      // 舊備份可能沒寫有沒有開寵物；有寵物資料就打開，免得匯入後看不到
+      const m = this.get('meta', 'members'), has = col => docs.some(x => Array.isArray(x) && x[0] === col), said = docs.find(x => Array.isArray(x) && x[0] === 'meta')?.[2]?.features;
+      if (m && has('pets') && said?.pets !== false && !m.features?.pets) this.put('meta', 'members', { ...m, features: { ...m.features, pets: true } });
     });
     this.kick();
     return { added, skipped };
@@ -160,8 +163,8 @@ export class House extends DurableObject {
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment(who);
-    const cutoff = new Date(Date.now() - KEEP_DAYS * 864e5).toISOString().slice(0, 10);
-    const docs = this.all().filter(([col, id, d]) => visible(who, col, id, d) && (!DATED.has(col) || !(d.date < cutoff)));
+    const since = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), recent = since(KEEP_DAYS), buys = since(KEEP_BUYS);
+    const docs = this.all().filter(([col, id, d]) => visible(who, col, id, d) && (!DATED.has(col) || !(d.date < (col === 'buys' ? buys : recent))));
     server.send(JSON.stringify({ t: 'hello', who: { k: who.k, role: who.role }, docs }));
     return new Response(null, { status: 101, webSocket: client });
   }

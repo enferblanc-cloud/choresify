@@ -887,6 +887,10 @@ const showToday=t=>t.kind==='week'?!stat(t).done:t.kind==='month'?(stat(t).urgen
 // 「今天」頁分兩區：每週家務還來得及的放「本週還要做」，剩下的天數快不夠了才算今天要做
 const weekLater=t=>t.kind==='week'&&!stat(t).done&&!stat(t).urgent;
 const todayPart=t=>showToday(t)&&!weekLater(t);
+// 這星期內還沒到日期的一次性家務也先列在「本週還要做」；明天的一定列，就算明天已經是下星期。特別任務有自己的卡片
+const weekEnd=()=>addD(weekStart(today()),6);
+const onceLater=t=>t.kind==='once'&&!t.special&&!t.done&&!!t.due&&t.due>today()&&(t.due<=weekEnd()||t.due===addD(today(),1));
+const onceWhen=t=>(t.due===addD(today(),1)?'明天':'週'+WD[pd(t.due).getDay()])+'要做',onceWho=t=>t.req?`等 ${nm(t.req.to)} 回覆`:own(t).length?'':'還沒人分擔';
 const perName=t=>t.kind==='week'?'本週':t.kind==='month'?'本月':'';
 function ringBtn(t,act){
   const n=Math.max(1,Math.min(12,t.n||1)),ls=perLogs(t),c=ls.length,R=23,C=2*Math.PI*R,seg=C/n,gap=n>1?5:0;
@@ -895,11 +899,11 @@ function ringBtn(t,act){
 }
 function gbtn(t,mode,fx=''){
   const s=stat(t),m=multi(t),n=m?Math.max(1,Math.min(12,t.n||1)):1,ls=m?perLogs(t):[],c=ls.length;
-  const bad=!s.done&&(s.late?s.label:s.urgent?'要加快':''),per=bad?`<small class="gper r">${bad}</small>`:isShop(t)?`<small class="gper">${shopCount()}</small>`:perName(t)&&!weekLater(t)?`<small class="gper">${perName(t)}</small>`:''; // 和今天的家務排在一起時，標出次數是整週（月）的
+  const bad=!s.done&&(s.late?s.label:s.urgent?'要加快':''),ol=onceLater(t)?[onceWhen(t),onceWho(t)].filter(Boolean):[],per=bad?`<small class="gper r">${bad}</small>`:ol.length?ol.map(x=>`<small class="gper">${esc(x)}</small>`).join(''):isShop(t)?`<small class="gper">${shopCount()}</small>`:perName(t)&&!weekLater(t)?`<small class="gper">${perName(t)}</small>`:''; // 和今天的家務排在一起時，標出次數是整週（月）的
   const R=29,C=2*Math.PI*R,seg=C/n,gap=n>1?6:0;
   let arcs='';for(let i=0;i<n;i++){const l=ls[i];arcs+=`<circle cx="34" cy="34" r="${R}" fill="none" stroke="${l?arcCol(l.by):'var(--line)'}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${Math.max(.1,seg-gap)} ${C}" stroke-dashoffset="${-i*seg}" transform="rotate(-90 34 34)"/>`}
   const act=mode==='mine'?(isShop(t)?'shop':'gdo'):'det',o=own(t); // 購物家務先打開清單，在清單裡按完成
-  return `<div class="gb ${fx} ${(s.late||s.urgent)&&!s.done?'late':''}" role="button" tabindex="0" data-a="${act}" data-id="${esc(t.id)}" aria-label="${esc(t.title)}${abTxt(t)&&'，'+esc(abTxt(t))}${m?`，${perName(t)}${c}/${n}`:''}${bad?'，'+bad:''}">
+  return `<div class="gb ${fx} ${(s.late||s.urgent)&&!s.done?'late':''}" role="button" tabindex="0" data-a="${act}" data-id="${esc(t.id)}" aria-label="${esc(t.title)}${abTxt(t)&&'，'+esc(abTxt(t))}${m?`，${perName(t)}${c}/${n}`:''}${[bad,...ol].filter(Boolean).map(x=>'，'+esc(x)).join('')}">
    ${mode!=='mine'?`<span class="gd" style="background:${o.length===1?tint(o[0]):'var(--acc)'}"></span>`:''}
    ${m?`<span class="gc">${c}/${n}</span>`:''}
    <span class="gr"><svg viewBox="0 0 68 68" aria-hidden="true">${arcs}</svg><span class="ic">${E(ico(t))}</span></span>
@@ -1219,8 +1223,8 @@ function todayView(){
   h+=gotRow(logsT);
   if(spSoon.length)h+=`<div class="who-h wk-h">${I('star','in')}快到的特別任務</div>`+spSoon.map(spCard).join('');
   // 本週還要做：不算進今天的件數，想先做也可以直接點；「全家」一樣把自己的排最後
-  const later=tasks.filter(t=>own(t).length&&inScope(t)&&weekLater(t)).sort((a,b)=>(mineT(a,me)-mineT(b,me))||own(a)[0].localeCompare(own(b)[0])||ord(a,b));
-  if(later.length)h+=`<div class="who-h wk-h">${I('calendar','in')}本週還要做<small>剩 ${diffD(addD(weekStart(today()),6),today())+1} 天</small></div><div class="gg">${later.map(t=>gbtn(t,mineT(t,me)?'mine':'theirs')).join('')}</div>`;
+  const later=tasks.filter(t=>own(t).length?inScope(t)&&(weekLater(t)||onceLater(t)):onceLater(t)).sort((a,b)=>(mineT(a,me)-mineT(b,me))||(own(a)[0]||'').localeCompare(own(b)[0]||'')||onceLater(b)-onceLater(a)||(a.due||'').localeCompare(b.due||'')||ord(a,b));
+  if(later.length)h+=`<div class="who-h wk-h">${I('calendar','in')}${later.some(t=>onceLater(t)&&t.due>weekEnd())?'本週和明天要做':'本週還要做'}<small>剩 ${diffD(weekEnd(),today())+1} 天</small></div><div class="gg">${later.map(t=>gbtn(t,mineT(t,me)?'mine':own(t).length?'theirs':'open')).join('')}</div>`;
   if(todayMode==='me')h+=feedHtml();
   if(spRest>0)h+=`<button class="hint" data-a="goSp" data-id="">${I('star','in')}<span>之後還有 ${spRest} 件特別任務</span><b>›</b></button>`;
   if(!tasks.length)h+=`<div class="big">${btn('presets','',E('basket')+'挑選家務','pk')}${btn('addNew','',E('edit')+'自訂家務','')}</div>`;

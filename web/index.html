@@ -71,6 +71,8 @@ h3{font-size:17px;margin:16px 0 6px}
 .hero .hs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;background:var(--bg);font-size:14px}
 .tile{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:28px;padding:12px 14px;margin:10px 0;box-shadow:0 6px 20px var(--shade);animation:pop .25s}
+.sw{position:relative;margin:10px 0;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}.sw .tile,.sw .spc{margin:0}.swi{position:relative;transition:transform .2s}.sw.drag .swi{transition:none}.sw.open .swi{transform:translateX(-92px)}
+.swd{position:absolute;inset:0 0 0 auto;width:84px;padding:0;border-radius:28px;background:var(--bad);color:var(--on);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;visibility:hidden}.swd .svg{width:26px;height:26px}.sw.open .swd,.sw.drag .swd{visibility:visible}body:has(.sw.open) .fab{visibility:hidden}
 .tile.late{box-shadow:inset 6px 0 0 var(--bad),0 6px 20px var(--shade)}
 .tile.done{background:var(--okbg);box-shadow:none}
 .tile.done .tt{text-decoration:line-through;text-decoration-thickness:2px;color:var(--soft)}
@@ -509,7 +511,7 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 <dialog id="dlg"><form id="frm">
   <h2 id="dlgT" style="margin-top:0">家務</h2>
   <label class="l" for="fTitle">名稱</label><input id="fTitle" required maxlength="80" placeholder="例如：幫貓剪指甲">
-  <label class="l">圖示</label><div class="icons" id="fIcons"></div>
+  <label class="l">圖示</label><div class="kidsel" id="fCats" role="group" aria-label="圖示分類" style="margin-bottom:10px"></div><div class="icons" id="fIcons"></div>
   <div id="abBox"><label class="l">關於誰（選填）</label><div class="kidsel" id="fAbout"></div><div class="kidsel" id="fSplit" role="group" aria-label="選了好幾位時怎麼做" style="margin-top:10px"><button type="button" data-sp="">一起做</button><button type="button" data-sp="1">分開做</button></div><p class="note" id="abNote" style="margin:6px 0 0"></p></div>
   <label class="l" for="fOwn">誰負責</label><select id="fOwn"></select>
   <div class="ck" id="privBox" style="margin-top:8px"><label><input type="checkbox" id="fPriv">只有我看得到（建立後不能改）</label></div>
@@ -762,7 +764,7 @@ bucket:'M5 9h14l-1.6 11H6.6zM4 9h16M8 9a4 4 0 0 1 8 0',
 vacuum:'M9 3v12M5 15h9a4 4 0 0 1 4 4v1H5zM8 20h.01',
 bowl:'M3 12h18a9 9 0 0 1-18 0zM9 8c0-1.5 1-2.5 1-4M14 8c0-1.5 1-2.5 1-4',
 pan:'M3 11h12v1a6 6 0 0 1-12 0zM15 11h6M7 7c0-1 1-2 1-3M11 7c0-1 1-2 1-3',
-cat:'M5 20v-8L4 4l5 3h6l5-3-1 8v8zM9.5 13h.01M14.5 13h.01M10.5 16.5h3',
+cat:'M5 4l4.300 3.200a10 10 0 0 1 5.400 0L19 4l1 9c0 4.700-3.500 7.500-8 7.500S4 17.700 4 13zM9 12.500h.01M15 12.500h.01M11 15.300h2M12 15.300v1.200M2.500 14l3 .5M2.500 17.500l3.200-.9M21.500 14l-3 .5M21.500 17.500l-3.200-.9',
 dog:'M7 6h10l2 4v5a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6v-5zM7 6L3 9l2 5M17 6l4 3-2 5M10 13h.01M14 13h.01M11 17h2',
 fish:'M3 12c3-5 10-6 14 0-4 6-11 5-14 0zM17 12l4-4v8zM8 11h.01',
 paw:'M8 15c-2 2-1.5 5 1 5 1.2 0 2-.8 3-.8s1.8.8 3 .8c2.5 0 3-3 1-5s-2.8-3-4-3-2 1-4 3zM4.5 10a1.5 1.8 0 1 0 3 0a1.5 1.8 0 1 0-3 0M8.5 6a1.5 1.8 0 1 0 3 0a1.5 1.8 0 1 0-3 0M12.5 6a1.5 1.8 0 1 0 3 0a1.5 1.8 0 1 0-3 0M16.5 10a1.5 1.8 0 1 0 3 0a1.5 1.8 0 1 0-3 0',
@@ -853,9 +855,49 @@ roll:'M5 8a3 4 0 1 0 6 0a3 4 0 1 0-6 0M8 4h9c1.700 0 3 2 3 4v11l-2.200-1.500L15.
 pump:'M8 10h8l1 3v8H7v-8zM12 10V6M15 6H9c-1.200 0-2 .6-2 1.700M10 16h4',
 brush:'M3 19L14.500 7.500l2 2L5 21zM13 6l4-3 4 4-3 4zM16.500 6l1.500 1.500',
 battery:'M3 8h15v8H3zM18 10.500h3v3h-3M11 9.800L8.500 12.300h4L10 14.500',
-cake:'M4 21h16v-8H4zM4 16c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 0M12 13V9M12 6.5c-1-1-1-2.5 0-3.5 1 1 1 2.5 0 3.5'
+cake:'M4 21h16v-8H4zM4 16c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 0M12 13V9M12 6.5c-1-1-1-2.5 0-3.5 1 1 1 2.5 0 3.5',
+tooth:'M12 6c-1.500-1.500-3-2.500-4.800-2.500C4.700 3.500 3.500 5.500 3.500 8c0 3 1.500 4.500 2 7.500.4 2.500.8 5.500 2.500 5.500 2 0 1.500-6 4-6s2 6 4 6c1.700 0 2.100-3 2.500-5.500.5-3 2-4.500 2-7.500 0-2.500-1.200-4.500-3.700-4.500C15 3.500 13.500 4.500 12 6zM7 7.500c-.6.5-.8 1.200-.7 2',
+tbrush:'M2.500 14.500h19v3.500h-19zM3.500 14.500V9.500M6 14.500V9.500M8.500 14.500V9.500M11 14.500V9.500M4 6.500c1-1.500 2.500-1.500 3.500-.500s2.500 1 3.500-.500',
+scissors:'M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.500 7.700L20.500 18M8.500 16.300L20.500 6',
+comb:'M3 5h18v5H3zM4.500 10v8M7.500 10v8M10.500 10v8M13.500 10v8M16.500 10v8M19.500 10v8',
+nail:'M8 21v-9a4 4 0 0 1 8 0v9M9.800 14v-2a2.200 2.200 0 0 1 4.400 0v2zM5 6.500a9 9 0 0 1 14 0M12 3V1.500',
+shower:'M4 21V7a4 4 0 0 1 8 0v1M7.500 12a4.500 4.500 0 0 1 9 0zM8.500 15.500v1M12 15.500v1M15.500 15.500v1M7.500 19.500v1M12 19.500v1M16.500 19.500v1',
+soap:'M4 13h16v5a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM8 17h8M7 9.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM13.500 7a2.300 2.300 0 1 0 0-4.600 2.300 2.300 0 0 0 0 4.600zM18 10.300a1.400 1.400 0 1 0 0-2.800 1.400 1.400 0 0 0 0 2.800z',
+dryer:'M9 4a5 5 0 1 0 0 10l11-2V6zM9 7.500a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3zM8 14l1.500 7h3.500l-1-7.500M22.500 7v4',
+rabbit:'M9 11C6.500 8 6 2.500 8 2.500S11 6.500 11 10M15 11c2.500-3 3-8.500 1-8.500S13 6.500 13 10M12 10c-4 0-6.500 2.500-6.500 5.800S8 21.500 12 21.500s6.500-2.400 6.500-5.700S16 10 12 10zM9.500 15h.01M14.500 15h.01M11 17.500h2l-1 1z',
+bird:'M13 5.500a4 4 0 0 1 7 2.500l2 1.500-2 1c0 5-3.500 8-8 8H8l-5.500 2 3-6zM13 5.500L5.500 14.500M16.500 8h.01M10 18.500V21.500M13.500 18.300v3.200M9 14c2.500.5 4.500-.5 5.500-2.500',
+hamster:'M6.500 8.500a2.500 2.500 0 1 1 3-3M17.500 8.500a2.500 2.500 0 1 0-3-3M12 5c-5 0-8.500 4-8.500 8.500S7 21 12 21s8.500-3 8.500-7.500S17 5 12 5zM9 11h.01M15 11h.01M11 13.500h2M12 13.500V15M6 15.500h2M16 15.500h2',
+turtle:'M3.500 15a7 7 0 0 1 14 0zM17.500 13.500c.3-2 1-3 2.500-3a2 2 0 0 1 2 2c0 1.700-2 2.500-4.500 2.500M6 15v3h2.500v-3M12.500 15v3H15v-3M10.500 8v3.500l-3 3.500M10.500 11.500l3 3.500M19.800 12.300h.01',
+pbowl:'M5.500 11h13l3 8.500h-19zM7 11c0-2 1.500-3 3-2.500C11 7 13.500 7 14.300 8.500 16 8 17 9.300 17 11M10.500 15.500h3M9.800 14.700h.01M9.800 16.300h.01M14.200 14.700h.01M14.200 16.300h.01',
+litter:'M2.500 11h19l-2 9.500h-15zM5 11c1.500-1.800 3-1.800 4.500 0M13 11l4.500-8M17.500 3l2 1.200M8 15h.01M12 16.500h.01M16 15h.01',
+bone:'M8.500 12.500l4-4c-1-2 .2-4.500 2.300-4.500 1.400 0 2.200 1 2.200 2.500V7h.5C19 7 20 7.800 20 9.200c0 2.100-2.500 3.300-4.500 2.300l-4 4c1 2-.2 4.500-2.300 4.500C7.800 20 7 19 7 17.500V17h-.500C5 17 4 16.200 4 14.800c0-2.100 2.500-3.300 4.500-2.300z',
+poop:'M12 3c.5 2.500 4 2.500 4 5 0 .8-.3 1.500-.8 2 1.800.2 3 1.300 3 2.800 0 .8-.3 1.400-.7 1.900 2 .2 3.500 1.300 3.500 3 0 2-1.500 3.300-3.500 3.300h-11C4.500 21 3 19.700 3 17.700c0-1.700 1.500-2.800 3.500-3-.4-.5-.7-1.100-.7-1.900 0-1.500 1.200-2.600 3-2.800C7 7 12 6.500 12 3zM9.500 15h.01M14.500 15h.01M10 17.800c1.300.9 2.700.9 4 0',
+pot:'M4 10h16v7a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM4 10a8 4 0 0 1 16 0M12 6V4M2 13h2M20 13h2',
+cutlery:'M7 3v18M4 3v4a3 3 0 0 0 6 0V3M17 21V3c-2.500 1-3.500 4-3.500 7 0 2 1 3 3.500 3',
+kettle:'M7 9h9l2 11H5zM7 9a4.500 3.500 0 0 1 9 0M11.500 5.500V4M17 13l4-4M7 9H4.500a2 2 0 0 0-2 2v4',
+spray:'M8 11h7l1 3v7H7v-7zM9 11V7h5v4M9 7V3.500h7L18 6h-4M20.500 3.500h.01M20.500 6h.01M22 8.500h.01M10 16h3',
+washer:'M4 3h16v18H4zM4 7.500h16M7 5.300h.01M10 5.300h.01M12 9.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9zM8 14c1.500-1.300 2.700-1 4 0s2.500 1.300 4 0',
+iron:'M3 18h18v-4c0-4-3-6-7-6h-1C7.500 8 4 12 3 18zM8.500 8V5h10M11 12.500h5.500',
+hanger:'M12 9.500V8c1.500-.3 2.300-1.200 2.300-2.500a2.300 2.300 0 0 0-4.600 0M12 9.500L21.500 17c.6.8.2 2-1 2h-17c-1.200 0-1.600-1.200-1-2z',
+shoe:'M3 7c2 1.500 4 1.500 5.500 0l4 5c2 1.500 4 1.800 6 2.200 2 .4 3 1.500 3 3.800H3zM3 15h18M11 10.500l1.500-1M13 12.700l1.300-1',
+thermo:'M9 13.500V5a3 3 0 0 1 6 0v8.500a5 5 0 1 1-6 0zM12 8v8M12 16.500a1.200 1.200 0 1 0 0 2.400 1.200 1.200 0 0 0 0-2.400zM17.500 5h2M17.500 8.500h2',
+book:'M12 6.500C10 5 7 4.500 3 4.500v14c4 0 7 .5 9 2 2-1.500 5-2 9-2v-14c-4 0-7 .5-9 2zM12 6.500v14M6 8.500c1.200 0 2.200.2 3 .5M6 12c1.200 0 2.200.2 3 .5M18 8.500c-1.200 0-2.200.2-3 .5M18 12c-1.200 0-2.200.2-3 .5',
+pencil:'M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4M5 15l4 4',
+bag:'M5 11a7 6 0 0 1 14 0v10H5zM9 5.500V4a3 2 0 0 1 6 0v1.500M8 14.500h8V21M8 14.500V21M8 17.500h8M9.500 10h5',
+music:'M9 18V5l11-2v13M9 9l11-2M6.500 20.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM17.500 18.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',
+ball:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8l4 3-1.500 4.500h-5L8 11zM12 8V3.200M16 11l4.500-1.500M14.500 15.500l2.700 3.700M9.500 15.500l-2.700 3.700M8 11L3.500 9.500',
+toy:'M4 13h7v7H4zM13 13h7v7h-7zM8.500 4h7v7h-7zM7.500 16.500h.01M16.500 16.500h.01M12 7.500h.01',
+walk:'M13.500 5.500a1.700 1.700 0 1 0 0-3.400 1.700 1.700 0 0 0 0 3.400zM12.500 8l-1.500 6 3.500 3 1 5M11 14l-1.500 4L6.500 21.500M12.500 8L8.500 10l-1 3.500M12.500 8l3 3.500 3 .5',
+key:'M8 15.500a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9zM12.500 11H22v4M18 11v3M8 11h.01',
+umbrella:'M3 12a9 8.500 0 0 1 18 0zM12 3.500V2M12 12v7a2 2 0 0 1-4 0M9 12c0-4 1.200-7 3-8.500 1.800 1.500 3 4.500 3 8.500',
+phone:'M7 2.500h10v19H7zM11 18.500h2M7 5.500h10M7 15.500h10',
+laptop:'M5 5h14v10H5zM2.500 18.500h19L19 15H5z',
+bus:'M4 4h16v13H4zM4 11h16M12 4v7M7 14h.01M17 14h.01M6 17v3h2.500v-3M15.500 17v3H18v-3',
+bike:'M6 19a3.800 3.800 0 1 0 0-7.600A3.800 3.800 0 0 0 6 19zM18 19a3.800 3.800 0 1 0 0-7.600 3.800 3.800 0 0 0 0 7.600zM6 15.200L9.500 8.500h6L18 15.200M9.500 8.500l3 6.700H6M12.500 15.200l3-6.700L14.800 6h2.700M8 6.500h3'
 };
-const ICC={bbot:4,nappy:2,moon:4,balloon:3,pill:4,syringe:3,elder:4,greens:5,carrot:3,apple:3,banana:2,citrus:2,mushroom:6,steak:3,drum:6,egg:2,milk:4,cheese:2,bread:6,sack:6,bottle:3,jar:6,can:4,cookie:6,snow:4,roll:4,pump:1,brush:1,battery:5,towel:4,fan:6,bulb:6,plane:6,star:6,medic:3,cake:6,broom:1,bucket:1,vacuum:1,sponge:1,window:1,bath:1,toilet:1,plank:1,
+IC.shine=IC.sparkle; // 自己選的亮晶晶；存成 sparkle 的代表當時沒有合適的圖示
+const ICC={tooth:4,tbrush:4,scissors:4,comb:4,nail:4,shower:4,soap:4,dryer:4,rabbit:3,bird:3,hamster:3,turtle:3,pbowl:3,litter:3,bone:3,poop:3,pot:2,cutlery:2,kettle:2,spray:1,washer:4,iron:4,hanger:4,shoe:4,thermo:3,book:2,pencil:2,bag:2,music:4,ball:5,toy:6,walk:5,key:6,umbrella:4,phone:4,laptop:4,bus:2,bike:5,shine:6,drop:4,heart:3,bell:6,mail:4,child:2,
+bbot:4,nappy:2,moon:4,balloon:3,pill:4,syringe:3,elder:4,greens:5,carrot:3,apple:3,banana:2,citrus:2,mushroom:6,steak:3,drum:6,egg:2,milk:4,cheese:2,bread:6,sack:6,bottle:3,jar:6,can:4,cookie:6,snow:4,roll:4,pump:1,brush:1,battery:5,towel:4,fan:6,bulb:6,plane:6,star:6,medic:3,cake:6,broom:1,bucket:1,vacuum:1,sponge:1,window:1,bath:1,toilet:1,plank:1,
 bowl:2,pan:2,fridge:2,cart:2,cup:2,
 cat:3,dog:3,fish:3,paw:3,
 shirt:4,basket:4,bed:4,
@@ -865,9 +907,17 @@ const I=(n,c='')=>`<svg class="svg k${ICC[n]||6} ${c}" viewBox="0 0 24 24" aria-
 const E=n=>I(n);
 
 /* ---------- 圖示 ---------- */
-const ICONS=[['毛巾','towel'],['浴缸','bath'],['淋浴','bath'],['浴室','bath'],['廁所','toilet'],['洗手台','sponge'],['床鋪','bed'],['遛狗','dog'],['餵狗','dog'],['廚餘','trash'],['灰塵','sparkle'],['爐頭','pan'],['烤箱','pan'],['微波爐','pan'],['抽油煙機','pan'],['濾網','fan'],['洗衣機','shirt'],['摺衣','shirt'],['燙衣','shirt'],['排水孔','drop'],['窗簾','window'],['衣櫃','box'],['洗車','car'],['燈泡','bulb'],['煙霧','bell'],['疫苗','medic'],['寵物','paw'],['客廳','house'],['植物','plant'],['接機','plane'],['送機','plane'],['機場','plane'],['醫','medic'],['生日','cake'],['貓砂','cat'],['餵貓','fish'],['貓','cat'],['狗','dog'],['碗','bowl'],['煮','pan'],['掃地','broom'],['拖地','bucket'],['吸塵','vacuum'],['洗衣','shirt'],['晾','basket'],['收衣','basket'],['垃圾','trash'],['回收','recycle'],['廁所','toilet'],['浴室','bath'],['桌','sponge'],['檯面','sponge'],['買菜','cart'],['買餸','cart'],['購物','cart'],['採買','cart'],['採購','cart'],['超市','cart'],['床單','bed'],['澆花','plant'],['花','plant'],['冰箱','fridge'],['禮物','gift'],['維修','wrench'],['修','wrench'],['地板','plank'],['inspection','house'],['窗','window'],['車','car'],['帳單','card'],['繳','card'],['草','sprout']];
-const PICK=['towel','fan','bulb','plane','star','medic','cake','broom','bucket','vacuum','bowl','pan','cat','fish','shirt','basket','trash','recycle','toilet','bath','sponge','cart','bed','plant','fridge','gift','wrench','plank','house','window','car','card','box','sprout','sparkle'];
-const ico=t=>(t?.icon&&IC[t.icon])?t.icon:(ICONS.find(([k])=>(t?.title||'').includes(k))||[,'sparkle'])[1];
+const ICONS=[['洗手台','sponge'],['洗手間','toilet'],['刷牙','tbrush'],['牙刷','tbrush'],['漱口','tbrush'],['牙','tooth'],['剪毛','scissors'],['剪頭髮','scissors'],['剪髮','scissors'],['理髮','scissors'],['美容','scissors'],['指甲','nail'],['剪爪','nail'],['梳毛','comb'],['梳頭','comb'],['洗澡','shower'],['沖涼','shower'],['洗頭','shower'],['洗手','soap'],['吹頭','dryer'],['吹乾','dryer'],['吹毛','dryer'],['貓砂','litter'],['便便','poop'],['大便','poop'],['兔','rabbit'],['倉鼠','hamster'],['鸚鵡','bird'],['鳥','bird'],['龜','turtle'],['魚缸','fish'],['餵魚','fish'],['飼料','pbowl'],['餵食','pbowl'],['功課','pencil'],['作業','pencil'],['書包','bag'],['看書','book'],['讀書','book'],['閱讀','book'],['故事','book'],['圖書','book'],['琴','music'],['音樂','music'],['足球','ball'],['籃球','ball'],['運動','ball'],['玩具','toy'],['洗衣機','washer'],['燙衣','iron'],['鞋','shoe'],['體溫','thermo'],['打針','syringe'],['藥','pill'],['奶瓶','bbot'],['泡奶','bbot'],['尿布','nappy'],['換片','nappy'],['校車','bus'],['公車','bus'],['巴士','bus'],['腳踏車','bike'],['單車','bike'],['鑰匙','key'],['雨傘','umbrella'],['手機','phone'],['電腦','laptop'],['水壺','kettle'],['煲湯','pot'],['煮湯','pot'],['餐具','cutlery'],['消毒','spray'],
+['毛巾','towel'],['浴缸','bath'],['淋浴','bath'],['浴室','bath'],['廁所','toilet'],['洗手台','sponge'],['床鋪','bed'],['遛狗','dog'],['餵狗','dog'],['廚餘','trash'],['灰塵','sparkle'],['爐頭','pan'],['烤箱','pan'],['微波爐','pan'],['抽油煙機','pan'],['濾網','fan'],['洗衣機','shirt'],['摺衣','shirt'],['燙衣','shirt'],['排水孔','drop'],['窗簾','window'],['衣櫃','box'],['洗車','car'],['燈泡','bulb'],['煙霧','bell'],['疫苗','medic'],['寵物','paw'],['客廳','house'],['植物','plant'],['接機','plane'],['送機','plane'],['機場','plane'],['醫','medic'],['生日','cake'],['貓砂','cat'],['餵貓','fish'],['貓','cat'],['狗','dog'],['碗','bowl'],['煮','pan'],['掃地','broom'],['拖地','bucket'],['吸塵','vacuum'],['洗衣','shirt'],['晾','basket'],['收衣','basket'],['垃圾','trash'],['回收','recycle'],['廁所','toilet'],['浴室','bath'],['桌','sponge'],['檯面','sponge'],['買菜','cart'],['買餸','cart'],['購物','cart'],['採買','cart'],['採購','cart'],['超市','cart'],['床單','bed'],['澆花','plant'],['花','plant'],['冰箱','fridge'],['禮物','gift'],['維修','wrench'],['修','wrench'],['地板','plank'],['inspection','house'],['窗','window'],['車','car'],['帳單','card'],['繳','card'],['草','sprout'],['散步','walk'],['電池','battery']];
+// 選圖示時分類顯示；後面的名稱給報讀軟體用
+const PICK=Object.entries({清潔:'broom 掃地 bucket 拖地 vacuum 吸塵 sponge 海綿 spray 噴霧清潔 window 窗戶 plank 地板 toilet 馬桶 bath 浴缸 towel 毛巾 trash 垃圾 recycle 回收 fan 風扇 drop 水 shine 亮晶晶',
+ 衣物:'washer 洗衣機 shirt 衣服 basket 洗衣籃 hanger 衣架 iron 熨斗 shoe 鞋子 bed 床 box 收納箱',
+ 廚房:'bowl 碗 pan 平底鍋 pot 湯鍋 cutlery 餐具 kettle 水壺 cup 杯子 fridge 冰箱 cart 購物車 greens 蔬菜 apple 水果 egg 蛋 milk 牛奶 bread 麵包',
+ 寵物:'cat 貓 dog 狗 rabbit 兔子 hamster 倉鼠 bird 鳥 turtle 烏龜 fish 魚 paw 腳印 pbowl 飼料碗 bone 骨頭 litter 貓砂盆 poop 便便',
+ 梳洗:'tbrush 牙刷 tooth 牙齒 shower 淋浴 soap 肥皂 dryer 吹風機 comb 梳子 scissors 剪刀 nail 指甲',
+ 照顧:'child 小朋友 elder 長輩 bbot 奶瓶 nappy 尿布 pill 藥 syringe 打針 thermo 體溫計 medic 看醫生 moon 睡覺 walk 散步 book 看書 pencil 寫功課 bag 書包 music 音樂 ball 運動 toy 玩具',
+ 家和外出:'house 家 plant 盆栽 sprout 草 wrench 維修 bulb 燈泡 battery 電池 key 鑰匙 bell 鈴 phone 手機 laptop 電腦 card 帳單 mail 信件 car 車 bus 公車 bike 腳踏車 plane 飛機 umbrella 雨傘 gift 禮物 cake 生日 star 星星 heart 愛心'}).map(([g,v])=>[g,v.split(' ').reduce((a,x,i,l)=>i%2?a:[...a,[x,l[i+1]]],[])]);
+const ico=t=>(t?.icon&&t.icon!=='sparkle'&&IC[t.icon])?t.icon:(ICONS.find(([k])=>(t?.title||'').includes(k))||[,'sparkle'])[1];
 
 /* ---------- 共用小元件 ---------- */
 const btn=(a,id,txt,cls='')=>`<button class="${cls}" data-a="${a}" data-id="${esc(id)}">${txt}</button>`;
@@ -1233,6 +1283,36 @@ function histHtml(t){
   const h=(t.reqlog||[]).slice(-6);if(!h.length)return '';
   return `<div class="reqh">${h.map(x=>`<div>${new Date(x.at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}　${esc(nm(x.by))} ${esc(x.act)}${x.to?' '+esc(nm(x.to)):''}${x.reason?`：「${esc(x.reason)}」`:''}${x.msg?`（${esc(x.msg)}）`:''}</div>`).join('')}</div>`;
 }
+// 家務清單的一列：向左滑露出「刪除」，再點一下才會刪
+let swId='',swp=null,swEat=false;const SWW=92;
+const swipe=(t,h)=>canDel(t)?`<div class="sw ${swId===t.id?'open':''}" data-swid="${esc(t.id)}"><button class="swd" data-a="swDel" data-id="${esc(t.id)}" aria-label="刪除 ${esc(t.title)}">${I('trash')}刪除</button><div class="swi">${h}</div></div>`:h;
+function swSet(id){swId=id;for(const c of document.querySelectorAll('.sw'))c.classList.toggle('open',c.dataset.swid===id)}
+document.addEventListener('pointerdown',e=>{
+  swEat=false;swp=null;
+  const c=e.target.closest('.sw'),was=swId,d=!!e.target.closest('.swd'); // 從「刪除」上往右滑也可以收回
+  if(was&&c?.dataset.swid!==was)swSet('');
+  if(was&&c&&!d)swEat=true; // 有一列滑開時，點清單只是收回去
+  if(c&&e.isPrimary&&!e.button)swp={c,x:e.clientX,y:e.clientY,b:c.dataset.swid===was?-SWW:0,on:false,p:0,d};
+});
+document.addEventListener('pointermove',e=>{
+  if(!swp||!e.isPrimary)return;const dx=e.clientX-swp.x,dy=e.clientY-swp.y;
+  if(!swp.c.isConnected){swp=null;return}
+  if(!swp.on){
+    if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){swp=null;return}
+    if(Math.abs(dx)<10)return;
+    swp.on=true;swEat=true;swp.c.classList.add('drag');try{swp.c.setPointerCapture(e.pointerId)}catch(_){}
+  }
+  swp.p=Math.max(-SWW-24,Math.min(0,swp.b+dx));swp.c.querySelector('.swi').style.transform=`translateX(${swp.p}px)`;
+});
+const swEnd=e=>{
+  if(!swp||!e.isPrimary)return;const {c,on,p,b,d}=swp;swp=null;
+  if(on){c.classList.remove('drag');c.querySelector('.swi').style.transform=''}
+  const open=on&&e.type==='pointerup'&&p<(b?-SWW*.7:-SWW*.4);
+  if(on||b&&!d)swSet(open?c.dataset.swid:'');
+};
+document.addEventListener('pointerup',swEnd);document.addEventListener('pointercancel',swEnd);
+document.addEventListener('click',e=>{if(swEat&&e.target.closest('.sw')){swEat=false;e.stopPropagation();e.preventDefault()}},true);
+
 function choresView(){
   const os=others(),live=tasks.filter(t=>!(t.kind==='once'&&t.done));
   const F={mine:['我的',live.filter(t=>mineT(t,me))]};
@@ -1246,10 +1326,10 @@ function choresView(){
   h+=`<div class="fgrid">${Object.entries(F).map(([k,[l,a]])=>`<button data-a="filt" data-id="${k}" aria-pressed="${filt===k}"><b>${a.length}</b><span><i class="dot" style="background:${fc[k]}"></i>${esc(l)}</span></button>`).join('')}</div>`;
   const list=F[filt][1].sort(sortT);
   const mode=t=>filt==='open'||!own(t).length?'open':'plain';
-  h+=filt==='open'?'<p class="note">點「我來」就變成你的。</p>':'<p class="note">點家務可以看過往、修改內容或分派給別人。右下角「＋」新增家務。</p>';
-  h+=filt==='sp'?(list.map(spCard).join('')+`<div class="acts">${btn('special','',I('plus','in')+'新增特別任務','pk')}</div>`):list.map(t=>tile(t,mode(t))).join('')||`<p class="empty">${E('box')}這裡還沒有家務</p>`;
+  h+=filt==='open'?`<p class="note">點「我來」就變成你的${isChild()?'':'，向左滑可以刪除'}。</p>`:`<p class="note">點家務可以看過往、修改內容或分派給別人，向左滑可以刪除${isChild()?'自己加的':''}。右下角「＋」新增家務。</p>`;
+  h+=filt==='sp'?(list.map(t=>swipe(t,spCard(t))).join('')+`<div class="acts">${btn('special','',I('plus','in')+'新增特別任務','pk')}</div>`):list.map(t=>swipe(t,tile(t,mode(t)))).join('')||`<p class="empty">${E('box')}這裡還沒有家務</p>`;
   const done=tasks.filter(t=>t.kind==='once'&&t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
-  if(done.length)h+=`<details><summary>已完成的一次性任務（${done.length}）</summary>${done.map(t=>tile(t,'plain')).join('')}<div class="acts">${isChild()?'':btn('clear','','清除已完成','sm')}</div></details>`;
+  if(done.length)h+=`<details><summary>已完成的一次性任務（${done.length}）</summary>${done.map(t=>swipe(t,tile(t,'plain'))).join('')}<div class="acts">${isChild()?'':btn('clear','','清除已完成','sm')}</div></details>`;
   return h;
 }
 
@@ -1453,7 +1533,21 @@ function boardView(){
 async function save(t){try{await db.doc('tasks/'+t.id).set(t)}catch(e){toast('儲存失敗，請再試一次')}}
 const say=(t,text)=>t?.priv?null:post(text,true); // 私人任務不發訊息
 // 刪除前先把猜到的「關於誰」存好，伺服器才知道要把紀錄留在誰的照顧頁
-async function delTask(t){if(!t.about&&abOf(t).length)try{await db.doc('tasks/'+t.id).update({about:abOf(t)})}catch(_){}await db.doc('tasks/'+t.id).delete()}
+async function delTask(t){if(!t.about&&abOf(t).length)db.doc('tasks/'+t.id).update({about:abOf(t)}).catch(()=>{});await db.doc('tasks/'+t.id).delete()}
+// 先從畫面拿掉，8 秒後才真的刪除，這段時間可以撤銷；離開畫面時就直接刪除
+let allTasks=[],gone=null;const hid=new Set(),showTasks=()=>{tasks=allTasks.filter(t=>!hid.has(t.id))};
+function removeTask(t){
+  flushDel();hid.add(t.id);showTasks();render();
+  gone={id:t.id,h:setTimeout(flushDel,8300)};
+  toast(`已刪除「${t.title}」`,()=>{if(gone?.id!==t.id)return;clearTimeout(gone.h);gone=null;hid.delete(t.id);showTasks();render();toast(`「${t.title}」放回來了`)});
+}
+async function flushDel(){
+  if(!gone)return;const {id,h}=gone,t=allTasks.find(x=>x.id===id);gone=null;clearTimeout(h);
+  if(t)try{await delTask(t)}catch(_){hid.delete(id);showTasks();render();toast(`「${t.title}」沒有刪掉，請再試一次`)}
+}
+const leave=()=>{if(gone){$('toast').classList.remove('show');flushDel()}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});addEventListener('pagehide',leave);
+const canDel=t=>!isChild()||t.cby===me; // 孩子只能刪自己新增的
 async function patch(id,p){try{await db.doc('tasks/'+id).update(p)}catch(e){toast('儲存失敗，請再試一次')}}
 async function post(text,sys=false,adult=false){const id=uid();try{await db.doc('msgs/'+id).set({id,from:me,text,at:Date.now(),pin:false,sys,...(adult?{adult:true}:{})})}catch(e){toast('送出失敗')}}
 const newTask=(title,extra={})=>({id:uid(),title,owners:[],kind:'once',n:1,days:[],due:'',time:'',loc:'',rem:[0],notes:'',subs:[],done:false,created:Date.now(),...(ab=>ab.length?{about:ab}:{})(abGuess(title)),...extra});
@@ -1480,6 +1574,7 @@ document.addEventListener('click',async e=>{
   if(tb){go(tb.dataset.tab);return}
   const b=e.target.closest('[data-a]');if(!b||!db)return;
   const a=b.dataset.a,id=b.dataset.id,t=T(id),o=other();
+  if(a==='swDel'){swId='';if(t)removeTask(t);return}
   if(a==='edit'){openEdit(t);return}
   if(a==='back'){openBack(t);return}
   if(a==='gdo'){if(!me){pickWho();return}const tt=T(id);if(!tt)return;const m=multi(tt),n=tt.n||1,c0=m?perLogs(tt).length:0,fin=!m||c0+1>=n;
@@ -1614,8 +1709,13 @@ function drawAb(){const L=abAll();$('abBox').hidden=!L.length;$('fAbout').innerH
   $('abNote').textContent=!many?'做完會自動記到「照顧」頁。':fSp?`會新增 ${fAb.length} 件家務，每位一件，各自完成。`:'只有一件家務，按一次完成，每位都會記到。'}
 $('fSplit').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(b){fSp=!!b.dataset.sp;drawAb()}});
 $('fAbout').addEventListener('click',e=>{const r=e.target.closest('[data-ab]')?.dataset.ab;if(!r)return;fAbT=true;fAb=fAb.includes(r)?fAb.filter(x=>x!==r):[...fAb,r];drawAb()});
-function drawIcons(){$('fIcons').innerHTML=PICK.map(x=>`<button type="button" data-ic="${x}" aria-pressed="${x===fIcon}" aria-label="圖示 ${x}">${I(x)}</button>`).join('')}
-$('fIcons').addEventListener('click',e=>{const x=e.target.closest('[data-ic]')?.dataset.ic;if(x){fIcon=x;drawIcons()}});
+let fCat=0;
+function drawIcons(cat){
+  const cur=fIcon==='sparkle'?'shine':fIcon,at=PICK.findIndex(([,l])=>l.some(([x])=>x===cur));fCat=cat??Math.max(0,at);
+  $('fCats').innerHTML=PICK.map(([g],i)=>`<button type="button" data-cat="${i}" aria-pressed="${i===fCat}">${g}</button>`).join('');
+  $('fIcons').innerHTML=PICK[fCat][1].map(([x,l])=>`<button type="button" data-ic="${x}" aria-pressed="${x===cur}" aria-label="${l}" title="${l}">${I(x)}</button>`).join('')}
+$('fCats').addEventListener('click',e=>{const c=e.target.closest('[data-cat]')?.dataset.cat;if(c!==undefined){drawIcons(+c);$('fCats').children[c].focus()}});
+$('fIcons').addEventListener('click',e=>{const x=e.target.closest('[data-ic]')?.dataset.ic;if(x){fIcon=x;drawIcons(fCat)}});
 function drawQF(){const k=$('fKind').value,n=+$('fN').value||1;$('fQuick').innerHTML=QF.map(([qk,qn,l],i)=>`<button type="button" data-qf="${i}" aria-pressed="${qk===k&&(qk==='once'||qn===n)}">${l}</button>`).join('')}
 $('fQuick').addEventListener('click',e=>{const i=e.target.closest('[data-qf]')?.dataset.qf;if(i===undefined)return;const [k,n]=QF[+i];$('fKind').value=k;$('fN').value=n;if(k==='every'&&!$('fDate').value)$('fDate').value=today();kindUI();drawQF()});
 $('fN').addEventListener('input',drawQF);$('fKind').addEventListener('change',drawQF);
@@ -1646,7 +1746,7 @@ $('frm').addEventListener('submit',e=>{e.preventDefault();if(!editing)return;con
   $('dlg').close()});
 $('fCancel').onclick=()=>$('dlg').close();
 $('fDel').onclick=async()=>{if(!editing)return;if($('fDel').dataset.sure!=='1'){$('fDel').dataset.sure='1';$('fDel').textContent='確定刪除？再按一次';return}
-  try{await delTask(editing)}catch(_){}$('dlg').close()};
+  const t=T(editing.id)||editing;$('dlg').close();if($('detD').open)$('detD').close();removeTask(t)};
 $('dlg').addEventListener('close',()=>{$('fDel').dataset.sure='';$('fDel').textContent='刪除'});
 
 /* ---------- 挑選家務 ---------- */
@@ -1751,7 +1851,7 @@ const MILD={poop:['偏軟','沒有大便'],pee:['偏多','偏少'],food:['吃一
 const lvl=(k,v)=>!v?'':BAD[k]?.includes(v)?'r':MILD[k]?.includes(v)?'y':'g';
 const petIco=p=>p?.type==='dog'?'dog':p?.type==='cat'?'cat':'paw';
 let pl={};
-const isPetTask=t=>['cat','dog','fish','paw'].includes(ico(t));
+const isPetTask=t=>['cat','dog','fish','paw','rabbit','hamster','bird','turtle','pbowl','litter','bone'].includes(ico(t));
 function petDay(p,day){
   const ls=petlog.filter(x=>x.petId===p.id&&x.date===day).sort((a,b)=>a.at-b.at);
   if(!ls.length)return null;
@@ -2453,7 +2553,7 @@ setInterval(()=>{if(loaded.m&&loaded.t&&!document.querySelector('dialog[open]'))
     if(s.exists){members=s.data();if(members.house){$('homeName').textContent=members.house;$('homeName').className='hn'}if(!acct&&me&&!members[me]?.name)me=null;loaded.m=true;ready();if(!me&&!$('whoD').open&&!$('setup').open)pickWho()}
     else if(!s.metadata?.fromCache){loaded.m=true;if(!$('setup').open){sNames=[{k:'a',name:''},{k:'b',name:''}];drawNames();$('fPhotosL').hidden=$('featNote').hidden=true;$('fPets').checked=$('fElders').checked=$('fMeds').checked=false;$('fKids').checked=true;$('eldBox').hidden=$('kidBox').hidden=$('pushBox').hidden=true;$('nickBox').hidden=true;$('setup').showModal()}}
   },()=>toast('讀取設定失敗'));
-  db.collection('tasks').onSnapshot(s=>{tasks=s.docs.map(d=>({...d.data(),id:d.id}));loaded.t=true;ready()},()=>toast('讀取任務失敗'));
+  db.collection('tasks').onSnapshot(s=>{allTasks=s.docs.map(d=>({...d.data(),id:d.id}));showTasks();loaded.t=true;ready()},()=>toast('讀取任務失敗'));
   db.collection('log').onSnapshot(s=>{log=s.docs.map(d=>{const l={...d.data(),id:d.id};return l.kid?{...l,rby:l.by,by:'kid:'+l.kid}:l});if(loaded.m)render()},()=>{});
   db.collection('shop').onSnapshot(s=>{shop=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m)render()},()=>{});
   db.collection('buys').onSnapshot(s=>{buys=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m&&tab==='shop')render()},()=>{});

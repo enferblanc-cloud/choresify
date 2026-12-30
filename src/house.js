@@ -3,7 +3,7 @@ import { AUTHOR, COLLECTIONS, KEYS, checkDelete, checkWrite, forget, visible } f
 import { dayOf, addDays, kindOf } from './usage.js';
 
 const DATED = new Set(['log', 'petlog', 'kidlog', 'checkin', 'buys', 'elderlog', 'medlog']); // 只送最近的紀錄給瀏覽器
-const KEEP_DAYS = 70, KEEP_LONG = 400, LONG = new Set(['buys', 'medlog', 'elderlog', 'kidlog']); // 購買、醫療和身體狀況留久一點，才查得到上次，也才整理得出三個月的看醫生摘要
+const KEEP_DAYS = 70, KEEP_LONG = 400, LONG = new Set(['buys', 'medlog', 'elderlog', 'kidlog']); // 購買、醫療和身體狀況留久一點，才查得到上次，也看得到三個月的健康紀錄
 const FLUSH = 10 * 60e3;
 const MAX_DOC = 100_000;
 const MAX_HOUSE = 800_000_000; // 免費方案一個資料庫上限 1 GB，留一些給文字資料

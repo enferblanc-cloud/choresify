@@ -96,7 +96,7 @@ test('新用戶登入後要先建立家庭', async () => {
   assert.equal((await dad.google('dad')).status, 303);
   assert.equal((await dad.req('/')).headers.get('location'), '/join');
   assert.match(await (await dad.req('/join')).text(), /家庭名稱/);
-  assert.match(await (await dad.req('/welcome')).text(), /打開 Choresify/);
+  assert.match(await (await dad.req('/welcome')).text(), /打開 Gaalok/);
   assert.equal((await dad.req('/api/ws', { headers: { Upgrade: 'websocket', Origin: ORIGIN } })).status, 401);
   assert.ok((await dad.post('/api/join', { name: '爸' })).error);
   assert.equal((await dad.post('/api/join', { houseName: '蜘蛛人之家', name: '爸' })).ok, true);

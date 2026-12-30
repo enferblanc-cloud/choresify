@@ -215,7 +215,7 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .shb{position:relative;display:flex;align-items:flex-end;gap:10px;background:var(--rose);border-radius:28px;padding:40px 22px 0;margin:14px 0 12px;overflow:hidden}
 .sht{flex:1;padding-bottom:20px}.sht h2{margin:0;font-size:26px;white-space:nowrap}.sht p{margin:2px 0 0;font-size:15px}.shb .bk{width:136px;height:97px;flex:none;display:block;margin-inline-end:6px}.shb .aw{position:absolute;inset:0 0 auto;width:100%;height:32px;display:block}
 .shf{position:relative;margin:0}.shf input{min-height:54px;border-radius:18px;padding-inline-end:60px}.shf button{position:absolute;inset:5px 5px 5px auto;width:44px;min-height:0;padding:0;border-radius:14px;display:grid;place-items:center}
-.shErr{color:var(--bad);margin:6px 0 0}.shErr:empty,#shHint:empty,#wkHint:empty,#shFin:empty{display:none}
+.shErr{color:var(--bad);margin:6px 0 0}#sHome:disabled{opacity:.65}.shErr:empty,#shHint:empty,#wkHint:empty,#shFin:empty{display:none}
 .pchips.row{flex-wrap:nowrap;overflow-x:auto;margin:10px -16px 0;padding:0 16px 4px;scrollbar-width:none}.pchips.row button{flex:none;background:var(--card)}
 .shn{display:flex;align-items:center;justify-content:space-between;min-height:44px;color:var(--soft);font-size:14px;margin-top:6px}.shn button,.lk{background:transparent;padding:0 4px;color:var(--soft);font-size:14px}.lk{text-decoration:underline;min-height:0}
 .badge.sb{background:var(--acc);color:var(--onacc)}
@@ -529,7 +529,8 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 </form></dialog>
 
 <dialog id="setup"><form id="sfrm">
-  <h2 style="margin-top:0">設定</h2>
+  <h2 style="margin-top:0;outline:0" tabindex="-1" autofocus>設定</h2>
+  <div id="homeBox"><label class="l" for="sHome">我們家的名稱</label><input id="sHome" maxlength="30" autocomplete="off" placeholder="例如：快樂小窩"><p class="note" id="homeNote" style="margin:6px 0 0"></p><p class="shErr" id="homeErr" role="alert"></p></div>
   <div id="avBox"><label class="l">我的頭像</label><div class="myav"><span id="avNow"></span><div class="acts"><button type="button" class="sm" id="avPick">上傳照片</button><button type="button" class="sm" id="avDel">拿掉照片</button></div></div><p class="note" style="margin:8px 0 0">選好就會換上，家人都看得到。沒有照片時會用你的顏色和笑臉。</p></div>
   <div id="featBox"><label class="l">「照顧」要記錄誰</label>
   <div class="ck"><label><input type="checkbox" id="fKids">小朋友</label><label><input type="checkbox" id="fElders">長輩</label><label><input type="checkbox" id="fPets">寵物</label></div>
@@ -2158,8 +2159,13 @@ $('avIn').onchange=async()=>{const f=$('avIn').files[0];if(!f||!me)return;
     g.drawImage(b,(b.width-n)/2,(b.height-n)/2,n,n,0,0,192,192);img=c.toDataURL('image/jpeg',.85)}catch(e){toast('這張圖片打不開，請換一張');return}
   try{await db.doc('avatars/'+me).set({img});toast('頭像換好了')}catch(e){toast('儲存失敗，請再試一次')}};
 $('avDel').onclick=async()=>{try{await db.doc('avatars/'+me).delete();toast('頭像已拿掉')}catch(e){toast('沒有成功，請再試一次')}};
+let homeWas='';
+const homeNew=()=>$('sHome').value.replace(/\s+/g,' ').trim(); // 沒有動過就不送出，免得蓋掉別人剛改的
+const homeOk=()=>{const bad=!$('homeBox').hidden&&isAdmin()&&homeWas&&!homeNew();$('homeErr').textContent=bad?'請填家庭名稱。':'';if(bad)$('sHome').focus();return !bad};
+async function saveHome(){const n=homeNew();if(isAdmin()&&n&&n!==homeWas){await call('admin/rename',{name:n});homeWas=n}}
 function openSettings(){
   sNames=MK().map(k=>({k,name:members[k].name}));if(!acct&&sNames.length<2)sNames=[{k:'a',name:''},{k:'b',name:''}];drawNames();
+  $('homeBox').hidden=!acct;$('sHome').value=homeWas=members.house||'';$('sHome').disabled=!isAdmin();$('homeErr').textContent='';$('homeNote').textContent=isAdmin()?'會顯示在最上面和邀請裡，全家看到的都一樣。':'管理員可以改名。';
   $('featBox').hidden=!isAdmin();$('fPhotosL').hidden=$('featNote').hidden=!acct;$('fPhotos').checked=feat('photos');
   drawAvatar();$('pushBox').hidden=!me;$('nickBox').hidden=!me;$('sSound').checked=soundOn;$('fPets').checked=feat('pets');$('fKids').checked=feat('kids');$('fElders').checked=feat('elders');$('fMeds').checked=feat('meds');
   $('sNicks').innerHTML=others().map(k=>`<div class="nrow">${face('adult',k)}<input data-nk="${k}" value="${esc(myNick()?.[k]||'')}" maxlength="12" placeholder="${esc(members?.[k]?.name||'')}" aria-label="稱呼 ${esc(members?.[k]?.name||'')}"><span class="note" style="margin:0">${esc(members?.[k]?.name||'')}</span></div>`).join('');
@@ -2186,14 +2192,14 @@ $('main').addEventListener('click',e=>{if(e.target.closest('.em-x')&&e.detail===
 $('setBtn').onclick=()=>{if(members)openSettings()};
 $('sCancel').onclick=()=>$('setup').close();
 $('notifBtn').onclick=async()=>{try{const r=await Notification.requestPermission();toast(r==='granted'?'已開啟通知':'瀏覽器不允許通知，請看頁面上的提醒')}catch(e){toast('這裡無法開啟瀏覽器通知，請看頁面上的提醒')}};
-$('sfrm').addEventListener('submit',async e=>{e.preventDefault();if(!eldPick()||!kidPick())return;
+$('sfrm').addEventListener('submit',async e=>{e.preventDefault();if(!homeOk()||!eldPick()||!kidPick())return;
   soundOn=$('sSound').checked;try{localStorage.setItem('chores.sound',soundOn?'1':'0')}catch(_){}
   if(acct){
     const nick={};for(const i of $('sNicks').querySelectorAll('[data-nk]')){const v=i.value.trim();if(v)nick[i.dataset.nk]=v}
     const m={...members,push:{...members.push,[me]:$('sPush').checked}};
     if(isAdmin())m.features={pets:$('fPets').checked,kids:$('fKids').checked,elders:$('fElders').checked,meds:$('fMeds').checked,photos:$('fPhotos').checked};
     for(const x of sNames){const n=x.name.trim();if(n)m[x.k]={name:n}}
-    try{await db.doc('prefs/'+me).set({sound:soundOn,nick});await db.doc('meta/members').set(m);await savePin();await saveEld();saveKid();$('setup').close();render()}catch(_){toast('儲存失敗，請再試一次')}
+    try{await db.doc('prefs/'+me).set({sound:soundOn,nick});await db.doc('meta/members').set(m);await saveHome();await savePin();await saveEld();saveKid();$('setup').close();render()}catch(_){toast('儲存失敗，請再試一次')}
     return}
   const push={...(members?.push||{})};if(me&&!$('pushBox').hidden)push[me]=$('sPush').checked;
   const nick={...(members?.nick||{})};if(me&&!$('nickBox').hidden){nick[me]={};for(const i of $('sNicks').querySelectorAll('[data-nk]')){const v=i.value.trim();if(v)nick[me][i.dataset.nk]=v}}
@@ -2251,6 +2257,7 @@ async function sendInvite(k,name,role,email){
 $('famBody').addEventListener('submit',async e=>{if(e.target.id!=='famF')return;e.preventDefault();const role=$('fiRole').value,email=$('fiMail').value.trim().toLowerCase();
   if(role!=='device'&&!email){toast('請填對方的 Email');return}
   try{await sendInvite(famForm.k||'',famForm.k?'':$('fiName').value.trim(),role,email)}catch(x){toast(x.message)}});
+$('famBody').addEventListener('keydown',e=>{if(e.target.id==='hnIn'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();$('famBody').querySelector('[data-f=renameGo]').click()}});
 $('famBody').addEventListener('click',async e=>{const b=e.target.closest('[data-f]');if(!b)return;const a=b.dataset.f,k=b.dataset.k;
   if(['remove','leave'].includes(a)&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=a==='leave'?'確定離開？私人項目也會刪除':'確定移除？';return}
   try{
@@ -2259,7 +2266,7 @@ $('famBody').addEventListener('click',async e=>{const b=e.target.closest('[data-
     else if(a==='avatar'){$('famD').close();openSettings()}
     else if(a==='noform'){famForm=null;drawFamily()}
     else if(a==='rename'){b.closest('.drow').innerHTML=`<input id="hnIn" maxlength="30" value="${esc(fam.name)}" aria-label="家庭名稱" style="flex:1">${fb('renameGo','','儲存')}`;$('hnIn').focus()}
-    else if(a==='renameGo'){await call('admin/rename',{name:$('hnIn').value});toast('已改名');loadFamily()}
+    else if(a==='renameGo'){const was=fam.name;await call('admin/rename',{name:$('hnIn').value});toast('已改名');await loadFamily();if(famLink?.email){famLink.text=famLink.text.replace(`「${was}」`,()=>`「${fam.name}」`);drawFamily()}}
     else if(a==='copy'){try{await navigator.clipboard.writeText(famLink.text);toast('已複製')}catch(_){toast('無法複製，請改用其他方式')}}
     else if(a==='send'){try{await navigator.share({text:famLink.text})}catch(_){}}
     else if(a==='remove'){await call('admin/remove',{k});famLink=null;toast('已移除');loadFamily()}

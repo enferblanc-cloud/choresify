@@ -2,8 +2,8 @@
 import { BOX, ICONS, MARK, people, star, THEME, tick, WORD } from './logo.js';
 import { esc, FONT } from './pages.js';
 
-const TITLE = 'GaaLok 家務分工｜一起分擔，家就輕一點';
-const DESC = 'GaaLok，一起分擔，家就輕一點。和家人分配家務的網頁：誰負責、做完沒、還差哪些，打開手機就看得到。小朋友模式能儲星星換禮物，長輩模式用大字記錄吃藥。用 Google 帳號登入，每個家庭的資料各自獨立。';
+const TITLE = 'GaaLok 家務分工｜家是一起分擔，樂在有你同行';
+const DESC = 'GaaLok 是和家人分配家務的網頁：誰負責、做完沒、還差哪些，打開手機就看得到。小朋友模式能儲星星換禮物，長輩模式用大字記錄吃藥。用 Google 帳號登入，每個家庭的資料各自獨立。';
 
 /* 顏色來自品牌設計圖：陶土橘、鼠尾草綠、奶油黃、深藍灰，底色是暖米白。登入後的畫面也用同一組。 */
 const { coral: C, sage: G, butter: Y, navy: N } = THEME;
@@ -23,7 +23,7 @@ a{color:inherit}img{display:block;max-width:100%;height:auto}[hidden]{display:no
 
 .top{position:sticky;top:0;z-index:5;background:var(--bg)}
 .top .in{display:flex;align-items:center;gap:8px;min-height:72px}
-.brand{display:flex;align-items:center;gap:11px;margin-right:auto;text-decoration:none;color:var(--ink);min-height:48px}.brand .mark{width:52px;height:43px}.brand .word{width:118px;height:25px;margin-top:6px}.name{display:grid;gap:3px}.brand small{font:13px/1.2 Huninn,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--soft);white-space:nowrap}
+.brand{display:flex;align-items:center;gap:11px;margin-right:auto;text-decoration:none;color:var(--ink);min-height:48px}.brand .mark{width:52px;height:43px}.brand .word{width:128px;height:27px;margin-top:6px}
 .top nav{display:flex;gap:2px}.top nav a{padding:10px 14px;text-decoration:none;border-radius:12px;min-height:44px}.top nav a:hover,.top nav a[aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:${C};text-underline-offset:7px}
 .top .btn{min-height:44px}.menu{display:none;white-space:nowrap}
 
@@ -65,11 +65,11 @@ a{color:inherit}img{display:block;max-width:100%;height:auto}[hidden]{display:no
 .faq summary{cursor:pointer;padding:18px 40px 18px 0;font-size:20px;line-height:1.4;list-style:none;position:relative}.faq summary::-webkit-details-marker{display:none}
 .faq summary::after{content:"";position:absolute;right:8px;top:24px;width:10px;height:10px;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(45deg);transition:transform .2s}.faq details[open] summary::after{transform:translateY(6px) rotate(225deg)}
 .faq details p{padding:0 40px 20px 0}
-.last{padding:0 0 88px}.last .in>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:52px;align-items:center;justify-content:center;max-width:860px;margin:auto}.last .tile{width:230px;height:230px;display:block;border-radius:52px;box-shadow:0 12px 30px var(--shade)}.last h2{margin-bottom:8px}.last .motto{margin:0 0 26px}footer .motto{color:#f2cc8f;font-size:20px;margin:0 0 4px}
+.last{padding:0 0 88px}.last .in>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:52px;align-items:center;justify-content:center;max-width:860px;margin:auto}.last .tile{width:230px;height:230px;display:block;border-radius:52px;box-shadow:0 12px 30px var(--shade)}.last h2{margin-bottom:26px}footer .motto{color:#f2cc8f;font-size:20px;margin:0 0 4px}
 
 footer{background:light-dark(${N},#2a2d52);color:#fff;padding:60px 0 32px}footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px}
 footer .brand{color:#fff;margin-bottom:12px}footer p{color:#ffffffd9;font-size:16px;max-width:22em}footer h2{font-size:17px;margin:12px 0 6px}
-footer ul{list-style:none;margin:0;padding:0}footer li a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:5px;overflow-wrap:anywhere}footer .brand small{color:#ffffffd9}footer .cols+small{display:block;margin-top:40px;color:#ffffffd9;font-size:14px}
+footer ul{list-style:none;margin:0;padding:0}footer li a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:5px;overflow-wrap:anywhere}footer .cols+small{display:block;margin-top:40px;color:#ffffffd9;font-size:14px}
 
 .doc{max-width:760px;margin:0 auto;padding:56px 20px 88px}.doc h1{font-size:clamp(34px,5vw,52px);margin-bottom:20px}.doc h2{font-size:24px;margin:40px 0 10px}.doc ul{padding-left:1.3em;margin:0}.doc li{margin:6px 0}
 
@@ -80,7 +80,7 @@ footer ul{list-style:none;margin:0;padding:0}footer li a{display:inline-flex;ali
 .story ul,.start ol{grid-template-columns:minmax(0,1fr)}footer .cols{grid-template-columns:repeat(2,minmax(0,1fr))}footer .cols>div:first-child{grid-column:1/-1}.duo{max-width:420px}}
 @media(max-width:600px){.brand{gap:8px}.menu{padding:0 8px}.brand .mark{width:44px;height:36px}.brand .word{width:94px;height:20px}.top .in{padding-inline:16px}.top .btn{padding:0 16px}.lead{font-size:18px;margin:18px 0 24px}.cta .btn{width:100%}
 .story .card{padding:32px 22px}.feat .txt{padding:32px 24px 28px}.modes{padding-bottom:64px}.peek{height:380px;padding-top:32px}.pair .txt{padding:28px 24px 30px}.also{padding:26px 24px}.shots{gap:12px;padding:32px 16px}.shots figure+figure{margin-top:28px}.shots img{border-width:4px;border-radius:20px}.invite{padding:26px 24px}.last .in>div{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:32px}.last .tile{width:180px;height:180px;border-radius:42px}.pill{font-size:17px}}
-@media(max-width:350px){.top .brand small{display:none}.brand{gap:6px}.brand .word{width:80px;height:17px}.brand .mark{width:38px;height:32px}.top .in{gap:2px;padding-inline:12px}.top .btn{padding:0 12px}}
+@media(max-width:350px){.brand{gap:6px}.brand .word{width:80px;height:17px}.brand .mark{width:38px;height:32px}.top .in{gap:2px;padding-inline:12px}.top .btn{padding:0 12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}`;
 
 // 首屏的標誌：可以打卡一件家務，勾和星星會重新出現
@@ -114,7 +114,7 @@ const pill=$('pill');
 if(pill){const duo=$('duo'),b=$('put'),msg=$('msg'),jobs=['倒垃圾','摺衣服','餵貓','洗碗'];let n=-1;
   b.onclick=()=>{const open=!pill.classList.contains('open');if(open)n=(n+1)%jobs.length;pill.classList.toggle('open',open);duo.classList.toggle('open',open);msg.textContent=open?'還差一件：'+jobs[n]:'一起做，真輕鬆！';b.textContent=open?'打卡':'再來一件'};b.hidden=false}`;
 
-const brand = home => `<a class="brand" href="${home}" aria-label="GaaLok 首頁">${MARK}<span class="name">${WORD}<small>一起分擔，家就輕一點</small></span></a>`;
+const brand = home => `<a class="brand" href="${home}" aria-label="GaaLok 首頁">${MARK}${WORD}</a>`;
 
 function shell(o, { title, desc, path, body, sections = false, home = '/' }) {
   const nonce = crypto.randomUUID(), at = sections ? '' : home, enter = o.signedIn ? '<a class="btn" href="/">打開 GaaLok</a>' : '<a class="btn" href="/login">登入</a>';
@@ -158,7 +158,7 @@ export function landingPage(req, o) {
 <details><summary>一個家庭可以有幾個人？</summary><p>最多 6 位成員。一個帳號只屬於一個家庭。</p></details>
 <details><summary>為什麼在 LINE 裡面點連結<wbr>沒辦法登入？</summary><p>Google 不允許在 LINE、Facebook、Instagram 的內建瀏覽器登入。請用選單改成在 Safari 或 Chrome 打開。</p></details>
 <details><summary>不想用了，怎麼刪除資料？</summary><p>點右上角自己的名字，可以離開家庭；管理員可以刪除整個家庭和裡面的所有資料。</p></details></div></div></section>
-<section class="last"><div class="in"><div>${TILE}<div><h2>一起分擔，<wbr>家就輕一點</h2><p class="motto" lang="en">Together feels lighter.</p>${go}</div></div></div></section>` });
+<section class="last"><div class="in"><div>${TILE}<div><h2>和家人一起，<wbr>讓家事輕一點</h2>${go}</div></div></div></section>` });
 }
 
 export const privacyPage = (req, o) => shell(o, { title: '隱私說明｜GaaLok', desc: 'GaaLok 保存哪些資料、誰看得到，以及怎麼匯出或刪除。', path: '/privacy', home: o.signedIn ? '/welcome' : '/', body: `<article class="doc"><h1>隱私說明</h1><p>GaaLok 是給家人分配家務的網頁。這一頁說明我們保存什麼、誰看得到，以及怎麼刪除。</p>

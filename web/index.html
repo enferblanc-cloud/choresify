@@ -2325,7 +2325,7 @@ const roleOpts=v=>Object.entries(ROLE).map(([r,l])=>`<option value="${r}" ${r===
 const fb=(act,k,label,style='')=>`<button type="button" class="sm" data-f="${act}" data-k="${esc(k)}" ${style}>${label}</button>`;
 const BADS='style="color:var(--bad)"';
 const siteUrl=`${location.origin}/?openExternalBrowser=1`; // 參數讓 LINE 改用外部瀏覽器，Google 不允許在 LINE 裡登入
-function mailText(k,email){return `嗨 ${members[k].name}，\n\n${members[me].name} 邀請你加入 GaaLok 的家庭「${fam.name}」，一起分擔家務、安排行事曆。家事分著做，每個人都輕一點。\n\n請在 7 天內打開下面的網址，用 ${email} 這個 Google 帳號登入，就會看到邀請：\n${siteUrl}`}
+function mailText(k,email){return `嗨 ${members[k].name}，\n\n${members[me].name} 邀請你加入 GaaLok 的家庭「${fam.name}」，一起分工家務、安排行事曆。一起分擔，家就輕一點。\n\n請在 7 天內打開下面的網址，用 ${email} 這個 Google 帳號登入，就會看到邀請：\n${siteUrl}`}
 function linkBox(){const L=famLink;if(!L)return '';const q=encodeURIComponent,sub=`邀請你加入「${fam.name}」`,A='class="fbtn" target="_blank" rel="noopener"';
   return `<div class="reqc" style="margin:0 0 10px"><b>${esc(L.title)}</b><p class="note">${esc(L.note)}</p>${L.email?`<div class="acts"><a ${A} href="https://mail.google.com/mail/?view=cm&fs=1&to=${q(L.email)}&su=${q(sub)}&body=${q(L.text)}">用 Gmail 寄邀請信</a><a class="fbtn" href="mailto:${q(L.email)}?subject=${q(sub)}&body=${q(L.text)}">用其他郵件 App</a>${fb('copy','','複製邀請內容')}${navigator.share?fb('send','','用其他方式傳'):''}</div>`:`<input readonly id="famUrl" value="${esc(L.text)}" aria-label="連結"><div class="acts" style="margin-top:8px">${fb('copy','','複製連結')}${navigator.share?fb('send','','傳送'):''}</div>`}</div>`}
 function formBox(){const F=famForm;if(!F)return '';

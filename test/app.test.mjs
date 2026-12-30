@@ -67,7 +67,7 @@ const dad = new Browser(), mum = new Browser(), kid = new Browser(), other = new
 test('沒登入就拿不到頁面和資料', async () => {
   const r = await stranger.req('/');
   const html = await r.text();
-  assert.match(html, /href="\/login"/); assert.match(await (await stranger.req('/login')).text(), /使用 Google 帳號登入/); assert.match(html, /攜手努力/); assert.doesNotMatch(html, /^APP$/);
+  assert.match(html, /href="\/login"/); assert.match(await (await stranger.req('/login')).text(), /使用 Google 帳號登入/); assert.match(html, /樂在有你同行/); assert.doesNotMatch(html, /^APP$/);
   assert.equal(r.headers.get('X-Robots-Tag'), 'noindex');
   assert.equal((await stranger.req('/runtime.js')).headers.get('location'), '/');
   assert.equal((await stranger.req('/index.html')).headers.get('location'), '/');
@@ -96,7 +96,7 @@ test('新用戶登入後要先建立家庭', async () => {
   assert.equal((await dad.google('dad')).status, 303);
   assert.equal((await dad.req('/')).headers.get('location'), '/join');
   assert.match(await (await dad.req('/join')).text(), /家庭名稱/);
-  assert.match(await (await dad.req('/welcome')).text(), /打開 Choresify/);
+  assert.match(await (await dad.req('/welcome')).text(), /打開 GaaLok/);
   assert.equal((await dad.req('/api/ws', { headers: { Upgrade: 'websocket', Origin: ORIGIN } })).status, 401);
   assert.ok((await dad.post('/api/join', { name: '爸' })).error);
   assert.equal((await dad.post('/api/join', { houseName: '蜘蛛人之家', name: '爸' })).ok, true);

@@ -1,7 +1,7 @@
 // 誰能看、誰能改。所有規則都在伺服器執行，瀏覽器送來的「誰做的」一律不採信。
 export const KEYS = ['a', 'b', 'c', 'd', 'e', 'f'];
 export const ROLES = ['admin', 'adult', 'child'];
-export const COLLECTIONS = new Set(['meta', 'prefs', 'tasks', 'log', 'msgs', 'nudges', 'kudos', 'pets', 'petlog', 'kids', 'kidlog', 'xp', 'checkin', 'stickers', 'avatars']);
+export const COLLECTIONS = new Set(['meta', 'prefs', 'tasks', 'log', 'msgs', 'nudges', 'kudos', 'pets', 'petlog', 'kids', 'kidlog', 'xp', 'checkin', 'stickers', 'avatars', 'shop']);
 // 記錄「誰」的欄位
 export const AUTHOR = { log: 'by', petlog: 'by', kidlog: 'by', checkin: 'by', stickers: 'by', msgs: 'from', kudos: 'from', nudges: 'from' };
 
@@ -35,6 +35,19 @@ function members(who, old, d) {
   }
   if (typeof d.push?.[who.k] === 'boolean') out.push[who.k] = d.push[who.k];
   return out;
+}
+
+// 購物清單的一項：看得到的人都能加、打勾和刪除；誰加的、誰買到的由伺服器記
+function shopItem(k, old, d) {
+  const title = typeof d.title === 'string' ? d.title.trim().slice(0, 80) : '', taskId = old ? old.taskId : d.taskId;
+  if (!title || typeof taskId !== 'string') deny();
+  const num = x => Number.isFinite(x) ? x : null, got = d.got === true;
+  return {
+    taskId, title, by: old ? old.by : k, at: old ? old.at : num(d.at), got,
+    gotBy: got ? (old?.got ? old.gotBy : k) : null, gotAt: got ? num(d.gotAt) : null,
+    trip: got && typeof d.trip === 'string' ? d.trip.slice(0, 200) : '', // 哪一次採買買到的，空白代表還在目前的清單上
+    ...(d.priv ? { priv: d.priv } : {}),
+  };
 }
 
 function childTask(k, old, d) {
@@ -77,6 +90,7 @@ export function checkWrite(who, col, id, old, next) {
   const d = { ...next };
   // 私人與否在建立時決定，之後不能改
   if (old ? (old.priv || null) !== (d.priv || null) : d.priv && d.priv !== k) deny();
+  if (col === 'shop') return shopItem(k, old, d);
   if (author) {
     if (!old) d[author] = k;
     else if (old[author] !== k) {
@@ -92,6 +106,7 @@ export function checkDelete(who, col, id, old) {
   if (!visible(who, col, id, old)) deny('not found');
   if (col === 'meta' || col === 'xp' || col === 'prefs') deny();
   if (col === 'avatars') { if (id !== who.k && who.role !== 'admin') deny(); return; }
+  if (col === 'shop') return;
   if (who.role !== 'child') { if (col === 'msgs' && old.from !== who.k && who.role !== 'admin') deny(); return; }
   if (AUTHOR[col] ? old[AUTHOR[col]] === who.k : col === 'tasks' && old.cby === who.k) return;
   deny();
@@ -108,7 +123,7 @@ export function forget(k, col, id, d) {
   }
   if (col === 'prefs') { const nick = { ...d.nick }; delete nick[k]; return { ...d, nick }; }
   const swap = v => v === k ? 'gone' : v, out = { ...d };
-  for (const f of ['by', 'from', 'to', 'to2', 'for', 'cby', 'doneBy']) if (f in out) out[f] = swap(out[f]);
+  for (const f of ['by', 'from', 'to', 'to2', 'for', 'cby', 'doneBy', 'gotBy']) if (f in out) out[f] = swap(out[f]);
   if (Array.isArray(out.owners)) out.owners = out.owners.filter(o => o !== k);
   if (out.req && (out.req.from === k || out.req.to === k)) out.req = null;
   if (Array.isArray(out.subs)) out.subs = out.subs.map(s => s.owner === k ? { ...s, owner: '' } : s);

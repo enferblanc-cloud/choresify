@@ -229,6 +229,33 @@ test('孩子的權限', async () => {
   assert.equal(await k.send('update', 'tasks/t4', { owners: ['c'], req: null, due: '2026-12-29' }), 'ok');
 });
 
+test('購物清單：全家一起加、記得誰買的，私人和刪除跟著家務走', async () => {
+  const d = await dad.ws(), m = await mum.ws(), k = await kid.ws();
+  await d.send('set', 'tasks/sh1', { id: 'sh1', title: '買菜', owners: ['a'] });
+  assert.equal(await k.send('set', 'shop/i1', { taskId: 'sh1', title: ' 牛奶 ', by: 'a', got: false, extra: 1 }), 'ok');
+  assert.equal(await m.send('set', 'shop/i2', { taskId: 'sh1', title: '雞蛋', at: 5 }), 'ok'); // 兩個人同時加，兩項都在
+  await settle();
+  assert.equal(d.docs.get('shop/i1').by, 'c'); assert.equal(d.docs.get('shop/i1').title, '牛奶'); assert.ok(!('extra' in d.docs.get('shop/i1')));
+  assert.equal(await m.send('update', 'shop/i1', { got: true, gotBy: 'a', by: 'b', taskId: 'x' }), 'ok');
+  await settle();
+  const i1 = d.docs.get('shop/i1');
+  assert.equal(i1.gotBy, 'b'); assert.equal(i1.by, 'c'); assert.equal(i1.taskId, 'sh1');
+  assert.equal(await d.send('update', 'shop/i1', { trip: 'l9' }), 'ok');
+  await settle(); assert.equal(m.docs.get('shop/i1').gotBy, 'b');
+  assert.notEqual(await d.send('set', 'shop/i3', { taskId: 'sh1', title: '  ' }), 'ok');
+  assert.notEqual(await d.send('set', 'shop/i3', { taskId: 'none', title: '糖' }), 'ok');
+  // 私人家務的清單
+  await d.send('set', 'tasks/sh2', { id: 'sh2', title: '買禮物', priv: 'a' });
+  assert.equal(await d.send('set', 'shop/p1', { taskId: 'sh2', title: '驚喜' }), 'ok');
+  assert.notEqual(await m.send('set', 'shop/p2', { taskId: 'sh2', title: '偷看' }), 'ok');
+  await settle(); assert.ok(!m.docs.has('shop/p1')); assert.ok(!(await mum.ws()).docs.has('shop/p1'));
+  // 家務刪掉，清單一起刪，其他清單不受影響
+  assert.equal(await d.send('delete', 'tasks/sh1'), 'ok');
+  await settle();
+  assert.ok(!m.docs.has('shop/i1') && !m.docs.has('shop/i2')); assert.ok(d.docs.has('shop/p1'));
+  await d.send('delete', 'tasks/sh2');
+});
+
 test('匯出再匯入不會覆蓋已有資料', async () => {
   const { docs } = await (await dad.req('/api/admin/export')).json();
   assert.equal((await dad.post('/api/admin/import', { docs })).added, 1); // 只有成員名單會重新合併

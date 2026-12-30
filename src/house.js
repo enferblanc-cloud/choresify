@@ -183,6 +183,15 @@ export class House extends DurableObject {
     }
   }
 
+  dropShop(taskId) { // 家務刪掉後，清單也一起刪
+    for (const { id, data } of this.sql.exec("SELECT id, data FROM docs WHERE col = 'shop'").toArray()) {
+      const d = JSON.parse(data);
+      if (d.taskId !== taskId) continue;
+      this.sql.exec("DELETE FROM docs WHERE col = 'shop' AND id = ?", id);
+      this.tell({ t: 'del', col: 'shop', id }, d);
+    }
+  }
+
   write(who, { op, col, id, data }) {
     if (!COLLECTIONS.has(col) || typeof id !== 'string' || !id || id.length > 200) throw Error('bad path');
     const old = this.get(col, id);
@@ -190,11 +199,17 @@ export class House extends DurableObject {
       checkDelete(who, col, id, old);
       if (!old) return {};
       this.sql.exec('DELETE FROM docs WHERE col = ? AND id = ?', col, id);
+      if (col === 'tasks') this.dropShop(id);
       return { change: { t: 'del', col, id }, see: old };
     }
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('bad data');
     if (op === 'update' && !old) throw Error('not found');
     if (op !== 'set' && op !== 'update') throw Error('bad op');
+    if (col === 'shop' && !old) { // 清單跟著家務走：看得到家務的人才能加，私人家務的清單也是私人的
+      const t = typeof data.taskId === 'string' && this.get('tasks', data.taskId);
+      if (!t || !visible(who, 'tasks', data.taskId, t)) throw Error('not found');
+      data = { ...data, priv: t.priv };
+    }
     const next = checkWrite(who, col, id, old, op === 'update' ? { ...old, ...data } : data);
     this.put(col, id, next);
     return { change: { t: 'set', col, id, data: next }, see: next, what: kindOf(col, old, next) };

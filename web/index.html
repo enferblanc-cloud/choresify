@@ -173,6 +173,12 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .subs{margin:8px 0 0;padding:0;list-style:none}
 .subs li{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:15px}
 .subs li.d span{text-decoration:line-through;color:var(--soft)}
+#shopD{padding:0;overflow:hidden}#shopD .db{max-height:calc(90vh - 90px)}
+.shl{margin:12px 0 0;padding:0;list-style:none}
+.shl li{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line)}.shl li:first-child{border:0}
+.shl label{flex:1;display:flex;align-items:center;gap:12px;min-height:52px;cursor:pointer;font-size:17px;overflow-wrap:anywhere}.shl label span{flex:1}
+.shl input{width:26px;height:26px;flex:none;margin:0}.shl small{color:var(--soft);font-size:13px;flex:none}
+.shl li.d span{text-decoration:line-through;color:var(--soft)}.shl li button{width:44px;padding:0;background:transparent;color:var(--soft);display:grid;place-items:center;flex:none}
 #presetD{width:min(760px,96vw);padding:0;overflow:hidden}
 .ph{padding:16px 18px 8px}
 .pbody:focus-visible{outline:0}.pbody{overflow:auto;max-height:calc(90vh - 160px);padding:0 18px 12px}
@@ -410,10 +416,14 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 
 <dialog id="detD"><div id="detBody"></div></dialog>
 
+<dialog id="shopD"><div class="dh"><span class="ic" id="shIc"></span><div style="flex:1"><div class="tt" id="shT" style="font-size:22px"></div><div id="shSub"></div></div><button type="button" id="shClose" aria-label="關閉" style="width:44px;padding:0;display:grid;place-items:center"><svg class="svg in" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="db"><form class="addrow" id="shF" style="margin-top:0"><input id="shIn" maxlength="600" autocomplete="off" enterkeyhint="done" aria-label="要買的東西" placeholder="例如：牛奶 2 瓶、雞蛋"><button class="pk" type="submit">加入</button></form><p class="note" style="margin:6px 0 0">一次加好幾項，用頓號或逗號隔開。</p><div id="shBody"></div></div></dialog>
+
 <dialog id="dlg"><form id="frm">
   <h2 id="dlgT" style="margin-top:0">家務</h2>
   <label class="l" for="fTitle">名稱</label><input id="fTitle" required maxlength="80" placeholder="例如：幫貓剪指甲">
   <label class="l">圖示</label><div class="icons" id="fIcons"></div>
+  <div class="ck" style="margin-top:12px"><label><input type="checkbox" id="fShop">附購物清單（家人可以一起加要買的東西）</label></div>
   <label class="l" for="fOwn">誰負責</label><select id="fOwn"></select>
   <div class="ck" id="privBox" style="margin-top:8px"><label><input type="checkbox" id="fPriv">只有我看得到（建立後不能改）</label></div>
   <label class="l">多久做一次</label>
@@ -526,7 +536,7 @@ const TABS=[['today','今天','house'],['chores','家務','list'],['pets','寵�
 const feat=k=>members?.features?.[k]??(k!=='kids');
 const tabsList=()=>TABS.filter(t=>t[0]==='pets'?feat('pets'):t[0]==='kids'?feat('kids')&&!isChild():true);
 
-let avatars={},careTab='pets',filt='mine',pets=[],petlog=[],kids=[],kidlog=[],checks=[],lastEl=null,db=null,assets=null,me=null,members=null,tasks=[],msgs=[],log=[],nudges=[],kudos=[],photoTask=null,progTask=null,kudoTo=null,calMonth=today().slice(0,8)+'01',calSel=today(),tab='today',editing=null,asking=null,subs=[],loaded={m:false,t:false},notified=new Set();
+let avatars={},careTab='pets',filt='mine',pets=[],petlog=[],kids=[],kidlog=[],checks=[],shop=[],shopId=null,lastEl=null,db=null,assets=null,me=null,members=null,tasks=[],msgs=[],log=[],nudges=[],kudos=[],photoTask=null,progTask=null,kudoTo=null,calMonth=today().slice(0,8)+'01',calSel=today(),tab='today',editing=null,asking=null,subs=[],loaded={m:false,t:false},notified=new Set();
 let acct=null,prefs={}; // acct：用帳號登入時才有；在 claude.ai 上是 null
 const isAdmin=()=>!acct||acct.role==='admin',isChild=()=>acct?.role==='child',pics=()=>assets&&feat('photos');
 try{me=localStorage.getItem('chores.me')}catch(e){}
@@ -709,7 +719,7 @@ const I=(n,c='')=>`<svg class="svg k${ICC[n]||6} ${c}" viewBox="0 0 24 24" aria-
 const E=n=>I(n);
 
 /* ---------- 圖示 ---------- */
-const ICONS=[['毛巾','towel'],['浴缸','bath'],['淋浴','bath'],['浴室','bath'],['廁所','toilet'],['洗手台','sponge'],['床鋪','bed'],['遛狗','dog'],['餵狗','dog'],['廚餘','trash'],['灰塵','sparkle'],['爐頭','pan'],['烤箱','pan'],['微波爐','pan'],['抽油煙機','pan'],['濾網','fan'],['洗衣機','shirt'],['摺衣','shirt'],['燙衣','shirt'],['排水孔','drop'],['窗簾','window'],['衣櫃','box'],['洗車','car'],['燈泡','bulb'],['煙霧','bell'],['疫苗','medic'],['寵物','paw'],['客廳','house'],['植物','plant'],['接機','plane'],['送機','plane'],['機場','plane'],['醫','medic'],['生日','cake'],['貓砂','cat'],['餵貓','fish'],['貓','cat'],['狗','dog'],['碗','bowl'],['煮','pan'],['掃地','broom'],['拖地','bucket'],['吸塵','vacuum'],['洗衣','shirt'],['晾','basket'],['收衣','basket'],['垃圾','trash'],['回收','recycle'],['廁所','toilet'],['浴室','bath'],['桌','sponge'],['檯面','sponge'],['買菜','cart'],['床單','bed'],['澆花','plant'],['花','plant'],['冰箱','fridge'],['禮物','gift'],['維修','wrench'],['修','wrench'],['地板','plank'],['inspection','house'],['窗','window'],['車','car'],['帳單','card'],['繳','card'],['草','sprout']];
+const ICONS=[['毛巾','towel'],['浴缸','bath'],['淋浴','bath'],['浴室','bath'],['廁所','toilet'],['洗手台','sponge'],['床鋪','bed'],['遛狗','dog'],['餵狗','dog'],['廚餘','trash'],['灰塵','sparkle'],['爐頭','pan'],['烤箱','pan'],['微波爐','pan'],['抽油煙機','pan'],['濾網','fan'],['洗衣機','shirt'],['摺衣','shirt'],['燙衣','shirt'],['排水孔','drop'],['窗簾','window'],['衣櫃','box'],['洗車','car'],['燈泡','bulb'],['煙霧','bell'],['疫苗','medic'],['寵物','paw'],['客廳','house'],['植物','plant'],['接機','plane'],['送機','plane'],['機場','plane'],['醫','medic'],['生日','cake'],['貓砂','cat'],['餵貓','fish'],['貓','cat'],['狗','dog'],['碗','bowl'],['煮','pan'],['掃地','broom'],['拖地','bucket'],['吸塵','vacuum'],['洗衣','shirt'],['晾','basket'],['收衣','basket'],['垃圾','trash'],['回收','recycle'],['廁所','toilet'],['浴室','bath'],['桌','sponge'],['檯面','sponge'],['買菜','cart'],['買餸','cart'],['購物','cart'],['採買','cart'],['採購','cart'],['超市','cart'],['床單','bed'],['澆花','plant'],['花','plant'],['冰箱','fridge'],['禮物','gift'],['維修','wrench'],['修','wrench'],['地板','plank'],['inspection','house'],['窗','window'],['車','car'],['帳單','card'],['繳','card'],['草','sprout']];
 const PICK=['towel','fan','bulb','plane','star','medic','cake','broom','bucket','vacuum','bowl','pan','cat','fish','shirt','basket','trash','recycle','toilet','bath','sponge','cart','bed','plant','fridge','gift','wrench','plank','house','window','car','card','box','sprout','sparkle'];
 const ico=t=>(t?.icon&&IC[t.icon])?t.icon:(ICONS.find(([k])=>(t?.title||'').includes(k))||[,'sparkle'])[1];
 
@@ -806,6 +816,7 @@ function render(){
   for(const i in keep)if($(i))$(i).value=keep[i];
   if(foc&&keep[foc]!==undefined&&$(foc))$(foc).focus();
   if($('detD').open&&detId)drawDet();
+  if($('shopD').open)drawShop();
 }
 const isTodayItem=t=>{if(t.special&&t.due!==today()&&!stat(t).late)return false;const s=stat(t);return s.show&&(!s.period||s.urgent||logsOf(t,today(),today()).length>0)};
 
@@ -1054,7 +1065,7 @@ function todayView(){
     if(open.length)h+=`<div class="who-h"><span class="dot" style="background:var(--acc);width:16px;height:16px"></span>沒人負責<small>${open.length}</small></div>`+`<div class="gg">${open.map(t=>gbtn(t,'open')).join('')}</div>`;
     h+=mineH;
   }
-  h+=gotRow(logsT);
+  h+=tasks.filter(t=>isShop(t)&&!(t.kind==='once'&&t.done)).map(shopRow).join('')+gotRow(logsT);
   if(spSoon.length)h+=`<div class="who-h wk-h">${I('star','in')}快到的特別任務</div>`+spSoon.map(spCard).join('');
   // 本週還要做：不算進今天的件數，想先做也可以直接點；「全家」一樣把自己的排最後
   const later=tasks.filter(t=>own(t).length&&inScope(t)&&weekLater(t)).sort((a,b)=>(mineT(a,me)-mineT(b,me))||own(a)[0].localeCompare(own(b)[0])||ord(a,b));
@@ -1126,6 +1137,7 @@ function drawDet(){
    <div class="tt" style="color:${s.done||dd?'var(--ok)':s.late||s.urgent?'var(--bad)':'var(--mid)'}">${esc(s.label)} ${pdots(s)}</div>
    <div class="note" style="margin:2px 0 0">${esc(lastTxt(t))}${t.time?' · '+I('clock','in')+esc(t.time):''}${t.due&&t.kind==='once'?' · '+I('calendar','in')+esc(t.due):''}${t.loc?' · '+I('loc','in')+esc(t.loc):''} ${photoLinks(t,today())}</div>
    ${dots7(t)}
+   ${isShop(t)?shopRow(t):''}
    ${t.notes?`<div class="plog" style="white-space:pre-wrap">${esc(t.notes)}</div>`:''}
    ${p.length?`<h3>${E('note')} 進度</h3><div class="plog">${p.map(x=>`<div><b>${esc(nm(x.by))} ${new Date(x.at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</b>${esc(x.text)}</div>`).join('')}</div>`:''}
    ${t.subs?.length?`<h3>子任務 ${t.subs.filter(x=>x.done).length}/${t.subs.length}</h3><ul class="subs">${t.subs.map((x,i)=>`<li class="${x.done?'d':''}"><input type="checkbox" data-a="sub" data-id="${esc(t.id)}" data-i="${i}" ${x.done?'checked':''} aria-label="${esc(x.title)}"><span>${esc(x.title)}</span>${x.owner?`<span class="chip"><span class="dot" style="background:${tint(x.owner)}"></span>${esc(nm(x.owner))}</span>`:''}</li>`).join('')}</ul>`:''}
@@ -1135,6 +1147,56 @@ function drawDet(){
   </div>`;
 }
 $('detD').addEventListener('close',()=>{detId=null});
+
+/* ---------- 購物清單：每一項各存一筆，幾個人同時加也不會互相蓋掉 ---------- */
+const SHOP=/買菜|買餸|買東西|買日用品|採買|採購|購物|超市|街市|市場|雜貨|補貨|shopping|grocer|supermarket/i;
+const isShop=t=>t.shop??SHOP.test(t.title||'');
+const shopNow=t=>shop.filter(x=>x.taskId===t.id&&!x.trip).sort((a,b)=>(a.at||0)-(b.at||0));
+const shopKey=s=>s.trim().toLowerCase();
+function shopRow(t){const l=shopNow(t).filter(x=>!x.got),some=l.slice(0,3).map(x=>x.title).join('、');
+  return `<button class="hint" data-a="shop" data-id="${esc(t.id)}">${I('cart','in')}<span>${l.length?`「${esc(t.title)}」要買 ${l.length} 項：${esc(some)}${l.length>3?'…':''}`:`「${esc(t.title)}」的購物清單，想到什麼先寫下來`}</span><b>›</b></button>`}
+function openShop(id){shopId=id;$('shIn').value='';drawShop();if(!$('shopD').open)$('shopD').showModal()}
+function drawShop(){
+  const t=T(shopId);if(!t){$('shopD').close();return}
+  const l=shopNow(t),todo=l.filter(x=>!x.got),got=l.filter(x=>x.got),on=new Set(l.map(x=>shopKey(x.title)));
+  const old=[...new Map(shop.filter(x=>x.trip&&!on.has(shopKey(x.title))).sort((a,b)=>(a.gotAt||0)-(b.gotAt||0)).map(x=>[shopKey(x.title),x])).values()].reverse().slice(0,8);
+  const li=x=>`<li class="${x.got?'d':''}"><label><input type="checkbox" data-shg="${esc(x.id)}" ${x.got?'checked':''}><span>${esc(x.title)}</span>${x.got?`<small>${esc(nm(x.gotBy))}買到了</small>`:x.by!==me?`<small>${esc(nm(x.by))}加的</small>`:''}</label><button type="button" data-shx="${esc(x.id)}" aria-label="刪除 ${esc(x.title)}">${I('close','in')}</button></li>`;
+  const f=document.activeElement?.dataset?.shg,mine=mineT(t,me)||!own(t).length,fin=t.kind==='once'&&t.done;
+  $('shIc').innerHTML=E(ico(t));$('shT').textContent=t.title+'：購物清單';$('shSub').textContent=todo.length?`還要買 ${todo.length} 項`:got.length?'都買到了！':'清單是空的';
+  $('shBody').innerHTML=(old.length?`<h3>之前買過</h3><div class="pchips">${old.map(x=>`<button type="button" data-sha="${esc(x.title)}">＋ ${esc(x.title)}</button>`).join('')}</div>`:'')
+   +(todo.length?`<ul class="shl">${todo.map(li).join('')}</ul>`:'')
+   +(got.length?`<h3>已經買到 ${got.length} 項</h3><ul class="shl" style="margin-top:0">${got.map(li).join('')}</ul>`:'')
+   +(got.length&&!fin?`<div class="dl">${btn(mine?'done':'cover',t.id,E('check')+(mine?'買好了，完成家務':'我幫忙買好了'),'pg')}</div>${t.kind!=='once'&&todo.length?`<p class="note" style="text-align:end;margin:6px 0 0">還沒買到的 ${todo.length} 項會留到下次。</p>`:''}`:'');
+  if(f)$('shBody').querySelector(`[data-shg="${CSS.escape(f)}"]`)?.focus();
+}
+async function addShop(names){
+  const t=T(shopId);if(!t)return;const l=shopNow(t),seen=new Set();let at=Date.now(),dup=0;
+  for(const s of names){const title=s.trim().slice(0,80),k=shopKey(title);if(!title||seen.has(k))continue;seen.add(k);
+    const x=l.find(x=>shopKey(x.title)===k);
+    if(x&&!x.got){dup++;continue}
+    if(x)await db.doc('shop/'+x.id).update({got:false}); // 剛買過又要買：放回要買的
+    else{const id=uid();await db.doc('shop/'+id).set({taskId:t.id,title,by:me,at:at++,got:false,trip:'',...(t.priv?{priv:me}:{})})}
+  }
+  if(dup)toast(dup===1&&seen.size===1?'清單上已經有了':`有 ${dup} 項清單上已經有了`);
+}
+// 完成一次採買：買到的收進「之前買過」，沒買到的留在清單上
+async function endTrip(t,lid){
+  for(const x of shopNow(t).filter(x=>x.got))try{
+    await db.doc('shop/'+x.id).update({trip:lid});
+    for(const o of shop.filter(o=>o.id!==x.id&&o.taskId===t.id&&o.trip&&o.trip!==lid&&shopKey(o.title)===shopKey(x.title)))await db.doc('shop/'+o.id).delete();
+  }catch(_){}
+}
+async function backTrip(lid){for(const x of shop.filter(x=>x.trip&&x.trip===lid))try{await db.doc('shop/'+x.id).update({trip:''})}catch(_){}}
+const shopFail=()=>{toast('儲存失敗，請再試一次');drawShop()};
+$('shF').addEventListener('submit',async e=>{e.preventDefault();if(!me)return pickWho();const v=$('shIn').value;if(!v.trim())return;
+  $('shIn').value='';try{await addShop(v.split(/[、，；;\n]|,(?!\d)/))}catch(_){if(!$('shIn').value)$('shIn').value=v;shopFail()}});
+$('shIn').addEventListener('paste',e=>{const v=e.clipboardData?.getData('text')||'';if(!/\n/.test(v.trim()))return; // 貼上多行的清單
+  e.preventDefault();$('shIn').setRangeText(v.trim().split(/\s*\n\s*/).join('、'),$('shIn').selectionStart,$('shIn').selectionEnd,'end')});
+$('shBody').addEventListener('change',e=>{const id=e.target.dataset.shg;if(!id)return;const got=e.target.checked;db.doc('shop/'+id).update({got,gotBy:got?me:null,gotAt:got?Date.now():null}).catch(shopFail)});
+$('shBody').addEventListener('click',e=>{const x=e.target.closest('[data-shx]')?.dataset.shx,a=e.target.closest('[data-sha]')?.dataset.sha;
+  if(x)db.doc('shop/'+x).delete().catch(shopFail);else if(a)addShop([a]).catch(shopFail)});
+$('shClose').onclick=()=>$('shopD').close();
+$('shopD').addEventListener('close',()=>{shopId=null});
 
 const ownerPills=ownerChips;
 function calView(){
@@ -1193,11 +1255,13 @@ async function complete(t,cover,photo){
   celebrate(el&&document.body.contains(el)?el:null,fin);
   if(t.kind==='once')await patch(t.id,{done:true,doneBy:me,doneAt:Date.now()});
   for(const n of nudges.filter(n=>n.taskId===t.id&&!n.seen))try{await db.doc('nudges/'+n.id).update({seen:true})}catch(_){}
+  await endTrip(t,lid);
   return lid;
 }
 async function undoLog(id){ // 撤銷自己剛記的一次
   const l=log.find(x=>x.id===id);if(!l)return;const t=T(l.taskId);
   try{await db.doc('log/'+id).delete()}catch(e){toast('撤銷失敗，請再試一次');return}
+  await backTrip(id);
   if(t?.kind==='once'&&t.done)await patch(t.id,{done:false,doneBy:null,doneAt:null});
   toast(`已撤銷「${l.title}」`);
 }
@@ -1214,6 +1278,8 @@ document.addEventListener('click',async e=>{
   if(a==='det'){if($('notifD').open)$('notifD').close();openDet(id);return}
   if(a==='got'){openGot(id);return}
   if(a==='notice'){openNotice();return}
+  if(a==='shop'){if(!me){pickWho();return}if($('detD').open)$('detD').close();openShop(id);return}
+  if($('shopD').open&&(a==='done'||a==='cover'))$('shopD').close();
   if(a==='review'){rvWeek=id;render();return}
   if(a==='rthank'){openKudos(id,'謝謝你這週的分擔，家輕了好多！');return}
   if(a==='closeGot'){$('gotD').close();return}
@@ -1255,8 +1321,8 @@ document.addEventListener('click',async e=>{
   else if(a==='reqCancel'){await patch(id,{req:null,reqlog:[...(t.reqlog||[]),{by:me,act:'收回了分派',at:Date.now()}]});toast('已收回')}
   else if(a==='done'){b.classList.add('burst');const c0=multi(t)?perLogs(t).length:0;const lid=await complete(t,false);if(!lid)return;{const n=t.n||1,c=c0+1;toast(multi(t)?(c>=n?`達標 ${Math.min(c,n)}/${n}`:`${c}/${n}`):'完成',()=>undoLog(lid))}if(isPetTask(t)&&pets.length){if($('detD').open)$('detD').close();setTimeout(()=>openPetLog(null,t.title),500)}}
   else if(a==='undo'){
-    if(t.kind==='once'){patch(id,{done:false,doneBy:null,doneAt:null});const l=log.filter(l=>l.taskId===id).sort((x,y)=>y.at-x.at)[0];if(l)try{await db.doc('log/'+l.id).delete()}catch(_){}}
-    else{const l=log.filter(l=>l.taskId===id&&l.date===today()&&l.by===me).sort((x,y)=>y.at-x.at)[0];if(l)try{await db.doc('log/'+l.id).delete()}catch(_){}}
+    if(t.kind==='once'){patch(id,{done:false,doneBy:null,doneAt:null});const l=log.filter(l=>l.taskId===id).sort((x,y)=>y.at-x.at)[0];if(l)try{await db.doc('log/'+l.id).delete();await backTrip(l.id)}catch(_){}}
+    else{const l=log.filter(l=>l.taskId===id&&l.date===today()&&l.by===me).sort((x,y)=>y.at-x.at)[0];if(l)try{await db.doc('log/'+l.id).delete();await backTrip(l.id)}catch(_){}}
   }
   else if(a==='cover'){const tos=ownersExcept(t);await complete(t,true);post(`${nm(me)} 今天幫 ${tos.map(nm).join('、')} 做了「${t.title}」，不用再做了`,true);
     for(const k of tos){const kid=uid();try{await db.doc('kudos/'+kid).set({id:kid,kind:'cover',from:me,to:k,taskTitle:t.title,text:'',at:Date.now(),seen:false})}catch(_){}}toast(`幫 ${tos.map(nm).join('、')} 分擔了一件`)}
@@ -1305,17 +1371,18 @@ $('subList').addEventListener('input',e=>{const i=e.target.dataset.si;if(i!==und
 $('subList').addEventListener('click',e=>{const i=e.target.dataset.sdel;if(i!==undefined){subs.splice(+i,1);drawSubs()}});
 $('subAdd').onclick=()=>{subs.push({title:'',owner:'',done:false});drawSubs();$('subList').querySelector(`input[data-si="${subs.length-1}"]`).focus()};
 const QF=[['day',1,'每天'],['day',2,'每天 2 次'],['week',1,'每週 1 次'],['week',2,'每週 2 次'],['week',3,'每週 3 次'],['every',14,'每 2 週'],['month',1,'每月 1 次'],['once',1,'只做一次']];
-let fIcon='';
+let fIcon='',shopTouched=false;
+$('fShop').onchange=()=>{shopTouched=true};
 function drawIcons(){$('fIcons').innerHTML=PICK.map(x=>`<button type="button" data-ic="${x}" aria-pressed="${x===fIcon}" aria-label="圖示 ${x}">${I(x)}</button>`).join('')}
 $('fIcons').addEventListener('click',e=>{const x=e.target.closest('[data-ic]')?.dataset.ic;if(x){fIcon=x;drawIcons()}});
 function drawQF(){const k=$('fKind').value,n=+$('fN').value||1;$('fQuick').innerHTML=QF.map(([qk,qn,l],i)=>`<button type="button" data-qf="${i}" aria-pressed="${qk===k&&(qk==='once'||qn===n)}">${l}</button>`).join('')}
 $('fQuick').addEventListener('click',e=>{const i=e.target.closest('[data-qf]')?.dataset.qf;if(i===undefined)return;const [k,n]=QF[+i];$('fKind').value=k;$('fN').value=n;if(k==='every'&&!$('fDate').value)$('fDate').value=today();kindUI();drawQF()});
 $('fN').addEventListener('input',drawQF);$('fKind').addEventListener('change',drawQF);
-$('fTitle').addEventListener('input',()=>{if(editing?.isNew&&!editing.iconTouched){fIcon=ico({title:$('fTitle').value});drawIcons()}});
+$('fTitle').addEventListener('input',()=>{if(!shopTouched&&editing&&(editing.isNew||editing.shop===undefined))$('fShop').checked=SHOP.test($('fTitle').value);if(editing?.isNew&&!editing.iconTouched){fIcon=ico({title:$('fTitle').value});drawIcons()}});
 $('fIcons').addEventListener('click',()=>{if(editing)editing.iconTouched=true});
 function openEdit(t,isNew){
   if(!t)return;editing=isNew?{...t,isNew:true}:t;$('dlgT').textContent=isNew?'新增家務':'修改設定';$('fDel').hidden=!!isNew;
-  fIcon=ico(t);drawIcons();
+  fIcon=ico(t);drawIcons();$('fShop').checked=isShop(t);shopTouched=false;
   $('fOwn').innerHTML=`<option value="">還沒人認領</option>`+MK().map(k=>`<option value="${k}">${esc(nm(k))}</option>`).join('')+(own(t).length>1&&own(t).length<MK().length?`<option value="${own(t).join(',')}">${esc(own(t).map(nm).join('＋'))}</option>`:'')+`<option value="*">大家一起分擔</option>`;
   $('fTitle').value=t.title;$('fOwn').value=own(t).length>1?(own(t).length>=MK().length?'*':own(t).join(',')):own(t).join('');$('fKind').value=t.kind||'once';$('fN').value=t.n||1;
   for(const c of $('fWd').querySelectorAll('input'))c.checked=(t.days||[]).includes(+c.value);
@@ -1325,16 +1392,16 @@ function openEdit(t,isNew){
   subs=(t.subs||[]).map(s=>({...s}));drawSubs();kindUI();drawQF();$('dlg').showModal();
 }
 $('fPriv').onchange=()=>{$('fOwn').disabled=$('fPriv').checked||isChild();if($('fPriv').checked)$('fOwn').value=me};
-$('frm').addEventListener('submit',e=>{e.preventDefault();if(!editing)return;const ow=$('fOwn').value,k=$('fKind').value;
+$('frm').addEventListener('submit',async e=>{e.preventDefault();if(!editing)return;const ow=$('fOwn').value,k=$('fKind').value;
   const days=[...$('fWd').querySelectorAll('input:checked')].map(c=>+c.value);
   if(k==='wd'&&!days.length){toast('請至少選一天');return}
   const rem=[2,1,0].filter(n=>$('r'+n).checked);
   const ti=$('fTitle').value.trim()||editing.title;if(!ti){toast('請輸入名稱');return}
-  const data={title:ti,icon:fIcon,owners:ow==='*'?MK():ow?ow.split(','):[],kind:k,n:Math.max(1,Math.min(31,parseInt($('fN').value)||1)),days,
+  const data={title:ti,icon:fIcon,shop:$('fShop').checked,owners:ow==='*'?MK():ow?ow.split(','):[],kind:k,n:Math.max(1,Math.min(31,parseInt($('fN').value)||1)),days,
     due:['once','every'].includes(k)?$('fDate').value:'',time:$('fTime').value,loc:$('fLoc').value.trim(),rem,notes:$('fNotes').value.trim(),
     subs:subs.filter(s=>s.title.trim()).map(s=>({title:s.title.trim(),owner:s.owner||'',done:!!s.done}))};
-  if(editing.isNew){const {isNew,iconTouched,...base}=editing;save({...base,...data,...(!$('privBox').hidden&&$('fPriv').checked?{priv:me,owners:[me]}:{})});toast('已新增')}else{patch(editing.id,data);toast('已儲存')}
-  $('dlg').close()});
+  let list=null;if(editing.isNew){const {isNew,iconTouched,...base}=editing,w=save({...base,...data,...(!$('privBox').hidden&&$('fPriv').checked?{priv:me,owners:[me]}:{})});toast('已新增');if(data.shop&&me)list=[w,base.id]}else{patch(editing.id,data);toast('已儲存')}
+  $('dlg').close();if(list){await list[0];if(T(list[1]))openShop(list[1])}}); // 新增購物家務後，直接寫清單
 $('fCancel').onclick=()=>$('dlg').close();
 $('fDel').onclick=async()=>{if(!editing)return;if($('fDel').dataset.sure!=='1'){$('fDel').dataset.sure='1';$('fDel').textContent='確定刪除？再按一次';return}
   try{await db.doc('tasks/'+editing.id).delete()}catch(_){}$('dlg').close()};
@@ -1779,6 +1846,7 @@ setInterval(()=>{if(loaded.m&&loaded.t&&!document.querySelector('dialog[open]'))
   },()=>toast('讀取設定失敗'));
   db.collection('tasks').onSnapshot(s=>{tasks=s.docs.map(d=>({...d.data(),id:d.id}));loaded.t=true;ready()},()=>toast('讀取任務失敗'));
   db.collection('log').where('date','>=',cutoff).onSnapshot(s=>{log=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m)render()},()=>{});
+  db.collection('shop').onSnapshot(s=>{shop=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m)render()},()=>{});
   db.collection('msgs').onSnapshot(s=>{msgs=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m&&['board','today'].includes(tab))render()},()=>{});
   db.collection('checkin').where('date','>=',today()).onSnapshot(s=>{checks=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m&&tab==='today')render()},()=>{});
   db.collection('avatars').onSnapshot(s=>{avatars=Object.fromEntries(s.docs.map(d=>[d.id,d.data().img]));if($('setup').open){drawAvatar();drawNames()}if(loaded.m)render()},()=>{});

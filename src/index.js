@@ -1,5 +1,6 @@
 import { KEYS, ROLES } from './access.js';
 import { begin, finish } from './google.js';
+import { landingPage, privacyPage } from './landing.js';
 import { joinPage, loginPage } from './pages.js';
 import { RANGES, isOperator } from './usage.js';
 import { usagePage } from './usage-page.js';
@@ -14,12 +15,16 @@ const COOKIE = 'choresify_session', OAUTH = 'choresify_oauth';
 const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/;
 const clean = (s, n = 20) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
 const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 64);
+// 不用登入就能拿的檔案：標誌、手機圖示、首頁的畫面
+const PUBLIC = /^\/(favicon\.ico|public\/[\w-]+\.(svg|png|webp|webmanifest))$/;
 const readCookie = (req, name) => (req.headers.get('Cookie') || '').split('; ').find(c => c.startsWith(name + '='))?.slice(name.length + 1) || '';
 const setCookie = (name, value, age, path = '/') => `${name}=${value}; Path=${path}; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`;
 const text = (msg, status) => new Response(msg, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 const json = (data, init) => Response.json(data, init);
 const bad = (error, status = 400) => json({ error }, { status });
 const device = ua => /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows 電腦' : /Macintosh/.test(ua) ? 'Mac 或 iPad' : '其他裝置';
+// SEARCH_INDEX=on 才讓搜尋引擎收錄首頁和隱私說明；測試期間不設，全站都不收錄
+const indexable = env => env.SEARCH_INDEX === 'on';
 const go = (to, ...cookies) => {
   const r = new Response(null, { status: 303, headers: { Location: to } });
   for (const c of cookies) r.headers.append('Set-Cookie', c);
@@ -28,6 +33,13 @@ const go = (to, ...cookies) => {
 
 async function handle(req, env) {
   const url = new URL(req.url), path = url.pathname, post = req.method === 'POST';
+  if (PUBLIC.test(path)) {
+    const r = await env.ASSETS.fetch(req), out = new Response(r.body, r);
+    if (r.ok) out.headers.set('Cache-Control', 'public, max-age=86400');
+    return out;
+  }
+  if (path === '/robots.txt') return text(`User-agent: *\nDisallow: /api/\nDisallow: /auth/\nDisallow: /join\nDisallow: /login\n${indexable(env) ? `\nSitemap: ${url.origin}/sitemap.xml\n` : ''}`, 200);
+  if (path === '/sitemap.xml') return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${url.origin}/</loc></url><url><loc>${url.origin}/privacy</loc></url></urlset>`, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
   // 設定不完整時一律不開放
   if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return text('尚未設定 Google 登入（GOOGLE_CLIENT_ID、GOOGLE_CLIENT_SECRET）', 503);
   const accounts = env.ACCOUNTS.get(env.ACCOUNTS.idFromName('all'));
@@ -56,6 +68,12 @@ async function handle(req, env) {
 
   const token = readCookie(req, COOKIE), who = /^[0-9a-f]{64}$/.test(token) ? await accounts.who(token) : null;
   const body = async () => { const b = await req.json().catch(() => null); return b && typeof b === 'object' ? b : {}; };
+
+  /* ---------- 公開頁面：/ 沒登入時是入口首頁，登入後是應用程式；/welcome 隨時都看得到首頁 ---------- */
+  const site = { origin: url.origin, signedIn: !!who, contact: EMAIL.test(env.CONTACT_EMAIL || '') ? env.CONTACT_EMAIL : '' };
+  if (path === '/login') return who ? go('/') : loginPage(req);
+  if (path === '/privacy') return privacyPage(req, site);
+  if (path === '/welcome' || (path === '/' && !who)) return landingPage(req, site);
 
   /* ---------- 建立或加入家庭（還沒有家庭也能用） ---------- */
   if (path === '/join') return who?.house ? go('/') : joinPage(req, who && await accounts.me(who.uid), who ? (await accounts.invitesFor(who.uid)).map(i => ({ house: i.house, name: i.houseName })) : []);
@@ -100,7 +118,7 @@ async function handle(req, env) {
   }
 
   const api = path.startsWith('/api/') || path.startsWith('/_blob/');
-  if (!who) return api ? text('Unauthorized', 401) : loginPage(req);
+  if (!who) return api ? text('Unauthorized', 401) : go('/');
   if (!who.house) return api ? text('Unauthorized', 401) : go('/join');
 
   /* ---------- 以下都已確認屬於 who.house，家庭編號不接受瀏覽器指定 ---------- */
@@ -137,6 +155,17 @@ async function handle(req, env) {
       invitedTo: (await accounts.invitesFor(who.uid)).filter(i => i.house !== who.house).map(i => i.houseName),
       ...(await operator() ? { usage: true } : {}),
     });
+  }
+  if (path === '/api/pin' && post) { // 設定或更改離開小朋友模式的密碼
+    if (who.role === 'child') return bad('請大人設定密碼。', 403);
+    const pin = (await body()).pin;
+    if (typeof pin !== 'string' || !/^\d{4,8}$/.test(pin)) return bad('密碼請用 4 到 8 個數字。');
+    await house.setPin(pin);
+    return json({ ok: true });
+  }
+  if (path === '/api/pin/check' && post) {
+    const r = await house.checkPin(String((await body()).pin || '').slice(0, 20));
+    return r.error ? bad(r.error) : json(r);
   }
   if (path === '/api/session/end' && post) {
     const sid = String((await body()).sid || '');
@@ -208,7 +237,7 @@ export default {
     const out = new Response(r.body, r);
     out.headers.set('X-Content-Type-Options', 'nosniff');
     out.headers.set('X-Frame-Options', 'DENY');
-    out.headers.set('X-Robots-Tag', 'noindex');
+    if (!indexable(env) || !/^\/(privacy|public\/[\w.-]+)?$/.test(new URL(req.url).pathname)) out.headers.set('X-Robots-Tag', 'noindex');
     out.headers.set('Referrer-Policy', 'same-origin');
     out.headers.set('Strict-Transport-Security', 'max-age=31536000');
     return out;

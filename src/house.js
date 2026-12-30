@@ -1,9 +1,9 @@
 import { DurableObject } from 'cloudflare:workers';
-import { AUTHOR, COLLECTIONS, KEYS, checkDelete, checkWrite, forget, visible } from './access.js';
+import { AUTHOR, COLLECTIONS, KEYS, checkDelete, checkWrite, forget, starEntry, visible } from './access.js';
 import { dayOf, addDays, kindOf } from './usage.js';
 
-const DATED = new Set(['log', 'petlog', 'kidlog', 'checkin']); // 只送最近的紀錄給瀏覽器
-const KEEP_DAYS = 70;
+const DATED = new Set(['log', 'petlog', 'kidlog', 'checkin', 'buys', 'elderlog', 'medlog']); // 只送最近的紀錄給瀏覽器
+const KEEP_DAYS = 70, KEEP_LONG = 400, LONG = new Set(['buys', 'medlog', 'elderlog', 'kidlog']); // 購買、醫療和身體狀況留久一點，才查得到上次，也看得到三個月的健康紀錄
 const FLUSH = 10 * 60e3;
 const MAX_DOC = 100_000;
 const MAX_HOUSE = 800_000_000; // 免費方案一個資料庫上限 1 GB，留一些給文字資料
@@ -19,6 +19,7 @@ export class House extends DurableObject {
   setup() {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS docs (col TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (col, id));
       CREATE TABLE IF NOT EXISTS photos (id TEXT PRIMARY KEY, type TEXT NOT NULL, data BLOB NOT NULL, at INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS pin (id INTEGER PRIMARY KEY CHECK (id = 1), salt TEXT NOT NULL, hash TEXT NOT NULL, fails INTEGER NOT NULL, until INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS counts (day TEXT NOT NULL, k TEXT NOT NULL, what TEXT NOT NULL, house TEXT NOT NULL, n INTEGER NOT NULL, at INTEGER NOT NULL, dirty INTEGER NOT NULL, PRIMARY KEY (day, k, what)) WITHOUT ROWID;
       DROP TABLE IF EXISTS tries;`); // 舊版把登入的 IP 存在 tries
   }
@@ -39,8 +40,8 @@ export class House extends DurableObject {
   }
 
   /* ---------- 成員 ---------- */
-  start(house, name) { // 新家庭：較敏感的功能先關著，由管理員自己打開
-    this.put('meta', 'members', { house, a: { name }, push: {}, features: { pets: true, kids: false, photos: false } });
+  start(house, name) { // 新家庭：照顧先放小朋友，寵物和照片由管理員自己打開
+    this.put('meta', 'members', { house, a: { name }, push: {}, features: { pets: false, kids: true, photos: false } });
   }
   saveMembers(m) {
     this.put('meta', 'members', m);
@@ -105,26 +106,66 @@ export class House extends DurableObject {
     if (this.sql.exec('SELECT 1 FROM counts WHERE dirty = 1 LIMIT 1').toArray().length) await this.flushLater();
   }
 
+  // 星星要一直累計。太久以前的合成每人一筆總數，資料才不會越來越大
+  stars() { return this.sql.exec("SELECT data FROM docs WHERE col = 'stars'").toArray().map(r => JSON.parse(r.data)); }
+  packStars() {
+    const old = this.stars().filter(s => s.kind !== 'sum' && s.state !== 'ask' && s.at < Date.now() - KEEP_DAYS * 864e5);
+    if (!old.length) return;
+    this.ctx.storage.transactionSync(() => {
+      for (const s of old) {
+        const id = 'sum_' + s.who, sum = this.get('stars', id) || { id, kind: 'sum', who: s.who, n: 0, at: 0, state: 'ok' };
+        if (s.state !== 'no') this.put('stars', id, { ...sum, n: sum.n + s.n });
+        this.sql.exec("DELETE FROM docs WHERE col = 'stars' AND id = ?", s.id);
+      }
+    });
+  }
+
+  /* ---------- 離開小朋友模式的大人密碼：全家一組。只存加鹽的雜湊，不放在 docs，所以不會同步到瀏覽器，也不會匯出 ---------- */
+  async pinHash(pin, salt) {
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: 100_000 }, key, 256);
+    return [...new Uint8Array(bits)].map(x => x.toString(16).padStart(2, '0')).join('');
+  }
+  async setPin(pin) {
+    const salt = crypto.randomUUID(), hash = await this.pinHash(pin, salt), data = { set: true };
+    this.sql.exec('INSERT OR REPLACE INTO pin VALUES (1, ?, ?, 0, 0)', salt, hash);
+    this.put('meta', 'lock', data);
+    this.tell({ t: 'set', col: 'meta', id: 'lock', data }, data);
+  }
+  async checkPin(pin) { // 連錯 5 次要等 5 分鐘。先記一次錯再比對，同時送很多次也擋得住
+    const p = this.sql.exec('SELECT * FROM pin').toArray()[0], now = Date.now();
+    if (!p) return { error: '還沒有設定大人密碼。' };
+    if (p.until > now) return { error: `錯太多次了，請等 ${Math.ceil((p.until - now) / 60e3)} 分鐘再試。` };
+    const fails = p.fails + 1, lock = fails >= 5;
+    this.sql.exec('UPDATE pin SET fails = ?, until = ?', lock ? 0 : fails, lock ? now + 5 * 60e3 : 0);
+    if (await this.pinHash(pin, p.salt) !== p.hash) return { error: lock ? '錯太多次了，請等 5 分鐘再試。' : '密碼不對，再試一次。' };
+    this.sql.exec('UPDATE pin SET fails = 0, until = 0 WHERE salt = ?', p.salt);
+    return { ok: true };
+  }
+
   /* ---------- 匯出與匯入 ---------- */
-  exportFor(who) { return this.all().filter(([col, id, d]) => visible(who, col, id, d)); }
+  exportFor(who) { return this.all().filter(([col, id, d]) => col !== 'avatars' && visible(who, col, id, d)); }
   importFor(who, docs) { // 已經存在的資料不會被覆蓋
     let added = 0, skipped = 0;
     this.ctx.storage.transactionSync(() => {
       for (const x of docs) {
         const [col, id, d] = Array.isArray(x) ? x : [];
-        if (!COLLECTIONS.has(col) || typeof id !== 'string' || !id || id.length > 200 || !d || typeof d !== 'object' || Array.isArray(d)
+        if (!COLLECTIONS.has(col) || col === 'avatars' || typeof id !== 'string' || !id || id.length > 200 || !d || typeof d !== 'object' || Array.isArray(d)
           || (d.priv && d.priv !== who.k) || (col === 'prefs' && id !== who.k) || (AUTHOR[col] && typeof d[AUTHOR[col]] !== 'string')) { skipped++; continue; }
         const old = this.get(col, id);
         if (col === 'meta') {
           if (id !== 'members' || !old) { skipped++; continue; }
           const next = { ...old, features: { ...old.features } };
           for (const k of KEYS) if (!old[k]?.name && typeof d[k]?.name === 'string' && d[k].name.trim()) next[k] = { name: d[k].name.trim().slice(0, 20) };
-          for (const f of ['pets', 'kids']) if (d.features?.[f] === true) next.features[f] = true;
+          for (const f of ['pets', 'kids', 'elders', 'meds']) if (d.features?.[f] === true) next.features[f] = true;
           if (d.nick && !old.nick) next.nick = d.nick;
           this.put(col, id, next); added++;
         } else if (old) skipped++;
         else { this.put(col, id, d); added++; }
       }
+      // 舊備份可能沒寫有沒有開寵物；有寵物資料就打開，免得匯入後看不到
+      const m = this.get('meta', 'members'), has = col => docs.some(x => Array.isArray(x) && x[0] === col), said = docs.find(x => Array.isArray(x) && x[0] === 'meta')?.[2]?.features;
+      if (m && has('pets') && said?.pets !== false && !m.features?.pets) this.put('meta', 'members', { ...m, features: { ...m.features, pets: true } });
     });
     this.kick();
     return { added, skipped };
@@ -156,12 +197,13 @@ export class House extends DurableObject {
   fetch(req) { // 只有 Worker 能呼叫，x-who 由 Worker 填寫
     const who = JSON.parse(req.headers.get('x-who'));
     this.moveNicknames();
+    this.packStars();
     if (!new URL(req.url).searchParams.has('bg')) this.opened(who); // 背景分頁自動重連不算打開
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment(who);
-    const cutoff = new Date(Date.now() - KEEP_DAYS * 864e5).toISOString().slice(0, 10);
-    const docs = this.all().filter(([col, id, d]) => visible(who, col, id, d) && (!DATED.has(col) || !(d.date < cutoff)));
+    const since = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), recent = since(KEEP_DAYS), long = since(KEEP_LONG);
+    const docs = this.all().filter(([col, id, d]) => visible(who, col, id, d) && (!DATED.has(col) || !(d.date < (LONG.has(col) ? long : recent))));
     server.send(JSON.stringify({ t: 'hello', who: { k: who.k, role: who.role }, docs }));
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -183,6 +225,18 @@ export class House extends DurableObject {
     }
   }
 
+  dropCare(col, id) { // 刪掉一個人、一隻寵物或一項醫療需要時，相關的醫療紀錄和星星一起刪；撤銷完成紀錄時星星也收回
+    const mine = col === 'log' ? (c, d) => c === 'stars' && d.id === id : col === 'meds' ? (c, d) => c === 'medlog' && d.medId === id
+      : ['kids', 'elders', 'pets'].includes(col) ? (c, d) => ((c === 'meds' || c === 'medlog') && d.kind === col && d.who === id) || (c === 'elderlog' && d.elderId === id) || (col === 'kids' && c === 'stars' && d.who === id) : null;
+    if (!mine) return;
+    for (const r of this.sql.exec("SELECT col, id, data FROM docs WHERE col IN ('meds', 'medlog', 'elderlog', 'stars')").toArray()) {
+      const d = JSON.parse(r.data);
+      if (!mine(r.col, d)) continue;
+      this.sql.exec('DELETE FROM docs WHERE col = ? AND id = ?', r.col, r.id);
+      this.tell({ t: 'del', col: r.col, id: r.id }, d);
+    }
+  }
+
   write(who, { op, col, id, data }) {
     if (!COLLECTIONS.has(col) || typeof id !== 'string' || !id || id.length > 200) throw Error('bad path');
     const old = this.get(col, id);
@@ -190,11 +244,24 @@ export class House extends DurableObject {
       checkDelete(who, col, id, old);
       if (!old) return {};
       this.sql.exec('DELETE FROM docs WHERE col = ? AND id = ?', col, id);
+      this.dropCare(col, id);
       return { change: { t: 'del', col, id }, see: old };
     }
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('bad data');
     if (op === 'update' && !old) throw Error('not found');
     if (op !== 'set' && op !== 'update') throw Error('bad op');
+    if (!old && (col === 'meds' || col === 'medlog')) { // 照顧對象由伺服器對照，孩子能不能看才不會弄錯
+      const [from, key] = col === 'meds' ? [data.kind, data.who] : ['meds', data.medId];
+      if (!(col === 'medlog' || ['kids', 'elders', 'pets'].includes(from)) || typeof key !== 'string') throw Error('not found');
+      const o = this.get(from, key);
+      if (!o || !visible(who, from, key, o)) throw Error('not found');
+      if (col === 'medlog') data = { ...data, kind: o.kind, who: o.who };
+    } else if (old && col === 'meds') data = { ...data, kind: old.kind, who: old.who };
+    if (col === 'log') { // 大人的手機開著小朋友模式時，記下是哪位小朋友做的
+      if (old) data = { ...data, kid: old.kid };
+      else if (data.kid !== undefined && (who.role === 'child' || typeof data.kid !== 'string' || !this.get('kids', data.kid))) throw Error('not found');
+    }
+    if (col === 'stars') { data = starEntry(who, id, old, data, (c, i) => this.get(c, i), () => this.stars()); op = 'set'; }
     const next = checkWrite(who, col, id, old, op === 'update' ? { ...old, ...data } : data);
     this.put(col, id, next);
     return { change: { t: 'set', col, id, data: next }, see: next, what: kindOf(col, old, next) };

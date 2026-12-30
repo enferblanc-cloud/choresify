@@ -1,8 +1,10 @@
-const STYLE = `:root{color-scheme:light dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:light-dark(#fdf8f4,#23243a);color:light-dark(#3d405b,#f7efe8);font:16px/1.6 Huninn,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;padding:16px}
-main{background:light-dark(#fff,#2e3050);border-radius:24px;padding:28px 24px;width:100%;max-width:360px}h1{margin:0 0 12px;font-size:24px}p{margin:0 0 14px}label{display:block;margin-bottom:6px}[hidden]{display:none!important}
-input,button,.go{width:100%;font:inherit;border-radius:14px;padding:12px;min-height:46px}input{border:2px solid light-dark(#f1e3d8,#454868);background:transparent;color:inherit;margin-bottom:12px}
-button{border:0;background:#c2553c;color:#fff;font-weight:600;cursor:pointer}.go{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid #747775;text-decoration:none;font-weight:600}.go svg{width:20px;height:20px}
-button:focus-visible,.go:focus-visible,input:focus-visible{outline:3px solid light-dark(#c2553c,#f2cc8f);outline-offset:2px}.quiet{background:none;color:inherit;text-decoration:underline;font-weight:400}.soft{font-size:14px;color:light-dark(#5f627d,#b9bbd3);margin:14px 0 0}.err{color:light-dark(#b3263e,#ff9aa5);margin:12px 0 0}hr{border:0;border-top:1px solid light-dark(#f1e3d8,#454868);margin:20px 0}summary{cursor:pointer;margin:16px 0}label input{margin-top:6px}button:disabled{opacity:.6}`;
+import { ICONS, MARK } from './logo.js';
+
+const STYLE = `:root{color-scheme:light dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:light-dark(#fdfaf4,#363a66);color:light-dark(#3d405b,#fff8ef);font-synthesis:none;font:16px/1.6 Huninn,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;padding:16px}
+main{background:light-dark(#fff,#464c80);border-radius:28px;box-shadow:0 8px 28px light-dark(#3d405b1f,#1f214540);padding:28px 24px;width:100%;max-width:360px}h1{margin:0 0 12px;font-size:24px}p{margin:0 0 14px}label{display:block;margin-bottom:6px}[hidden]{display:none!important}
+input,button,.go{width:100%;font:inherit;border-radius:16px;padding:12px;min-height:46px}input{border:2px solid light-dark(#eee4d4,#5f659c);background:transparent;color:inherit;margin-bottom:12px}
+button{border:0;background:light-dark(#3d405b,#f2cc8f);color:light-dark(#fff,#3d405b);cursor:pointer}.go{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid #747775;text-decoration:none}.go svg{width:20px;height:20px}
+button:focus-visible,.go:focus-visible,input:focus-visible{outline:3px solid light-dark(#3d405b,#f2cc8f);outline-offset:2px}.quiet{background:none;color:inherit;text-decoration:underline;font-weight:400}.soft{font-size:14px;color:light-dark(#5f627d,#d9daf0);margin:14px 0 0}.err{color:light-dark(#b3263e,#ffbac1);margin:12px 0 0}hr{border:0;border-top:1px solid light-dark(#eee4d4,#5f659c);margin:20px 0}summary{cursor:pointer;margin:16px 0}label input{margin-top:6px}button:disabled{opacity:.6}`;
 
 // 放在頁尾，字體還沒下載好也不會擋住畫面
 const FONT = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">';
@@ -16,13 +18,13 @@ const inapp = req => INAPP.test(req.headers.get('User-Agent') || '') ? '<p class
 
 function page(body, script = '', status = 200) {
   const nonce = crypto.randomUUID();
-  return new Response(`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Choresify 家務分工</title><style nonce="${nonce}">${STYLE}</style></head><body><main><h1>Choresify 家務分工</h1>${body}</main>${script ? `<script nonce="${nonce}">${script}</script>` : ''}${FONT}</body></html>`, {
+  return new Response(`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Choresify 家務分工</title>${ICONS}<style nonce="${nonce}">${STYLE}h1{display:flex;align-items:center;gap:10px}.mark{width:50px;height:41px;flex:none}.soft a{color:inherit}</style></head><body><main><h1>${MARK}Choresify 家務分工</h1>${body}</main>${script ? `<script nonce="${nonce}">${script}</script>` : ''}${FONT}</body></html>`, {
     status,
-    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': `default-src 'none'; style-src 'nonce-${nonce}' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'nonce-${nonce}'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'` },
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': `default-src 'none'; style-src 'nonce-${nonce}' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; manifest-src 'self'; script-src 'nonce-${nonce}'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'` },
   });
 }
 
-export const loginPage = (req, msg = '', status = 200) => page(`<p>和家人一起分工、安排行事曆，看見彼此的付出。每個家庭有自己的空間，只有成員看得到。</p>${GOOGLE}${inapp(req)}${msg ? `<p class="err" role="alert">${msg}</p>` : ''}${PRIVACY}<p class="soft">收到邀請？請用收到邀請的那個 Email 登入。</p>`, '', status);
+export const loginPage = (req, msg = '', status = 200) => page(`<p>一起分擔，家就輕一點。和家人分工、安排行事曆，看見彼此的付出。每個家庭有自己的空間，只有成員看得到。</p>${GOOGLE}${inapp(req)}${msg ? `<p class="err" role="alert">${msg}</p>` : ''}${PRIVACY}<p class="soft">收到邀請？請用收到邀請的那個 Email 登入。</p><p class="soft"><a href="/">回首頁</a></p>`, '', status);
 
 const SCRIPT = `
 const $=i=>document.getElementById(i);
@@ -33,7 +35,7 @@ async function join(data){$('err').textContent='';busy(true);const r=await post(
 // 登入後還沒有家庭：接受邀請，或建立自己的家庭
 const welcomePage = (user, invites) => page(`
 ${invites.map(i => `<form class="join" data-house="${esc(i.house)}"><p>你受邀加入「<b>${esc(i.name)}</b>」。</p><label>你的名稱<input name="name" maxlength="20" autocomplete="off" required value="${esc(user.name)}"></label><button>加入這個家庭</button></form>`).join('<hr>')}
-${invites.length ? '<details><summary>或建立新的家庭</summary>' : '<p>歡迎！先建立你的家庭，再邀請家人一起加入。</p>'}
+${invites.length ? '<details><summary>或建立新的家庭</summary>' : '<p>歡迎！先建立你的家庭，再邀請家人加入。一起分擔，家就輕一點。</p>'}
 <form id="newF"><label>家庭名稱<input name="houseName" maxlength="30" autocomplete="off" required placeholder="例如：快樂小窩"></label><label>你的名稱<input name="name" maxlength="20" autocomplete="off" required value="${esc(user.name)}"></label><button>建立家庭</button></form>
 ${invites.length ? '</details>' : ''}
 <p class="err" id="err" role="alert"></p>
@@ -51,3 +53,4 @@ else post('/api/peek',{code}).then(r=>{if(r.error){$('msg').textContent=r.error;
   history.replaceState(null,'','/join');$('msg').textContent='在這台裝置上以「'+r.name+'」的身分加入「'+r.house+'」。';$('ok').hidden=false;$('ok').onclick=()=>join({code})}).catch(()=>{$('msg').textContent='連線失敗，請重新整理。'});`);
 
 export const joinPage = (req, user, invites) => user ? welcomePage(user, invites) : devicePage();
+export { esc, FONT, GOOGLE, inapp };

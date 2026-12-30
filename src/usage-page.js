@@ -1,5 +1,5 @@
 // 管理者的使用狀況頁：伺服器直接畫好，瀏覽器只負責圖表提示
-const STYLE = `:root{color-scheme:light dark;--bg:light-dark(#fdf8f4,#23243a);--card:light-dark(#fff,#2e3050);--ink:light-dark(#3d405b,#f7efe8);--soft:light-dark(#5f627d,#b9bbd3);--line:light-dark(#f1e3d8,#454868);--s1:light-dark(#3f6fa8,#5b8fc9);--s2:light-dark(#c2553c,#d9694d);--focus:light-dark(#c2553c,#f2cc8f)}
+const STYLE = `:root{color-scheme:light dark;--bg:light-dark(#fdfaf4,#363a66);--card:light-dark(#fff,#464c80);--ink:light-dark(#3d405b,#fff8ef);--soft:light-dark(#5f627d,#d9daf0);--line:light-dark(#eee4d4,#5f659c);--s1:light-dark(#3f6fa8,#5b8fc9);--s2:light-dark(#c2553c,#d9694d);--focus:light-dark(#c2553c,#f2cc8f)}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Huninn,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
 main{max-width:960px;margin:0 auto;padding:20px 16px 48px}h1{font-size:26px;line-height:1.3;margin:0}h2{font-size:19px;line-height:1.4;margin:0}p{margin:0}.soft{color:var(--soft);font-size:14px}
 a{color:inherit}a:focus-visible,summary:focus-visible,svg:focus-visible,.scroll:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:12px}
@@ -12,7 +12,7 @@ a{color:inherit}a:focus-visible,summary:focus-visible,svg:focus-visible,.scroll:
 .tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.5;white-space:pre;z-index:1}[hidden]{display:none!important}.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-left:36px}
 .rows{list-style:none;margin:12px 0 0;padding:0}.rows li{margin:0 0 12px}.rows .r{display:flex;justify-content:space-between;gap:12px}.rows svg{display:block;width:100%;height:12px;margin:3px 0}.track{fill:var(--line)}.fill{fill:var(--s1)}
 .scroll{overflow-x:auto}table{border-collapse:separate;border-spacing:2px;width:100%;font-variant-numeric:tabular-nums;margin-top:10px}th,td{padding:8px 10px;text-align:right;white-space:nowrap}th{font-weight:400;font-size:14px;color:var(--soft)}th:first-child,td:first-child{text-align:left}
-@media(max-width:480px){th,td{padding:8px 3px}th{font-size:13px}.soft.h{font-size:13px}}.h{text-align:center;border-radius:8px}.h0{background:light-dark(#eef2f8,#363a5e)}.h1{background:light-dark(#d5e2f1,#3b4a74)}.h2{background:light-dark(#abc5e2,#41608f)}.h3{background:light-dark(#3f6fa8,#a9c8ea);color:light-dark(#fff,#23243a)}
+@media(max-width:480px){th,td{padding:8px 3px}th{font-size:13px}.soft.h{font-size:13px}}.h{text-align:center;border-radius:8px}.h0{background:light-dark(#eef2f8,#363a5e)}.h1{background:light-dark(#d5e2f1,#3b4a74)}.h2{background:light-dark(#abc5e2,#41608f)}.h3{background:light-dark(#3f6fa8,#a9c8ea);color:light-dark(#fff,#363a66)}
 dl{display:grid;grid-template-columns:1fr auto;gap:8px 16px;margin:12px 0 0}dd{margin:0;text-align:right}summary{cursor:pointer;padding:10px 0}details ul{margin:0;padding-left:20px}`;
 
 const num = n => n.toLocaleString('en-US'), md = d => `${+d.slice(5, 7)}/${+d.slice(8)}`, pct = (a, b) => b ? Math.round(a / b * 100) : 0;

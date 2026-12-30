@@ -66,10 +66,19 @@ const dad = new Browser(), mum = new Browser(), kid = new Browser(), other = new
 
 test('沒登入就拿不到頁面和資料', async () => {
   const r = await stranger.req('/');
-  assert.match(await r.text(), /使用 Google 帳號登入/);
+  const html = await r.text();
+  assert.match(html, /href="\/login"/); assert.match(await (await stranger.req('/login')).text(), /使用 Google 帳號登入/); assert.match(html, /攜手努力/); assert.doesNotMatch(html, /^APP$/);
+  assert.equal(r.headers.get('X-Robots-Tag'), 'noindex');
+  assert.equal((await stranger.req('/runtime.js')).headers.get('location'), '/');
+  assert.equal((await stranger.req('/index.html')).headers.get('location'), '/');
   assert.equal((await stranger.req('/api/ws', { headers: { Upgrade: 'websocket', Origin: ORIGIN } })).status, 401);
   assert.equal((await stranger.req('/_blob/x')).status, 401);
   assert.equal((await stranger.req('/api/admin/export')).status, 401);
+});
+
+test('公開頁面和圖示不用登入', async () => {
+  for (const p of ['/privacy', '/welcome', '/robots.txt', '/sitemap.xml', '/favicon.ico', '/public/logo.svg', '/public/manifest.webmanifest']) assert.equal((await stranger.req(p)).status, 200, p);
+  for (const p of ['/public/../index.html', '/public/%2e%2e/index.html', '/public/x/y.png', '/public/index.html']) assert.equal((await stranger.req(p)).status, 303, p);
 });
 
 test('Google 回傳的內容不對就拒絕', async () => {
@@ -87,6 +96,7 @@ test('新用戶登入後要先建立家庭', async () => {
   assert.equal((await dad.google('dad')).status, 303);
   assert.equal((await dad.req('/')).headers.get('location'), '/join');
   assert.match(await (await dad.req('/join')).text(), /家庭名稱/);
+  assert.match(await (await dad.req('/welcome')).text(), /打開 Choresify/);
   assert.equal((await dad.req('/api/ws', { headers: { Upgrade: 'websocket', Origin: ORIGIN } })).status, 401);
   assert.ok((await dad.post('/api/join', { name: '爸' })).error);
   assert.equal((await dad.post('/api/join', { houseName: '蜘蛛人之家', name: '爸' })).ok, true);
@@ -184,6 +194,21 @@ test('私人項目和個人設定只有本人看得到，連管理員也看不�
   assert.ok(!JSON.stringify(await (await dad.req('/api/admin/export')).json()).includes('驚喜禮物'));
 });
 
+test('頭像只能換自己的，備份不含頭像', async () => {
+  const m = await mum.ws(), d = await dad.ws(), img = 'data:image/jpeg;base64,/9j/4AAQ';
+  assert.equal(await m.send('set', 'avatars/b', { img, x: 1 }), 'ok');
+  await settle();
+  assert.deepEqual(d.docs.get('avatars/b'), { img });
+  assert.notEqual(await m.send('set', 'avatars/a', { img }), 'ok');
+  assert.notEqual(await d.send('set', 'avatars/b', { img }), 'ok');
+  for (const bad of ['https://x.test/a.jpg', 'data:image/svg+xml;base64,AAAA', 'data:image/jpeg;base64,"><b>', 'data:image/jpeg;base64,' + 'A'.repeat(60_000), 5]) assert.notEqual(await m.send('set', 'avatars/b', { img: bad }), 'ok');
+  await d.send('set', 'avatars/a', { img });
+  assert.notEqual(await m.send('delete', 'avatars/a'), 'ok');
+  assert.equal(await d.send('delete', 'avatars/a'), 'ok');
+  assert.ok(!JSON.stringify(await (await dad.req('/api/admin/export')).json()).includes(img));
+  assert.equal(await m.send('delete', 'avatars/b'), 'ok');
+});
+
 test('孩子的權限', async () => {
   const d = await dad.ws(), k = await kid.ws();
   await d.send('set', 'kidlog/k1', { id: 'k1', kidId: 'x', date: '2026-12-28', health: ['發燒'] });
@@ -202,6 +227,53 @@ test('孩子的權限', async () => {
   await d.send('set', 'tasks/t4', { id: 't4', title: '倒垃圾', owners: [], req: { from: 'b', to: 'c' } });
   assert.equal(d.docs.get('tasks/t4').req.from, 'a');
   assert.equal(await k.send('update', 'tasks/t4', { owners: ['c'], req: null, due: '2026-12-29' }), 'ok');
+});
+
+test('購物清單：全家一起加，記得誰加的、誰買的', async () => {
+  const d = await dad.ws(), m = await mum.ws(), k = await kid.ws(), o = await other.ws();
+  assert.equal(await k.send('set', 'shop/i1', { title: ' 牛奶 ', by: 'a', at: 1, got: false, priv: 'c', extra: 1 }), 'ok');
+  assert.equal(await m.send('set', 'shop/i2', { title: '雞蛋', at: 5 }), 'ok'); // 兩個人同時加，兩項都在
+  await settle();
+  assert.deepEqual(d.docs.get('shop/i1'), { title: '牛奶', by: 'c', at: 1, got: false, gotBy: null, gotAt: null, weekly: false });
+  assert.equal(await m.send('update', 'shop/i1', { got: true, gotBy: 'a', by: 'b', gotAt: 9 }), 'ok');
+  await settle(); assert.equal(d.docs.get('shop/i1').gotBy, 'b'); assert.equal(d.docs.get('shop/i1').by, 'c');
+  assert.equal(await d.send('update', 'shop/i1', { got: false }), 'ok');
+  await settle(); assert.equal(m.docs.get('shop/i1').by, 'a'); assert.equal(m.docs.get('shop/i1').gotBy, null);
+  assert.notEqual(await d.send('set', 'shop/i3', { title: '  ' }), 'ok');
+  assert.ok(!o.docs.has('shop/i1'));
+  // 每週固定：下一次由別人買，就記成那個人
+  assert.equal(await d.send('update', 'shop/i2', { weekly: true, got: true, gotAt: 10 }), 'ok');
+  assert.equal(await m.send('update', 'shop/i2', { got: true, gotAt: 20 }), 'ok');
+  await settle(); assert.equal(d.docs.get('shop/i2').gotBy, 'b'); assert.equal(d.docs.get('shop/i2').weekly, true);
+  // 購買紀錄不能冒名，也不能改別人的；點錯時誰都能拿掉
+  assert.equal(await k.send('set', 'buys/i2_20', { title: '雞蛋', by: 'a', date: '2026-12-30', at: 20 }), 'ok');
+  await settle(); assert.equal(d.docs.get('buys/i2_20').by, 'c');
+  assert.notEqual(await d.send('update', 'buys/i2_20', { title: '糖' }), 'ok');
+  assert.equal(await m.send('delete', 'buys/i2_20'), 'ok');
+  for (const id of ['i1', 'i2']) assert.equal(await k.send('delete', 'shop/' + id), 'ok');
+  await settle(); assert.ok(!d.docs.has('shop/i1'));
+});
+
+test('照顧：長輩和醫療紀錄孩子看不到，寵物的可以；同一時段不會重複記', async () => {
+  const d = await dad.ws(), m = await mum.ws(), k = await kid.ws();
+  await d.send('set', 'elders/e1', { name: '外婆' }); await d.send('set', 'pets/pp', { name: '豆豆' });
+  assert.equal(await d.send('set', 'meds/m1', { kind: 'elders', who: 'e1', name: '血壓藥' }), 'ok');
+  assert.equal(await d.send('set', 'meds/m2', { kind: 'pets', who: 'pp', name: '疫苗' }), 'ok');
+  assert.notEqual(await d.send('set', 'meds/m3', { kind: 'pets', who: 'e1', name: 'x' }), 'ok');
+  assert.notEqual(await d.send('set', 'meds/m3', { kind: 'tasks', who: 't1', name: 'x' }), 'ok');
+  assert.equal(await d.send('update', 'meds/m1', { kind: 'pets', note: '飯後' }), 'ok');
+  assert.equal(await m.send('set', 'medlog/m1_x', { medId: 'm1', kind: 'pets', by: 'a', date: '2099-01-01', at: 1 }), 'ok');
+  assert.notEqual(await d.send('set', 'medlog/m1_x', { medId: 'm1', by: 'a', date: '2099-01-01', at: 2 }), 'ok');
+  await settle();
+  assert.equal(d.docs.get('meds/m1').kind, 'elders'); assert.equal(d.docs.get('medlog/m1_x').by, 'b'); assert.equal(d.docs.get('medlog/m1_x').kind, 'elders');
+  const k2 = await kid.ws();
+  for (const w of [k, k2]) { for (const id of ['elders/e1', 'meds/m1', 'medlog/m1_x']) assert.ok(!w.docs.has(id)); assert.ok(w.docs.has('meds/m2')); }
+  assert.notEqual(await k.send('set', 'medlog/m1_y', { medId: 'm1', date: '2099-01-01' }), 'ok');
+  assert.notEqual(await k.send('set', 'meds/m4', { kind: 'pets', who: 'pp', name: 'x' }), 'ok');
+  assert.equal(await k.send('set', 'medlog/m2_x', { medId: 'm2', date: '2099-01-01' }), 'ok');
+  assert.equal(await d.send('delete', 'elders/e1'), 'ok'); // 人刪掉，醫療紀錄一起刪
+  await settle(); assert.ok(!m.docs.has('meds/m1') && !m.docs.has('medlog/m1_x')); assert.ok(m.docs.has('medlog/m2_x'));
+  await d.send('delete', 'meds/m2'); await settle(); assert.ok(!m.docs.has('medlog/m2_x'));
 });
 
 test('匯出再匯入不會覆蓋已有資料', async () => {
@@ -259,6 +331,72 @@ test('回訪比例只算已經過完的週，刪除的家庭也算', async () =>
   assert.equal(r.start.done, 2); assert.equal(r.daily.length, 30); assert.equal(r.daily[0].people, undefined); assert.equal(r.prev, null);
 });
 
+test('小朋友的星星：幾顆由大人決定，換禮物要大人答應', async () => {
+  const d = await dad.ws(), day = new Date().toISOString().slice(0, 10), k = (await kid.ws()).hello.who.k, c = await kid.ws(), S = id => d.docs.get('stars/' + id);
+  assert.equal(await d.send('set', 'tasks/st', { id: 'st', title: '擦桌子', kind: 'day', n: 1, owners: [], stars: 2 }), 'ok');
+  assert.notEqual(await d.send('update', 'tasks/st', { stars: 9 }), 'ok');
+  assert.equal(await d.send('set', 'gifts/g1', { title: '去公園', cost: 2, type: 'fun' }), 'ok');
+  assert.notEqual(await d.send('set', 'gifts/g2', { title: '免費', cost: 0 }), 'ok');
+  assert.notEqual(await c.send('set', 'gifts/g3', { title: '自己加的', cost: 1 }), 'ok');
+  // 孩子不能自己決定星星：沒做就拿、改家務的顆數、自己新增有星星的家務
+  assert.notEqual(await c.send('set', 'stars/x', { kind: 'earn', who: k, n: 99 }), 'ok');
+  assert.notEqual(await c.send('update', 'tasks/st', { stars: 3 }).then(r => d.docs.get('tasks/st').stars === 2 ? 'kept' : 'ok'), 'ok');
+  await c.send('set', 'tasks/mine', { id: 'mine', title: '呼吸', kind: 'day', n: 1, stars: 3 }); await settle();
+  assert.equal(d.docs.get('tasks/mine').stars, undefined);
+  // 做完得星星，顆數以家務為準，同一件同一天只算一次
+  const did = async (ws, id, x = {}) => { assert.equal(await ws.send('set', 'log/' + id, { id, taskId: 'st', title: '擦桌子', date: day, ...x }), 'ok'); return ws.send('set', 'stars/' + id, { kind: 'earn', who: x.kid || k, n: 50 }); };
+  assert.equal(await did(c, 's1'), 'ok'); await settle();
+  assert.equal(S('s1').n, 2); assert.equal(S('s1').who, k);
+  assert.notEqual(await did(c, 's2'), 'ok'); assert.notEqual(await did(c, 's3', { date: '2020-01-01' }), 'ok');
+  // 換禮物：不夠不能換，自己不能答應，還沒答應前可以取消
+  const ask = id => c.send('set', 'stars/' + id, { kind: 'gift', who: 'a', giftId: 'g1', n: 100, state: 'ok' });
+  assert.equal(await ask('r1'), 'ok'); await settle();
+  assert.deepEqual([S('r1').n, S('r1').who, S('r1').state], [-2, k, 'ask']);
+  assert.equal(await ask('r2'), '星星還不夠');
+  assert.notEqual(await c.send('update', 'stars/r1', { state: 'ok' }), 'ok');
+  assert.equal(await c.send('delete', 'stars/r1'), 'ok');
+  assert.notEqual(await c.send('delete', 'stars/s1'), 'ok');
+  assert.equal(await ask('r3'), 'ok');
+  assert.equal(await d.send('update', 'stars/r3', { state: 'no', n: -500, who: 'a' }), 'ok'); await settle();
+  assert.deepEqual([S('r3').n, S('r3').who], [-2, k]);
+  assert.equal(await ask('r4'), 'ok'); assert.equal(await d.send('update', 'stars/r4', { state: 'ok' }), 'ok');
+  assert.notEqual(await c.send('delete', 'stars/r4'), 'ok');
+  // 大人的手機開小朋友模式：記在「照顧」裡的小朋友身上，孩子帳號看不到別人的星星
+  assert.equal(await d.send('set', 'kids/k9', { id: 'k9', name: '小寶' }), 'ok');
+  assert.notEqual(await d.send('set', 'log/bad', { id: 'bad', taskId: 'st', date: day, kid: 'nobody' }), 'ok');
+  assert.notEqual(await c.send('set', 'log/bad2', { id: 'bad2', taskId: 'st', date: day, kid: 'k9' }), 'ok');
+  assert.equal(await d.send('delete', 'log/s1'), 'ok'); await settle(); assert.equal(S('s1'), undefined); // 撤銷完成，星星一起收回
+  assert.equal(await did(d, 's4', { kid: 'k9' }), 'ok'); await settle();
+  assert.equal(S('s4').who, 'k9'); assert.equal(c.docs.has('stars/s4'), false); assert.equal((await kid.ws()).docs.has('stars/s4'), false);
+  // 舊的合成一筆總數，加起來不變
+  const old = Date.now() - 90 * 864e5;
+  assert.ok(!(await dad.post('/api/admin/import', { docs: [['stars', 'o1', { id: 'o1', kind: 'earn', who: 'k9', n: 3, at: old, state: 'ok' }], ['stars', 'o2', { id: 'o2', kind: 'gift', who: 'k9', n: -1, at: old, state: 'ok' }], ['stars', 'o3', { id: 'o3', kind: 'earn', who: 'k9', n: 3, at: old, state: 'no' }]] })).error);
+  await settle(); const d2 = await dad.ws();
+  assert.equal(d2.docs.get('stars/sum_k9').n, 2); assert.equal(d2.docs.has('stars/o1'), false);
+  assert.equal(await d2.send('delete', 'kids/k9'), 'ok'); await settle(); assert.equal(d2.docs.has('stars/sum_k9'), false); assert.equal(d2.docs.has('stars/s4'), false);
+  for (const p of ['tasks/st', 'tasks/mine', 'gifts/g1']) await d2.send('delete', p);
+});
+
+test('離開小朋友模式的密碼：只有大人能設，內容不外流，連錯會鎖住', async () => {
+  const set = (b, pin) => b.post('/api/pin', { pin }), check = (b, pin) => b.post('/api/pin/check', { pin });
+  assert.match((await check(kid, '1234')).error, /還沒有設定/);
+  assert.equal((await set(kid, '1234')).status, 403);
+  for (const bad of ['123', '123456789', 'abcd', '', 1234]) assert.ok((await set(dad, bad)).error, String(bad));
+  const c = await kid.ws();
+  assert.equal((await set(mum, '2468')).ok, true); await settle();
+  assert.deepEqual(c.docs.get('meta/lock'), { set: true }); // 只知道有沒有設定
+  const all = JSON.stringify([...(await dad.ws()).docs]) + await (await dad.req('/api/admin/export')).text();
+  assert.ok(!all.includes('2468') && !/"(hash|salt)"/.test(all));
+  assert.notEqual(await c.send('set', 'meta/lock', { set: false }), 'ok');
+  assert.equal((await check(kid, '2468')).ok, true);
+  assert.match((await check(other, '2468')).error, /還沒有設定/); // 別的家庭各自獨立
+  const r = await Promise.all(Array.from({ length: 8 }, () => check(kid, '0000')));
+  assert.ok(r.every(x => x.error));
+  assert.match((await check(kid, '2468')).error, /請等/); // 鎖住時對的也不行
+  assert.equal((await set(dad, '1357')).ok, true); // 忘記或鎖住，大人改一組新的就好
+  assert.equal((await check(dad, '2468')).status, 400); assert.equal((await check(dad, '1357')).ok, true);
+});
+
 test('登出單一裝置、移除成員會立刻生效', async () => {
   const mum2 = new Browser(); await mum2.google('mum');
   const f = await (await mum2.req('/api/family')).json(); assert.equal(f.sessions.length, 2);
@@ -278,4 +416,15 @@ test('刪除整個家庭', async () => {
   assert.equal((await other.req('/api/me')).status, 401); assert.equal((await dad.req('/api/me')).status, 200);
   const again = new Browser(); await again.google('other');
   assert.equal((await again.req('/')).headers.get('location'), '/join');
+});
+
+test('新家庭預設只有小朋友；匯入有寵物的舊備份會打開寵物', async () => {
+  const b = new Browser(); await b.google('newhome'); await b.post('/api/join', { houseName: '新家', name: '新' });
+  const f = async () => (await b.ws()).docs.get('meta/members').features;
+  assert.deepEqual(await f(), { pets: false, kids: true, photos: false });
+  const imp = docs => b.post('/api/admin/import', { docs });
+  assert.ok(!(await imp([['meta', 'members', { a: { name: 'x' }, features: { pets: false } }], ['pets', 'p0', { name: '舊' }]])).error);
+  assert.equal((await f()).pets, false);
+  assert.ok(!(await imp([['pets', 'p1', { name: '橘子' }]])).error);
+  assert.deepEqual(await f(), { pets: true, kids: true, photos: false });
 });

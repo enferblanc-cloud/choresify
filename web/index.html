@@ -124,15 +124,11 @@ details summary{cursor:pointer;color:var(--soft);padding:10px 0;min-height:44px}
 .cal .dd{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}.cal .dd i{width:7px;height:7px;border-radius:50%}
 .cal small{font-size:11px;color:var(--ok)}.cal button.td small{color:var(--onacc)}
 .mh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px}
-.who2{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .nrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0}.nrow .dot{width:16px;height:16px}
 .reqh{font-size:14px;color:var(--soft);margin-top:6px}.reqh div{padding:2px 0}
 .box{background:var(--card);border-radius:28px;padding:14px;box-shadow:0 6px 20px var(--shade)}.box .tt{display:flex;align-items:center;gap:8px}.box .face{width:44px;height:44px;margin:0;border-radius:50%}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.num{font-size:32px;line-height:1.1;font-weight:bold}
-.brow{display:grid;grid-template-columns:8em minmax(0,1fr);gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
-.bb{display:flex;height:18px;border-radius:999px;overflow:hidden;background:var(--line)}
-.bb i{height:100%;display:block}
+
 .photo{display:inline-block;color:var(--ok);font-size:14px;text-decoration:underline}
 </style>
 <main class="wrap" id="main"><p class="empty">正在連接共用資料…</p></main>
@@ -238,21 +234,7 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .fgrid b{font-size:26px;line-height:1}.fgrid span{display:flex;align-items:center;gap:6px;font-size:14px}.fgrid .dot{width:10px;height:10px;flex:none}
 .fgrid button[aria-pressed=true]{background:var(--btn);color:var(--onbtn);border-color:var(--btn)}
 .wb{background:var(--card);border-radius:28px;padding:12px;margin:8px 0;box-shadow:0 6px 20px var(--shade)}
-.wb-r{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 60px;gap:4px 6px;align-items:center;justify-items:center;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
-.wb-n{grid-column:1/-1;justify-self:stretch}
-.wb-h{border:0;padding:0 0 2px;cursor:default;font-size:13px;color:var(--soft);text-align:center}
-.wb-h .td{color:var(--ink);font-weight:bold}
-.wb-n{display:flex;gap:10px;align-items:center}.wb-n b{display:block;font-size:17px;line-height:1.2}.wb-n small{font-size:13px;font-weight:bold}
-.wb-n small.g,.wb-p b.g,.kpi b.g{color:var(--ok)}.wb-n small.y,.kpi b.y{color:var(--mid)}.wb-n small.r,.kpi b.r{color:var(--bad)}
 .ic.sm2{width:36px;height:36px;border-radius:12px}.ic.sm2 .svg{width:20px;height:20px}
-.wb-c{width:26px;height:26px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center}
-.wb-c.td{border:2px solid var(--ink)}.wb-c.fut{opacity:.5}
-.wb-c i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:var(--onacc)}.wb-c i .svg{width:14px;height:14px;stroke-width:3}
-.wb-p{text-align:center}.wb-p b{font-size:16px}.wb-p .pbar{margin-top:3px;height:6px}
-.wb-c{width:30px;height:30px}.wb-c i{width:26px;height:26px}
-.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.kpi{background:var(--card);border-radius:28px;padding:12px 14px;box-shadow:0 6px 20px var(--shade);display:flex;flex-direction:column;gap:2px}
-.kpi b{font-size:30px;line-height:1.1}.kpi span{font-size:15px;font-weight:bold}.kpi small{font-size:13px;color:var(--soft)}
 .spc{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:28px;padding:12px 14px;margin:10px 0;box-shadow:0 6px 20px var(--shade);cursor:pointer}.spc .tt::before{content:'';display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-inline-end:8px}
 .spd{flex:none;width:64px;border-radius:16px;background:var(--acc);color:var(--onacc);text-align:center;padding:6px 0;line-height:1.1}
 .spd small{display:block;font-size:12px}.spd b{display:block;font-size:26px}
@@ -332,12 +314,6 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .hrt{animation:hrt 2s ease-out infinite;opacity:0}@keyframes hrt{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
 .flw{transform-origin:bottom center;animation:sway 3s ease-in-out infinite}
 .shoot{animation:shoot 4s ease-in infinite}@keyframes shoot{0%,70%{opacity:0;transform:translate(0,0)}75%{opacity:1}100%{opacity:0;transform:translate(160px,56px)}}
-.stk{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--sc);color:#fff;box-shadow:inset 0 -4px 0 #0002,0 0 0 4px #fff,0 3px 8px #0002}
-.stk .svg{width:34px;height:34px;stroke-width:2.2}
-.stk.no{background:var(--bg);color:var(--line);box-shadow:inset 0 0 0 2px var(--line)}
-.stkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:12px;justify-items:center}
-.stkg span{position:relative}.stkg b{position:absolute;right:-6px;bottom:-4px;background:var(--btn);color:var(--onbtn);border-radius:999px;font-size:11px;padding:0 6px}
-.stkbig{display:grid;place-items:center;padding:10px 0}.stkbig .stk{width:120px;height:120px;animation:pop2 .6s}.stkbig .svg{width:64px;height:64px}
 .gper.r{color:var(--bad);font-weight:bold}
 /* 今天頁：寵物的一句話、今天的成果、家人動態、收工畫面 */
 .say{display:flex;align-items:center;gap:10px;margin-top:10px}.say .face{width:42px;height:42px;margin:0}
@@ -356,11 +332,10 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .lk{flex:none;padding:0 14px;background:var(--bg);color:var(--hot);display:inline-flex;align-items:center;gap:6px;font-size:14px}.lk.on{background:var(--rose);font-weight:bold}.lk.on .svg{fill:currentColor;animation:burst .5s}
 .fin{background:var(--card);border-radius:28px;padding:18px 16px;margin-top:14px;text-align:center;box-shadow:0 6px 20px var(--shade)}
 .fin h2{justify-content:center;margin:6px 0 0;font-size:24px}.crew{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
-.rvc{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:12px 16px;border-radius:28px;background:var(--sand);text-align:start}.rvc>span:nth-child(2){flex:1}.rvc small{display:block;font-size:14px;color:var(--soft)}
-#gotD .crew{margin-top:14px}.rv-x{width:44px;padding:0;display:grid;place-items:center}.rv-n{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;text-align:center}.rv-n span{text-wrap:balance}.rv-n button{width:44px;padding:0;font-size:22px}.rv-n button:disabled{opacity:.35}.rv-n small{display:block;color:var(--soft);font-size:13px}
-.rv-h{text-wrap:balance;margin:10px 0 0;font-size:19px;line-height:1.4;text-align:center}#gotD .motto{text-align:center}#gotD .drow{flex-wrap:nowrap}#gotD .drow .face{width:40px;height:40px;margin:0;border-radius:50%;flex:none}#gotD .drow small{display:block;color:var(--soft);font-size:14px}
+.rv-n{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;text-align:center}.rv-n h2{display:block;margin:0;font-size:22px}.rv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin-top:14px}.rv .wb{margin:0;padding:16px}.rv h3{margin:0 0 8px}.rv-n button{width:44px;padding:0;font-size:22px}.rv-n button:disabled{opacity:.35}.rv-n small{display:block;color:var(--soft);font-size:13px}
+.rv-h{text-wrap:balance;margin:10px 0 0;font-size:19px;line-height:1.4;text-align:center}.rv .drow{flex-wrap:nowrap}.rv .drow .face{width:40px;height:40px;margin:0;border-radius:50%;flex:none}.rv .drow small{display:block;color:var(--soft);font-size:14px}
 .rv-b{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;margin-top:8px;text-align:center}.rv-b b{font-size:14px;display:block;margin-bottom:4px}.rv-b div>span{display:flex;flex-direction:column;gap:2px;width:min(28px,80%);margin:auto;border-radius:8px;overflow:hidden}.rv-b small{display:block;border-top:2px solid var(--line);margin-top:4px;padding-top:4px;font-size:14px;color:var(--soft)}
-.dn-r{display:flex;align-items:center;gap:18px;margin-top:8px}.dn-r svg{width:148px;flex:none}.dn-r ul{list-style:none;margin:0;padding:0;flex:1;min-width:0;max-width:240px}.dn-r li{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:16px}.dn-r li span{flex:1;min-width:0;overflow-wrap:anywhere}.dn-r li i{width:14px;height:14px;border-radius:50%;flex:none}.dn-n{font-size:28px;fill:var(--ink)}.dn-u{font-size:13px;fill:var(--soft)}@media(max-width:350px){.dn-r{gap:12px}.dn-r svg{width:118px}}.rv-t{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.rv-t button{flex:1 1 130px}
+.dn-r{display:flex;align-items:center;gap:18px;margin-top:8px}.dn-r svg{width:148px;flex:none}.dn-r ul{list-style:none;margin:0;padding:0;flex:1;min-width:0;max-width:240px}.dn-r li{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:16px}.dn-r li span{flex:1;min-width:0;overflow-wrap:anywhere}.dn-r li i{width:14px;height:14px;border-radius:50%;flex:none}.dn-n{font-size:28px;fill:var(--ink)}.dn-u{font-size:13px;fill:var(--soft)}@media(max-width:350px){.dn-r{gap:12px}.dn-r svg{width:118px}}.rv-t{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.rv-t button{flex:1 1 110px}
 .fin-p{margin:4px 0 0;font-size:16px}.motto{margin:4px 0 0;font-size:14px;color:var(--soft)}.share{background:var(--card);border-radius:28px;padding:14px 16px;margin-top:14px;box-shadow:0 6px 20px var(--shade)}.share b{font-size:16px;line-height:1.35}.sh-r{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px}.sh-t{flex:1 1 130px;min-width:0}.sh-f{display:flex;flex:none}.sh-f .face{width:44px;height:44px;margin:0;border-radius:50%}.sh-f .face+.face{margin-left:-8px}.share .motto{white-space:nowrap}.sh-d{display:flex;flex-wrap:wrap;gap:4px}.sh-d i{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line)}.sh-d i[style]{box-shadow:none}
 .crew .face{width:56px;height:56px;margin:0;border-radius:50%;animation:joy 1.5s ease-in-out infinite}.crew .face:nth-child(2n){animation-delay:.25s}.crew .face:nth-child(3n){animation-delay:.5s}
 .joy{animation:joy 1.1s ease-in-out infinite}@keyframes joy{0%,55%,100%{transform:translateY(0)}25%{transform:translateY(-7px)}}
@@ -417,7 +392,6 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
   <label class="l" for="dcWhy">原因（必填）</label><textarea id="dcWhy" rows="3" maxlength="200" required placeholder="例如：那天要上班到很晚"></textarea>
   <div class="dl"><button type="button" id="dcCancel">取消</button><button type="submit" style="background:var(--bad);color:var(--on)">確定拒絕</button></div>
 </form></dialog>
-<dialog id="stkD"><div id="stkBody"></div><div class="dl" style="justify-content:center"><button type="button" id="stkOk" class="pk">收下</button></div></dialog>
 <dialog id="kidD"><form id="klfrm">
   <h2 style="margin-top:0">記錄小朋友今天的狀況</h2>
   <div id="klKids" class="kidsel"></div>
@@ -552,7 +526,7 @@ const TABS=[['today','今天','house'],['chores','家務','list'],['pets','寵�
 const feat=k=>members?.features?.[k]??(k!=='kids');
 const tabsList=()=>TABS.filter(t=>t[0]==='pets'?feat('pets'):t[0]==='kids'?feat('kids')&&!isChild():true);
 
-let avatars={},careTab='pets',filt='mine',pets=[],petlog=[],kids=[],kidlog=[],xp=[],checks=[],stickers=[],lastEl=null,db=null,assets=null,me=null,members=null,tasks=[],msgs=[],log=[],nudges=[],kudos=[],photoTask=null,progTask=null,kudoTo=null,calMonth=today().slice(0,8)+'01',calSel=today(),tab='today',editing=null,asking=null,subs=[],loaded={m:false,t:false},notified=new Set();
+let avatars={},careTab='pets',filt='mine',pets=[],petlog=[],kids=[],kidlog=[],checks=[],lastEl=null,db=null,assets=null,me=null,members=null,tasks=[],msgs=[],log=[],nudges=[],kudos=[],photoTask=null,progTask=null,kudoTo=null,calMonth=today().slice(0,8)+'01',calSel=today(),tab='today',editing=null,asking=null,subs=[],loaded={m:false,t:false},notified=new Set();
 let acct=null,prefs={}; // acct：用帳號登入時才有；在 claude.ai 上是 null
 const isAdmin=()=>!acct||acct.role==='admin',isChild=()=>acct?.role==='child',pics=()=>assets&&feat('photos');
 try{me=localStorage.getItem('chores.me')}catch(e){}
@@ -858,18 +832,6 @@ function renderAlerts(){
   }
 }
 
-function weekBoard(list,title){
-  if(!list.length)return '';
-  const ws=weekStart(today()),d0=today();
-  const days=Array.from({length:7},(_,i)=>addD(ws,i));
-  const head=`<div class="wb-r wb-h">${days.map((d,i)=>`<span class="${d===d0?'td':''}">${'一二三四五六日'[i]}</span>`).join('')}<span>進度</span></div>`;
-  const rows=list.map(t=>{const n=t.kind==='month'?t.n||1:t.n||1,ls=logsOf(t,t.kind==='month'?d0.slice(0,8)+'01':ws,d0),c=ls.length,ok=c>=n;
-    const cells=days.map(d=>{const by=[...new Set(logsOf(t,d,d).map(l=>l.by))];
-      return `<span class="wb-c ${d===d0?'td':''} ${d>d0?'fut':''}">${by.length?`<i style="background:${by.length>1?'var(--acc)':tint(by[0])}">${I('check')}</i>`:''}</span>`}).join('');
-    const left=diffD(addD(ws,6),d0)+1,rem=Math.max(0,n-c);
-    return `<div class="wb-r" data-a="det" data-id="${esc(t.id)}"><span class="wb-n"><span class="ic sm2">${E(ico(t))}</span><span><b>${esc(t.title)}</b><small class="${ok?'g':rem>=left?'r':'y'}">${ok?'已達標':t.kind==='month'?`本月還差 ${rem} 次`:rem>=left?`還差 ${rem} 次，要加快`:`還差 ${rem} 次`}</small></span></span>${cells}<span class="wb-p"><b class="${ok?'g':''}">${Math.min(c,99)}/${n}</b><span class="pbar"><i style="width:${Math.min(100,c/n*100)}%"></i></span></span></div>`}).join('');
-  return `${title?`<h2>${title}</h2>`:''}<div class="wb"><p class="note" style="margin:0 0 6px">不用固定哪天做，只要這週做夠次數就好。打勾的顏色＝誰做的。</p>${head}${rows}</div>`;
-}
 const SP_IDEAS=['去機場接爸爸媽媽','送機','帶寵物看獸醫','看醫生','買生日禮物','繳帳單','家長會'];
 function specialList(days=60){const d0=today(),end=addD(d0,days);return tasks.filter(t=>t.special&&!t.done&&t.due&&t.due>=addD(d0,-7)&&t.due<=end).sort(sortT)}
 function spCard(t){const d=pd(t.due),dd=diffD(t.due,today()),o=own(t);
@@ -1012,15 +974,9 @@ function shareCard(left){
   const solo=ks[0]===me?(others().length?`你先做了 ${ls.length} 件，剩下的一起分擔`:`做完 ${ls.length} 件，家又輕了一點`):`${esc(nm(ks[0]))}先做了 ${ls.length} 件，誰來接一件？`;
   return `<div class="share"><b>${ks.length>1?`${esc(names(ks))}正在一起分擔`:solo}</b><div class="sh-r"><div class="sh-f">${ks.map(k=>face('adult',k)).join('')}</div><div class="sh-t"><div class="sh-d" aria-hidden="true">${ls.slice(-24).map(l=>`<i style="background:${tint(l.by)}"></i>`).join('')}${'<i></i>'.repeat(Math.min(left,12))}</div>${ks.length>1?MOTTO:''}</div></div></div>`;
 }
-/* ---------- 每週回顧：這週一起完成了什麼、誰謝謝了誰。不比較誰做得多 ---------- */
+/* ---------- 績效＝每週回顧：這週一起完成了什麼、誰謝謝了誰 ---------- */
 const weekLogs=ws=>log.filter(l=>l.date>=ws&&l.date<=addD(ws,6)&&members[l.by]);
 const mdOf=s=>`${pd(s).getMonth()+1}月${pd(s).getDate()}日`;
-// 週日看這一週；週一還看得到剛結束的那一週
-function reviewWeek(){const d=pd(today()).getDay();return d===0?weekStart(today()):d===1?addD(today(),-7):''}
-function reviewCard(){
-  const ws=reviewWeek();if(!ws||!weekLogs(ws).length)return '';
-  return `<button class="rvc" data-a="review" data-id="${ws}"><span class="ic">${E('calendar')}</span><span><b>${ws===weekStart(today())?'這週':'上週'}回顧</b><small>全家一起完成了 ${weekLogs(ws).length} 件家事，看圖表</small></span><b>›</b></button>`;
-}
 // 圓形圖：旁邊的清單寫出名稱和次數，不只靠顏色分辨
 const RVC=['light-dark(#2f86b0,#4aa3d2)','light-dark(#d98a1c,#cf8f2e)','light-dark(#7d5fc4,#a586ec)','light-dark(#c9507f,#e2699a)','light-dark(#4f9a3f,#63ab52)','light-dark(#b9b5ab,#c3c6dd)'];
 function donut(label,rows,unit){
@@ -1028,27 +984,25 @@ function donut(label,rows,unit){
   return `<div class="dn-r"><svg viewBox="0 0 120 120" role="img" aria-label="${esc(label)}：${rows.map(x=>`${esc(x.name)} ${x.n} ${unit}`).join('，')}">${rows.map(x=>{const len=x.n/sum*C,o=`<circle cx="60" cy="60" r="${R}" fill="none" stroke-width="22" style="stroke:${x.c}" stroke-dasharray="${Math.max(1,len-gap)} ${C}" stroke-dashoffset="${-at}" transform="rotate(-90 60 60)"><title>${esc(x.name)} ${x.n} ${unit}</title></circle>`;at+=len;return o}).join('')}<text x="60" y="62" text-anchor="middle" class="dn-n">${sum}</text><text x="60" y="79" text-anchor="middle" class="dn-u">${unit}</text></svg>
   <ul>${rows.map(x=>`<li><i style="background:${x.c}"></i><span>${esc(x.name)}</span><b>${x.n}</b></li>`).join('')}</ul></div>`;
 }
-function openReview(ws){
-  const cur=weekStart(today()),end=addD(ws,6),ls=weekLogs(ws),ks=[me,...others()].filter(k=>ls.some(l=>l.by===k)),days=[...Array(7)].map((_,i)=>addD(ws,i));
+let rvWeek='';
+function statsView(){
+  const cur=weekStart(today()),ws=rvWeek||(weekLogs(cur).length||!weekLogs(addD(cur,-7)).length?cur:addD(cur,-7)); // 週一還沒有人做家事時，先看上一週
+  const ls=weekLogs(ws),ks=[me,...others()].filter(k=>ls.some(l=>l.by===k)),days=[...Array(7)].map((_,i)=>addD(ws,i));
   const cnt=days.map(d=>ls.filter(l=>l.date===d)),mx=Math.max(1,...cnt.map(c=>c.length));
-  const m={};for(const l of ls)(m[l.title]??={title:l.title,t:T(l.taskId),n:0}).n++;
-  const top=Object.values(m).sort((a,b)=>b.n-a.n),cov=ls.filter(l=>l.cover).sort((a,b)=>b.at-a.at);
-  const thx=kudos.filter(x=>{const d=ymd(new Date(x.at));return x.kind==='thanks'&&d>=ws&&d<=end&&members[x.from]&&members[x.to]}).sort((a,b)=>b.at-a.at),rest=ks.filter(k=>k!==me);
+  const m={};for(const l of ls)(m[l.title]??={title:l.title,n:0}).n++;
+  const top=Object.values(m).sort((a,b)=>b.n-a.n),cov=ls.filter(l=>l.cover).length,rest=ks.filter(k=>k!==me);
+  const thx=kudos.filter(x=>{const d=ymd(new Date(x.at));return x.kind==='thanks'&&d>=ws&&d<=addD(ws,6)&&members[x.from]&&members[x.to]}).sort((a,b)=>b.at-a.at);
   const jobs=(top.length>6?[...top.slice(0,5),{title:'其他',n:top.slice(5).reduce((a,x)=>a+x.n,0)}]:top).map((x,i)=>({name:x.title,n:x.n,c:RVC[i]}));
-  const older=ws>addD(cur,-49)&&log.some(l=>l.date<ws),nav=(on,id,l,c)=>`<button data-a="review" data-id="${id}" aria-label="${l}" ${on?'':'disabled'}>${c}</button>`;
-  const more=(n,x)=>n>0?`<p class="note">還有另外 ${n} ${x}</p>`:'';
-  $('gotBody').innerHTML=`<div class="dtop"><h2 style="margin:0">每週回顧</h2><button data-a="closeGot" data-id="" aria-label="關閉" class="rv-x">${I('close','in')}</button></div>
-  <div class="rv-n">${nav(older,addD(ws,-7),'前一週','‹')}<span>${mdOf(ws)}到${mdOf(end)}${ws===cur?'<small>這一週</small>':''}</span>${nav(ws<cur,addD(ws,7),'後一週','›')}</div>
-  ${ls.length?`<div class="crew">${ks.map(k=>face('adult',k)).join('')}</div>
-  <p class="rv-h">${ks.length>1?`${esc(names(ks))}一起<br>完成了 ${ls.length} 件家事`:ks[0]===me?`你完成了 ${ls.length} 件家事，辛苦了`:`${esc(nm(ks[0]))}完成了 ${ls.length} 件家事，記得說聲謝謝`}</p>${ks.length>1?MOTTO:''}
-  ${ks.length>1?`<h3>誰一起分擔</h3>${donut('誰一起分擔',ks.map(k=>({name:nm(k),n:ls.filter(l=>l.by===k).length,c:tint(k)})),'件')}`:''}
-  <h3>每天完成幾件</h3>
-  <div class="rv-b" role="img" aria-label="每天完成的件數：${days.map((d,i)=>`星期${WD[pd(d).getDay()]} ${cnt[i].length} 件`).join('，')}">${days.map((d,i)=>`<div><b>${cnt[i].length||''}</b><span style="height:${cnt[i].length/mx*96}px">${[me,...others()].map(k=>[k,cnt[i].filter(l=>l.by===k).length]).filter(x=>x[1]).map(([k,n])=>`<i style="flex:${n};background:${tint(k)}"></i>`).join('')}</span><small>${WD[pd(d).getDay()]}</small></div>`).join('')}</div>
-  <h3>做了哪些家事</h3>${donut('做了哪些家事',jobs,'次')}
-  ${cov.length?`<h3>互相幫忙</h3>${cov.slice(0,3).map(l=>`<div class="drow">${face('adult',l.by)}<span class="dn">${esc(nm(l.by))}幫${l.for&&l.for!==l.by&&members[l.for]?esc(nm(l.for)):'家人'}做了「${esc(l.title)}」</span></div>`).join('')}${more(cov.length-3,'次幫忙')}`:''}
-  ${thx.length||others().length?'<h3>謝謝你</h3>':''}${thx.length?thx.slice(0,4).map(x=>`<div class="drow">${face('adult',x.from)}<span class="dn">${esc(nm(x.from))}謝謝${esc(nm(x.to))}<small>${esc(x.text||'')}</small></span></div>`).join('')+more(thx.length-4,'次感謝'):!others().length?'':`<p class="note">這週還沒有人說謝謝${rest.length?'，就從你開始吧':''}。</p>`}
-  ${rest.length?`<div class="rv-t">${rest.map(k=>`<button class="pk" data-a="rthank" data-id="${k}">${I('heart','in')} 謝謝${esc(nm(k))}</button>`).join('')}</div>`:''}`:`<p class="empty">這一週沒有完成紀錄</p>`}`;
-  if(!$('gotD').open)$('gotD').showModal();$('gotD').scrollTop=0;
+  const nav=(on,id,l,c)=>`<button data-a="review" data-id="${id}" aria-label="${l}" ${on?'':'disabled'}>${c}</button>`;
+  const dRow=l=>`<div class="drow"><span class="ic sm2">${E(ico(T(l.taskId)||{title:l.title}))}</span><span class="dn">${esc(l.title)}${l.cover?'<small>（幫忙做的）</small>':''}</span><span class="chip"><span class="dot" style="background:${tint(l.by)}"></span>${esc(nm(l.by))}</span>${l.photo?`<a class="photo" href="/_blob/${encodeURIComponent(l.photo)}" target="_blank" rel="noopener">照片</a>`:''}</div>`;
+  return `<div class="rv-n">${nav(ws>addD(cur,-49)&&log.some(l=>l.date<ws),addD(ws,-7),'前一週','‹')}<h2>${ws===cur?'這週回顧':ws===addD(cur,-7)?'上週回顧':'每週回顧'}<small>${mdOf(ws)}到${mdOf(addD(ws,6))}</small></h2>${nav(ws<cur,addD(ws,7),'後一週','›')}</div>`+(!ls.length?'<p class="empty">這一週還沒有完成紀錄</p>':`
+  <p class="rv-h">${ks.length>1?`${esc(names(ks))}一起<br>完成了 ${ls.length} 件家事`:ks[0]===me?`你完成了 ${ls.length} 件家事，辛苦了`:`${esc(nm(ks[0]))}完成了 ${ls.length} 件家事，記得說聲謝謝`}</p>
+  <div class="rv">${ks.length>1?`<section class="wb"><h3>誰一起分擔</h3>${donut('誰一起分擔',ks.map(k=>({name:nm(k),n:ls.filter(l=>l.by===k).length,c:tint(k)})),'件')}</section>`:''}
+  <section class="wb"><h3>做了哪些家事</h3>${donut('做了哪些家事',jobs,'件')}</section>
+  <section class="wb"><h3>每天完成幾件</h3><div class="rv-b" role="img" aria-label="每天完成的件數：${days.map((d,i)=>`星期${WD[pd(d).getDay()]} ${cnt[i].length} 件`).join('，')}">${days.map((d,i)=>`<div><b>${cnt[i].length||''}</b><span style="height:${cnt[i].length/mx*96}px">${[me,...others()].map(k=>[k,cnt[i].filter(l=>l.by===k).length]).filter(x=>x[1]).map(([k,n])=>`<i style="flex:${n};background:${tint(k)}"></i>`).join('')}</span><small>${WD[pd(d).getDay()]}</small></div>`).join('')}</div></section>
+  ${others().length?`<section class="wb"><h3>謝謝你</h3>${thx.length||cov?`<p class="note">${[cov?`互相幫忙 ${cov} 次`:'',thx.length?`說了 ${thx.length} 次謝謝`:''].filter(Boolean).join('，')}</p>`:''}${thx.slice(0,3).map(x=>`<div class="drow">${face('adult',x.from)}<span class="dn">${esc(nm(x.from))}謝謝${esc(nm(x.to))}<small>${esc(x.text||'')}</small></span></div>`).join('')||'<p class="note">這週還沒有人說謝謝。</p>'}
+  ${rest.length?`<div class="rv-t">${rest.map(k=>`<button class="pk" data-a="rthank" data-id="${k}">${I('heart','in')} 謝謝${esc(nm(k))}</button>`).join('')}</div>`:''}</section>`:''}</div>
+  <details><summary>看每一筆紀錄</summary>${days.map((d,i)=>cnt[i].length?`<h3>${mdOf(d)}（星期${WD[pd(d).getDay()]}）</h3><div class="wb">${cnt[i].sort((a,b)=>b.at-a.at).map(dRow).join('')}</div>`:'').reverse().join('')}</details>`);
 }
 function finCard(ls){
   const all=todayMode==='all',d0=today(),tm=addD(d0,1),thx=kudos.filter(k=>k.kind==='thanks'&&(all||k.to===me)&&ymd(new Date(k.at))===d0).length,fam=log.filter(l=>l.date===d0).length;
@@ -1075,7 +1029,7 @@ function todayView(){
   const logsT=log.filter(l=>l.date===today()&&(todayMode==='me'?l.by===me:true)).sort((a,b)=>b.at-a.at),fin=!remain&&logsT.length>0;
   let h=`<div class="art ${artTime(hr)} ${hr<6||hr>=20?'':'day'}">${sceneSvg(hr,fin)}<div class="art-t"><div class="greet">${greet}，${todayMode==='me'?esc(nm(me)):'大家'}</div><div class="abig">${!remain?(fin?'完成！':tasks.length?'放假':'歡迎！'):`${tot-done}<small> 件</small>`}</div></div>
    <div class="aring">${ringArt(pct,artTime(hr)==='night')}<div><b>${done}/${tot}</b></div></div></div>`;
-  h+=`<div class="mode"><button data-a="tmode" data-id="me" aria-pressed="${todayMode==='me'}">我的</button><button data-a="tmode" data-id="all" aria-pressed="${todayMode==='all'}">全家</button></div>`+petSay()+reviewCard();
+  h+=`<div class="mode"><button data-a="tmode" data-id="me" aria-pressed="${todayMode==='me'}">我的</button><button data-a="tmode" data-id="all" aria-pressed="${todayMode==='all'}">全家</button></div>`+petSay();
 
   const sps=specialList(60);
   const spDay=t=>diffD(t.due,today()),spNow=sps.filter(t=>spDay(t)<=1),spSoon=sps.filter(t=>spDay(t)>1&&spDay(t)<=7).slice(0,3),spRest=sps.length-spNow.length-spSoon.length; // 今明兩天的排最上面，一週內的排在家務後面，更遠的收起來
@@ -1215,48 +1169,6 @@ function calView(){
 }
 function calRow(t,showStat){const s=stat(t);return `<div class="row"><span data-a="det" data-id="${esc(t.id)}" style="cursor:pointer">${E(ico(t))} ${t.time?esc(t.time)+' ':''}${esc(t.title)}</span><span>${ownerPills(t)}${showStat?` <span class="st ${s.done?'ok':'mid'}">${esc(s.label)}</span>`:''}</span></div>`}
 
-function statsView(){
-  const d0=today(),ws=weekStart(d0),ms=d0.slice(0,8)+'01',m30=addD(d0,-29),ks0=MK();
-  const per=k=>({own:tasks.filter(t=>mineT(t,k)&&!(t.kind==='once'&&t.done)).length,
-    wk:log.filter(l=>l.by===k&&l.date>=ws).length,mo:log.filter(l=>l.by===k&&l.date>=ms).length,
-    cov:log.filter(l=>l.by===k&&l.cover&&l.date>=m30).length,thx:kudos.filter(x=>x.to===k&&x.kind==='thanks').length});
-  const box=k=>{const p=per(k);return `<div class="box"><div class="tt">${face('adult',k)}${esc(nm(k))}</div>
-   <div class="two" style="margin-top:6px"><div><div class="num">${p.wk}</div><div class="note" style="margin:0">本週完成</div></div><div><div class="num">${p.mo}</div><div class="note" style="margin:0">本月完成</div></div>
-   <div><div class="num">${p.own}</div><div class="note" style="margin:0">目前負責</div></div><div><div class="num">${p.cov}</div><div class="note" style="margin:0">30 天內幫別人做</div></div></div>
-   <div class="note" style="margin:8px 0 0">收到感謝 ${p.thx} 次・${I('flame','in')} ${streakOf(k).n} 天・Lv ${lvlOf(xpOf(k))}</div></div>`};
-  const open=tasks.filter(t=>!own(t).length&&!(t.kind==='once'&&t.done)).length;
-  const dayT=tasks.filter(t=>t.kind==='day');let need=0,got=0;
-  for(let i=0;i<7;i++){const d=addD(d0,-i);for(const t of dayT){const n=t.n||1;need+=n;got+=Math.min(n,logsOf(t,d,d).length)}}
-  const dailyRate=need?Math.round(got/need*100):null;
-  const wkT=tasks.filter(t=>t.kind==='week'),wkOk=wkT.filter(t=>logsOf(t,ws,d0).length>=(t.n||1)).length;
-  let streak=0;if(dayT.length){for(let i=0;i<60;i++){const d=addD(d0,-i);const all=dayT.every(t=>logsOf(t,d,d).length>=(t.n||1));if(all)streak++;else if(i>0)break;}}
-  const late=tasks.filter(t=>stat(t).late).length;
-  const wkDone=log.filter(l=>l.date>=ws).length,lastWs=addD(ws,-7),lastWk=log.filter(l=>l.date>=lastWs&&l.date<ws&&diffD(l.date,lastWs)<=diffD(d0,ws)).length;
-  const covers=log.filter(l=>l.cover&&l.date>=m30).length,thx=kudos.filter(x=>x.kind==='thanks'&&x.at>Date.now()-30*864e5).length;
-  const card=(v,l,sub,cls='')=>`<div class="kpi"><b class="${cls}">${v}</b><span>${l}</span>${sub?`<small>${sub}</small>`:''}</div>`;
-  const doneToday=log.filter(l=>l.date===d0).sort((a,b)=>b.at-a.at),doneOnce=tasks.filter(t=>t.kind==='once'&&t.done&&t.doneAt&&ymd(new Date(t.doneAt))===d0);
-  const recent=[];for(let i=1;i<7;i++){const d=addD(d0,-i),ls=log.filter(l=>l.date===d);if(ls.length)recent.push([d,ls])}
-  const dRow=l=>`<div class="drow"><span class="ic sm2">${E(ico(T(l.taskId)||{title:l.title}))}</span><span class="dn">${esc(l.title)}${l.cover?'<small>（幫忙做的）</small>':''}</span><span class="chip"><span class="dot" style="background:${tint(l.by)}"></span>${esc(nm(l.by))}</span><span class="note" style="margin:0">${new Date(l.at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}</span>${l.photo?`<a class="photo" href="/_blob/${encodeURIComponent(l.photo)}" target="_blank" rel="noopener">照片</a>`:''}</div>`;
-  let h=`<h2>${E('check')} 今天完成了（${doneToday.length}）</h2>${doneToday.length?`<div class="wb">${doneToday.map(dRow).join('')}</div>`:'<p class="empty">今天還沒有完成的家務</p>'}
-  ${recent.length?`<details><summary>最近 7 天完成紀錄</summary>${recent.map(([d,ls])=>`<h3>${pd(d).getMonth()+1}月${pd(d).getDate()}日（星期${WD[pd(d).getDay()]}）・${ls.length} 件</h3><div class="wb">${ls.sort((a,b)=>b.at-a.at).map(dRow).join('')}</div>`).join('')}</details>`:''}
-  <h2>${E('chart')} 績效</h2><p class="note">分工之後，家務做得怎麼樣。</p>${log.length?`<button class="hint" data-a="review" data-id="${ws}">${I('calendar','in')}<span>每週回顧：一起完成了什麼</span><b>›</b></button>`:''}
-  <div class="kgrid">${card(dailyRate===null?'—':dailyRate+'%','每日家務完成率',dailyRate===null?'加入每天的家務就會開始算':'最近 7 天',dailyRate===null?'':dailyRate>=80?'g':dailyRate>=50?'y':'r')}${card(`${wkOk}/${wkT.length}`,'本週次數目標達標',wkT.length?'例如掃地每週 2 次':'還沒有每週目標',wkOk===wkT.length&&wkT.length?'g':'')}${card(streak+' 天','連續全部完成','每日家務都做完',streak>=3?'g':'')}${card(late+' 件','過期沒做',late?'點「今天」處理':'很棒，沒有拖延',late?'r':'g')}${card(wkDone,'本週完成次數',`上週同期 ${lastWk} 次`,wkDone>=lastWk?'g':'y')}${card(covers+' 次','互相幫忙','最近 30 天，另收到 '+thx+' 次感謝')}</div>
-  ${weekBoard(wkT,'本週次數目標')}
-  <h2>${E('users')} 每個人的付出</h2><p class="note">多一點少一點沒關係（工作時間不同），一起分擔就輕一點。${open?`目前還有 <b style="color:var(--bad)">${open} 件沒人認領</b>。`:'目前每件事都有人負責。'}</p>
-  <div class="who2">${ks0.map(box).join('')}</div>
-  <h2>${E('chart')} 最近 30 天，每件家務誰做的</h2><p class="note">${ks0.map(k=>`<span class="dot" style="background:${tint(k)}"></span> ${esc(nm(k))}`).join('　')}</p>`;
-  const m={};for(const l of log.filter(l=>l.date>=m30)){const r=(m[l.title]??={});r[l.by]=(r[l.by]||0)+1}
-  const sum=c=>Object.values(c).reduce((a,b)=>a+b,0);
-  const rows=Object.entries(m).sort((x,y)=>sum(y[1])-sum(x[1]));
-  const mx=Math.max(1,...rows.map(r=>sum(r[1])));
-  h+=rows.length?rows.map(([t,c])=>{const n=sum(c);return `<div class="brow"><span>${E(ico({title:t}))} ${esc(t)}</span><span><span class="bb" style="width:${n/mx*100}%">${ks0.filter(k=>c[k]).map(k=>`<i style="width:${c[k]/n*100}%;background:${tint(k)}"></i>`).join('')}</span><span class="note" style="margin:0">${ks0.filter(k=>c[k]).map(k=>esc(nm(k))+' '+c[k]).join('・')}</span></span></div>`}).join(''):'<p class="empty">還沒有完成紀錄</p>';
-  {const si=stageInfo();h+=`<h2>${I('house','h')} 全家小屋</h2><div class="wb"><div class="who-h" style="margin:0">${esc(STAGE_NAME[si.st])}<small>本週全家完成 ${si.n} 次${si.next!=null?`，再 ${si.next-si.n} 次升級：${esc(STAGE_NAME[si.st+1])}`:''}</small></div></div>`}
-  h+=stickerBook();
-  const ks=kudos.filter(x=>x.kind==='thanks').sort((a,b)=>b.at-a.at).slice(0,10);
-  if(ks.length)h+=`<h2>最近的感謝</h2>${ks.map(x=>`<div class="msg">${face('adult',x.from)}${I('heart','in')} ${esc(x.text)}<small><span>${esc(nm(x.from))} → ${esc(nm(x.to))} · ${new Date(x.at).toLocaleDateString('zh-TW')}</span></small></div>`).join('')}`;
-  return h;
-}
-
 function boardView(){
   const pins=msgs.filter(x=>x.pin&&!x.sys),rest=msgs.filter(x=>!x.pin||x.sys).sort((a,b)=>b.at-a.at).slice(0,80);
   const when=at=>new Date(at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -1287,7 +1199,6 @@ async function undoLog(id){ // 撤銷自己剛記的一次
   const l=log.find(x=>x.id===id);if(!l)return;const t=T(l.taskId);
   try{await db.doc('log/'+id).delete()}catch(e){toast('撤銷失敗，請再試一次');return}
   if(t?.kind==='once'&&t.done)await patch(t.id,{done:false,doneBy:null,doneAt:null});
-  if(xpOf(me)>0)try{await db.doc('xp/'+me).set({id:me,n:xpOf(me)-1})}catch(e){}
   toast(`已撤銷「${l.title}」`);
 }
 
@@ -1303,8 +1214,8 @@ document.addEventListener('click',async e=>{
   if(a==='det'){if($('notifD').open)$('notifD').close();openDet(id);return}
   if(a==='got'){openGot(id);return}
   if(a==='notice'){openNotice();return}
-  if(a==='review'){openReview(id);return}
-  if(a==='rthank'){$('gotD').close();openKudos(id,'謝謝你這週的分擔，家輕了好多！');return}
+  if(a==='review'){rvWeek=id;render();return}
+  if(a==='rthank'){openKudos(id,'謝謝你這週的分擔，家輕了好多！');return}
   if(a==='closeGot'){$('gotD').close();return}
   if(a==='gotDet'){$('gotD').close();openDet(id);return}
   if(a==='goSp'){filt='sp';go('chores');return}
@@ -1368,7 +1279,7 @@ document.addEventListener('change',e=>{
   const c=e.target.closest('[data-a="sub"]');if(!c||!db)return;
   const t=T(c.dataset.id);if(!t)return;const s=t.subs.map(x=>({...x}));s[+c.dataset.i].done=c.checked;patch(t.id,{subs:s});
 });
-function go(k){tab=k;try{history.replaceState(null,'','#'+k)}catch(_){}render();scrollTo({top:0})}
+function go(k){tab=k;rvWeek='';try{history.replaceState(null,'','#'+k)}catch(_){}render();scrollTo({top:0})}
 
 document.addEventListener('submit',async e=>{
   if(e.target.id==='msgF'){e.preventDefault();const v=$('msgIn').value.trim();if(!v)return;if(!me)return pickWho();await post(v);$('msgIn').value=''}
@@ -1707,13 +1618,6 @@ let combo={n:0,at:0},cheerAt=0,actx=null;
 const STAGES=[0,5,12,20,30,45],STAGE_NAME=['小屋','開花了','圍籬','燈串','新的樹','彩虹'];
 const famWeek=()=>log.filter(l=>l.date>=weekStart(today())).length;
 function stageInfo(){const n=famWeek();let st=0;for(let i=0;i<STAGES.length;i++)if(n>=STAGES[i])st=i;const next=STAGES[st+1];return{n,st,next,prev:STAGES[st]}}
-function streakOf(k){
-  const days=new Set(log.filter(l=>l.by===k).map(l=>l.date));let d0=today(),n=0,i=days.has(d0)?0:1,used=new Set();
-  for(;i<62;i++){const d=addD(d0,-i);if(days.has(d)){n++;continue}const w=weekStart(d);if(!used.has(w)&&n>0){used.add(w);continue}break}
-  return{n,rest:!used.has(weekStart(d0))};
-}
-const xpOf=k=>xp.find(x=>x.id===k)?.n||0;
-const lvlOf=n=>Math.floor(Math.sqrt(n/3))+1;
 function chime(fin){if(!soundOn)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;
   (fin?[784,988,1319]:[880,1175]).forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;o.connect(g);g.connect(actx.destination);
     const s=t+i*.09;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.16,s+.015);g.gain.exponentialRampToValueAtTime(.001,s+.35);o.start(s);o.stop(s+.4)})}catch(e){}}
@@ -1727,32 +1631,12 @@ async function celebrate(el,fin){
   chime(fin);if(el)burstAt(el);cheerAt=Date.now();
   const now=Date.now();combo=now-combo.at<120000?{n:combo.n+1,at:now}:{n:1,at:now};
   if(combo.n>=2)bigToast(`連擊 ×${combo.n}`);
-  try{await db.doc('xp/'+me).set({id:me,n:xpOf(me)+1})}catch(e){}
-  const L0=lvlOf(xpOf(me)),L1=lvlOf(xpOf(me)+1);if(L1>L0)setTimeout(()=>bigToast(`升級！Lv ${L1}`),combo.n>=2?1300:0);
   const st0=stageInfo().st;setTimeout(()=>{const st1=stageInfo().st;if(st1>st0)bigToast(`小屋升級：${STAGE_NAME[st1]}`)},900);
-  if(Math.random()<.18)setTimeout(dropSticker,1100);
 }
 function bigToast(t){const el=document.createElement('div');el.className='btoast';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),1500)}
 let ciSent='';
 async function checkin(){if(!me||!db)return;const id=me+'_'+today();if(ciSent===id||checks.some(c=>c.id===id))return;ciSent=id;try{await db.doc('checkin/'+id).set({id,by:me,date:today(),at:Date.now()})}catch(e){}}
 const checkedIn=k=>checks.some(c=>c.id===k+'_'+today());
-/* 貼紙 */
-const STK=[['橘貓','cat','#ee9a3e'],['小魚','fish','#3a86c8'],['貓掌','paw','#e76f51'],['愛心','heart','#ff6b8b'],['星星','star','#f4b942'],['閃亮','sparkle','#7c6bd6'],['小樹','plant','#3fae95'],['蛋糕','cake','#ff9fb5'],['禮物','gift','#e76f51'],['熱茶','cup','#a0673e'],['鈴鐺','bell','#e0a526'],['水滴','drop','#4aa3df'],['小狗','dog','#c48a5c'],['小屋','house','#2a9d8f'],['小芽','sprout','#76c893'],['月亮','moon','#5a4f8f']];
-const stickerSvg=(k,own=true)=>{const s=STK[k];return `<span class="stk ${own?'':'no'}" style="--sc:${s[2]}">${I(s[1])}</span>`};
-async function dropSticker(){
-  const mine=new Set(stickers.filter(x=>x.by===me).map(x=>x.k));const pool=STK.map((_,i)=>i);const fresh=pool.filter(i=>!mine.has(i));
-  const use=fresh.length&&Math.random()<.8?fresh:pool,k=use[Math.floor(Math.random()*use.length)]??0;
-  const id=uid();try{await db.doc('stickers/'+id).set({id,by:me,k,at:Date.now()})}catch(e){return}
-  $('stkBody').innerHTML=`<div class="stkbig">${stickerSvg(k)}</div><h2 style="justify-content:center;margin:8px 0 0">得到貼紙：${esc(STK[k][0])}</h2><p class="note" style="text-align:center">${mine.has(k)?'這張你已經有了，多一張！':'新的收藏！'}到「績效」看收藏冊。</p>`;
-  $('stkD').showModal();chime(true);
-}
-function stickerBook(){
-  const ks=[me,...others()];
-  return `<h2>${I('star','h')} 貼紙收藏</h2><p class="note">做家務時偶爾會掉出貼紙。</p>`+ks.map(k=>{const got=new Map();for(const s of stickers.filter(x=>x.by===k))got.set(s.k,(got.get(s.k)||0)+1);
-    return `<div class="wb"><div class="who-h" style="margin:0 0 8px"><span class="dot" style="background:${tint(k)};width:14px;height:14px"></span>${k===me?'我':esc(nm(k))}<small>${got.size}/${STK.length}</small></div><div class="stkg">${STK.map((s,i)=>`<span title="${esc(s[0])}">${stickerSvg(i,got.has(i))}${got.get(i)>1?`<b>×${got.get(i)}</b>`:''}</span>`).join('')}</div></div>`}).join('');
-}
-$('stkOk').onclick=()=>$('stkD').close();
-
 /* ---------- 身分與設定 ---------- */
 function pickWho(){if(!members)return;$('whoOpts').innerHTML=MK().map(k=>`<button class="whob" data-who="${k}">${face('adult',k)}${esc(nm(k))}</button>`).join('');$('whoD').showModal()}
 $('whoOpts').addEventListener('click',e=>{const k=e.target.closest('[data-who]')?.dataset.who;if(!k)return;$('whoD').close();me=k;try{localStorage.setItem('chores.me',k)}catch(_){}render();checkin()});
@@ -1896,9 +1780,7 @@ setInterval(()=>{if(loaded.m&&loaded.t&&!document.querySelector('dialog[open]'))
   db.collection('tasks').onSnapshot(s=>{tasks=s.docs.map(d=>({...d.data(),id:d.id}));loaded.t=true;ready()},()=>toast('讀取任務失敗'));
   db.collection('log').where('date','>=',cutoff).onSnapshot(s=>{log=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m)render()},()=>{});
   db.collection('msgs').onSnapshot(s=>{msgs=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m&&['board','today'].includes(tab))render()},()=>{});
-  db.collection('xp').onSnapshot(s=>{xp=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m&&tab==='today')render()},()=>{});
   db.collection('checkin').where('date','>=',today()).onSnapshot(s=>{checks=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m&&tab==='today')render()},()=>{});
-  db.collection('stickers').onSnapshot(s=>{stickers=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m&&tab==='stats')render()},()=>{});
   db.collection('avatars').onSnapshot(s=>{avatars=Object.fromEntries(s.docs.map(d=>[d.id,d.data().img]));if($('setup').open){drawAvatar();drawNames()}if(loaded.m)render()},()=>{});
   db.collection('kids').onSnapshot(s=>{kids=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.created||0)-(b.created||0));if(loaded.m)render()},()=>{});
   db.collection('kidlog').where('date','>=',cutoff).onSnapshot(s=>{kidlog=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m&&tab==='kids')render()},()=>{});

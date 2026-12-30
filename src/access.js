@@ -1,7 +1,7 @@
 // 誰能看、誰能改。所有規則都在伺服器執行，瀏覽器送來的「誰做的」一律不採信。
 export const KEYS = ['a', 'b', 'c', 'd', 'e', 'f'];
 export const ROLES = ['admin', 'adult', 'child'];
-export const COLLECTIONS = new Set(['meta', 'prefs', 'tasks', 'log', 'msgs', 'nudges', 'kudos', 'pets', 'petlog', 'kids', 'kidlog', 'xp', 'checkin', 'stickers', 'avatars', 'shop', 'buys', 'elders', 'elderlog', 'meds', 'medlog']);
+export const COLLECTIONS = new Set(['meta', 'prefs', 'tasks', 'log', 'msgs', 'nudges', 'kudos', 'pets', 'petlog', 'kids', 'kidlog', 'xp', 'checkin', 'stickers', 'avatars', 'shop', 'buys', 'elders', 'elderlog', 'meds', 'medlog', 'stars', 'gifts']);
 // 記錄「誰」的欄位
 export const AUTHOR = { log: 'by', petlog: 'by', kidlog: 'by', checkin: 'by', stickers: 'by', buys: 'by', elderlog: 'by', medlog: 'by', msgs: 'from', kudos: 'from', nudges: 'from' };
 
@@ -15,6 +15,7 @@ const PRIVATE = new Set(['kids', 'kidlog', 'elders', 'elderlog']);
 export function visible(who, col, id, d) {
   if (col === 'prefs') return id === who.k;
   if (d.priv && d.priv !== who.k) return false;
+  if (col === 'stars' && who.role === 'child') return d.who === who.k; // 孩子只看得到自己的星星
   return !(who.role === 'child' && (PRIVATE.has(col) || d.adult || ((col === 'meds' || col === 'medlog') && d.kind !== 'pets')));
 }
 
@@ -52,6 +53,34 @@ function shopItem(k, old, d) {
   };
 }
 
+// 小朋友的星星。幾顆、換什麼都以伺服器上的家務和禮物為準；get、list 由 house.js 提供
+export const starSum = (list, kid) => list.reduce((n, s) => n + (s.who === kid && s.state !== 'no' ? s.n : 0), 0);
+export function starEntry(who, id, old, d, get, list) {
+  const k = who.k, child = who.role === 'child', now = Date.now();
+  if (old) { // 只有大人能答應、婉拒、收回
+    if (child || old.kind === 'sum' || !['ok', 'no', ...(old.kind === 'gift' ? ['ask'] : [])].includes(d.state)) deny();
+    return { ...old, state: d.state, okBy: k, okAt: now };
+  }
+  const kid = child ? k : d.who, all = list();
+  if (!child && (typeof kid !== 'string' || !get('kids', kid))) deny();
+  if (d.kind === 'earn') { // 編號和完成紀錄相同，一筆完成只能得一次星星
+    const l = get('log', id), t = l && get('tasks', l.taskId);
+    if (!l || !t || !(t.stars > 0) || l.by !== k || (!child && l.kid !== kid)) deny();
+    if (!(Math.abs(Date.parse(l.date) + 432e5 - now) < 2 * 864e5)) deny(); // 只能是這一兩天做的
+    if (all.filter(s => s.taskId === t.id && s.date === l.date).length >= (t.kind === 'day' ? t.n || 1 : 1)) deny('這件今天已經拿過星星了');
+    return { id, kind: 'earn', who: kid, n: t.stars, title: t.title, taskId: t.id, date: l.date, at: now, by: k, state: 'ok' };
+  }
+  const g = d.kind === 'gift' && typeof d.giftId === 'string' && get('gifts', d.giftId);
+  if (!g) deny();
+  if (starSum(all, kid) < g.cost) deny('星星還不夠');
+  return { id, kind: 'gift', who: kid, n: -g.cost, title: g.title, giftId: d.giftId, date: String(d.date || '').slice(0, 10), at: now, by: k, state: 'ask' };
+}
+function gift(id, old, d) {
+  const title = typeof d.title === 'string' ? d.title.trim().slice(0, 40) : '', cost = Math.round(d.cost);
+  if (!title || !(cost >= 1 && cost <= 999)) deny();
+  return { id, title, cost, type: d.type === 'fun' ? 'fun' : 'gift', created: old?.created || Date.now() };
+}
+
 function childTask(k, old, d) {
   if (!old) {
     if (d.req) deny();
@@ -78,6 +107,9 @@ function task(who, old, d) {
   if (d.doneBy && d.doneBy !== old?.doneBy) d.doneBy = k;
   if (isObj(d.req) && !same(d.req, old?.req)) d.req = { ...d.req, from: k };
   if (d.priv) { d.owners = [k]; d.req = null; }
+  if (who.role === 'child') d.stars = old?.stars; // 幾顆星由大人決定
+  if (d.stars !== undefined && !(Number.isInteger(d.stars) && d.stars >= 0 && d.stars <= 3)) deny();
+  if (d.stars === undefined) delete d.stars;
   return who.role === 'child' ? childTask(k, old, d) : d;
 }
 
@@ -88,7 +120,9 @@ export function checkWrite(who, col, id, old, next) {
   if (col === 'meta') return id === 'members' ? members(who, old, next) : deny();
   if (col === 'prefs' || col === 'xp') return id === k ? next : deny();
   if (col === 'avatars') return id === k && typeof next.img === 'string' && next.img.length <= MAX_AVATAR && AVATAR.test(next.img) ? { img: next.img } : deny();
-  if (child && (PRIVATE.has(col) || col === 'pets' || col === 'meds')) deny();
+  if (child && (PRIVATE.has(col) || col === 'pets' || col === 'meds' || col === 'gifts')) deny();
+  if (col === 'stars') return next; // 已經由 starEntry 整理過
+  if (col === 'gifts') return gift(id, old, next);
   const d = { ...next };
   // 私人與否在建立時決定，之後不能改
   if (old ? (old.priv || null) !== (d.priv || null) : d.priv && d.priv !== k) deny();
@@ -109,6 +143,8 @@ export function checkDelete(who, col, id, old) {
   if (col === 'meta' || col === 'xp' || col === 'prefs') deny();
   if (col === 'avatars') { if (id !== who.k && who.role !== 'admin') deny(); return; }
   if (col === 'shop' || col === 'buys') return; // 點錯可以改回來，不管是誰點的
+  if (col === 'stars' && (old.kind === 'sum' || (who.role === 'child' && !(old.kind === 'gift' && old.state === 'ask')))) deny(); // 孩子只能取消還沒答應的
+  if (col === 'stars') return;
   if (who.role !== 'child') { if (col === 'msgs' && old.from !== who.k && who.role !== 'admin') deny(); return; }
   if (AUTHOR[col] ? old[AUTHOR[col]] === who.k : col === 'tasks' && old.cby === who.k) return;
   deny();
@@ -118,6 +154,7 @@ export function checkDelete(who, col, id, old) {
 export function forget(k, col, id, d) {
   if (d.priv === k || (['prefs', 'avatars'].includes(col) && id === k)) return null;
   if (['xp', 'checkin', 'stickers'].includes(col) && (id === k || d.by === k)) return null;
+  if (col === 'stars' && d.who === k) return null;
   if (col === 'meta') {
     const out = { ...d, push: { ...d.push }, nick: { ...d.nick } };
     delete out[k]; delete out.push[k]; delete out.nick[k];
@@ -125,7 +162,7 @@ export function forget(k, col, id, d) {
   }
   if (col === 'prefs') { const nick = { ...d.nick }; delete nick[k]; return { ...d, nick }; }
   const swap = v => v === k ? 'gone' : v, out = { ...d };
-  for (const f of ['by', 'from', 'to', 'to2', 'for', 'cby', 'doneBy', 'gotBy']) if (f in out) out[f] = swap(out[f]);
+  for (const f of ['by', 'from', 'to', 'to2', 'for', 'cby', 'doneBy', 'gotBy', 'okBy']) if (f in out) out[f] = swap(out[f]);
   if (Array.isArray(out.owners)) out.owners = out.owners.filter(o => o !== k);
   if (out.req && (out.req.from === k || out.req.to === k)) out.req = null;
   if (Array.isArray(out.subs)) out.subs = out.subs.map(s => s.owner === k ? { ...s, owner: '' } : s);

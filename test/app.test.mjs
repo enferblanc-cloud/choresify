@@ -331,6 +331,52 @@ test('回訪比例只算已經過完的週，刪除的家庭也算', async () =>
   assert.equal(r.start.done, 2); assert.equal(r.daily.length, 30); assert.equal(r.daily[0].people, undefined); assert.equal(r.prev, null);
 });
 
+test('小朋友的星星：幾顆由大人決定，換禮物要大人答應', async () => {
+  const d = await dad.ws(), day = new Date().toISOString().slice(0, 10), k = (await kid.ws()).hello.who.k, c = await kid.ws(), S = id => d.docs.get('stars/' + id);
+  assert.equal(await d.send('set', 'tasks/st', { id: 'st', title: '擦桌子', kind: 'day', n: 1, owners: [], stars: 2 }), 'ok');
+  assert.notEqual(await d.send('update', 'tasks/st', { stars: 9 }), 'ok');
+  assert.equal(await d.send('set', 'gifts/g1', { title: '去公園', cost: 2, type: 'fun' }), 'ok');
+  assert.notEqual(await d.send('set', 'gifts/g2', { title: '免費', cost: 0 }), 'ok');
+  assert.notEqual(await c.send('set', 'gifts/g3', { title: '自己加的', cost: 1 }), 'ok');
+  // 孩子不能自己決定星星：沒做就拿、改家務的顆數、自己新增有星星的家務
+  assert.notEqual(await c.send('set', 'stars/x', { kind: 'earn', who: k, n: 99 }), 'ok');
+  assert.notEqual(await c.send('update', 'tasks/st', { stars: 3 }).then(r => d.docs.get('tasks/st').stars === 2 ? 'kept' : 'ok'), 'ok');
+  await c.send('set', 'tasks/mine', { id: 'mine', title: '呼吸', kind: 'day', n: 1, stars: 3 }); await settle();
+  assert.equal(d.docs.get('tasks/mine').stars, undefined);
+  // 做完得星星，顆數以家務為準，同一件同一天只算一次
+  const did = async (ws, id, x = {}) => { assert.equal(await ws.send('set', 'log/' + id, { id, taskId: 'st', title: '擦桌子', date: day, ...x }), 'ok'); return ws.send('set', 'stars/' + id, { kind: 'earn', who: x.kid || k, n: 50 }); };
+  assert.equal(await did(c, 's1'), 'ok'); await settle();
+  assert.equal(S('s1').n, 2); assert.equal(S('s1').who, k);
+  assert.notEqual(await did(c, 's2'), 'ok'); assert.notEqual(await did(c, 's3', { date: '2020-01-01' }), 'ok');
+  // 換禮物：不夠不能換，自己不能答應，還沒答應前可以取消
+  const ask = id => c.send('set', 'stars/' + id, { kind: 'gift', who: 'a', giftId: 'g1', n: 100, state: 'ok' });
+  assert.equal(await ask('r1'), 'ok'); await settle();
+  assert.deepEqual([S('r1').n, S('r1').who, S('r1').state], [-2, k, 'ask']);
+  assert.equal(await ask('r2'), '星星還不夠');
+  assert.notEqual(await c.send('update', 'stars/r1', { state: 'ok' }), 'ok');
+  assert.equal(await c.send('delete', 'stars/r1'), 'ok');
+  assert.notEqual(await c.send('delete', 'stars/s1'), 'ok');
+  assert.equal(await ask('r3'), 'ok');
+  assert.equal(await d.send('update', 'stars/r3', { state: 'no', n: -500, who: 'a' }), 'ok'); await settle();
+  assert.deepEqual([S('r3').n, S('r3').who], [-2, k]);
+  assert.equal(await ask('r4'), 'ok'); assert.equal(await d.send('update', 'stars/r4', { state: 'ok' }), 'ok');
+  assert.notEqual(await c.send('delete', 'stars/r4'), 'ok');
+  // 大人的手機開小朋友模式：記在「照顧」裡的小朋友身上，孩子帳號看不到別人的星星
+  assert.equal(await d.send('set', 'kids/k9', { id: 'k9', name: '小寶' }), 'ok');
+  assert.notEqual(await d.send('set', 'log/bad', { id: 'bad', taskId: 'st', date: day, kid: 'nobody' }), 'ok');
+  assert.notEqual(await c.send('set', 'log/bad2', { id: 'bad2', taskId: 'st', date: day, kid: 'k9' }), 'ok');
+  assert.equal(await d.send('delete', 'log/s1'), 'ok'); await settle(); assert.equal(S('s1'), undefined); // 撤銷完成，星星一起收回
+  assert.equal(await did(d, 's4', { kid: 'k9' }), 'ok'); await settle();
+  assert.equal(S('s4').who, 'k9'); assert.equal(c.docs.has('stars/s4'), false); assert.equal((await kid.ws()).docs.has('stars/s4'), false);
+  // 舊的合成一筆總數，加起來不變
+  const old = Date.now() - 90 * 864e5;
+  assert.ok(!(await dad.post('/api/admin/import', { docs: [['stars', 'o1', { id: 'o1', kind: 'earn', who: 'k9', n: 3, at: old, state: 'ok' }], ['stars', 'o2', { id: 'o2', kind: 'gift', who: 'k9', n: -1, at: old, state: 'ok' }], ['stars', 'o3', { id: 'o3', kind: 'earn', who: 'k9', n: 3, at: old, state: 'no' }]] })).error);
+  await settle(); const d2 = await dad.ws();
+  assert.equal(d2.docs.get('stars/sum_k9').n, 2); assert.equal(d2.docs.has('stars/o1'), false);
+  assert.equal(await d2.send('delete', 'kids/k9'), 'ok'); await settle(); assert.equal(d2.docs.has('stars/sum_k9'), false); assert.equal(d2.docs.has('stars/s4'), false);
+  for (const p of ['tasks/st', 'tasks/mine', 'gifts/g1']) await d2.send('delete', p);
+});
+
 test('登出單一裝置、移除成員會立刻生效', async () => {
   const mum2 = new Browser(); await mum2.google('mum');
   const f = await (await mum2.req('/api/family')).json(); assert.equal(f.sessions.length, 2);

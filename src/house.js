@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { AUTHOR, COLLECTIONS, KEYS, checkDelete, checkWrite, forget, visible } from './access.js';
+import { AUTHOR, COLLECTIONS, KEYS, checkDelete, checkWrite, forget, starEntry, visible } from './access.js';
 import { dayOf, addDays, kindOf } from './usage.js';
 
 const DATED = new Set(['log', 'petlog', 'kidlog', 'checkin', 'buys', 'elderlog', 'medlog']); // 只送最近的紀錄給瀏覽器
@@ -105,6 +105,20 @@ export class House extends DurableObject {
     if (this.sql.exec('SELECT 1 FROM counts WHERE dirty = 1 LIMIT 1').toArray().length) await this.flushLater();
   }
 
+  // 星星要一直累計。太久以前的合成每人一筆總數，資料才不會越來越大
+  stars() { return this.sql.exec("SELECT data FROM docs WHERE col = 'stars'").toArray().map(r => JSON.parse(r.data)); }
+  packStars() {
+    const old = this.stars().filter(s => s.kind !== 'sum' && s.state !== 'ask' && s.at < Date.now() - KEEP_DAYS * 864e5);
+    if (!old.length) return;
+    this.ctx.storage.transactionSync(() => {
+      for (const s of old) {
+        const id = 'sum_' + s.who, sum = this.get('stars', id) || { id, kind: 'sum', who: s.who, n: 0, at: 0, state: 'ok' };
+        if (s.state !== 'no') this.put('stars', id, { ...sum, n: sum.n + s.n });
+        this.sql.exec("DELETE FROM docs WHERE col = 'stars' AND id = ?", s.id);
+      }
+    });
+  }
+
   /* ---------- 匯出與匯入 ---------- */
   exportFor(who) { return this.all().filter(([col, id, d]) => col !== 'avatars' && visible(who, col, id, d)); }
   importFor(who, docs) { // 已經存在的資料不會被覆蓋
@@ -159,6 +173,7 @@ export class House extends DurableObject {
   fetch(req) { // 只有 Worker 能呼叫，x-who 由 Worker 填寫
     const who = JSON.parse(req.headers.get('x-who'));
     this.moveNicknames();
+    this.packStars();
     if (!new URL(req.url).searchParams.has('bg')) this.opened(who); // 背景分頁自動重連不算打開
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server);
@@ -186,11 +201,11 @@ export class House extends DurableObject {
     }
   }
 
-  dropCare(col, id) { // 刪掉一個人、一隻寵物或一項醫療需要時，相關的醫療紀錄一起刪
-    const mine = col === 'meds' ? (c, d) => c === 'medlog' && d.medId === id
-      : ['kids', 'elders', 'pets'].includes(col) ? (c, d) => ((c === 'meds' || c === 'medlog') && d.kind === col && d.who === id) || (c === 'elderlog' && d.elderId === id) : null;
+  dropCare(col, id) { // 刪掉一個人、一隻寵物或一項醫療需要時，相關的醫療紀錄和星星一起刪；撤銷完成紀錄時星星也收回
+    const mine = col === 'log' ? (c, d) => c === 'stars' && d.id === id : col === 'meds' ? (c, d) => c === 'medlog' && d.medId === id
+      : ['kids', 'elders', 'pets'].includes(col) ? (c, d) => ((c === 'meds' || c === 'medlog') && d.kind === col && d.who === id) || (c === 'elderlog' && d.elderId === id) || (col === 'kids' && c === 'stars' && d.who === id) : null;
     if (!mine) return;
-    for (const r of this.sql.exec("SELECT col, id, data FROM docs WHERE col IN ('meds', 'medlog', 'elderlog')").toArray()) {
+    for (const r of this.sql.exec("SELECT col, id, data FROM docs WHERE col IN ('meds', 'medlog', 'elderlog', 'stars')").toArray()) {
       const d = JSON.parse(r.data);
       if (!mine(r.col, d)) continue;
       this.sql.exec('DELETE FROM docs WHERE col = ? AND id = ?', r.col, r.id);
@@ -218,6 +233,11 @@ export class House extends DurableObject {
       if (!o || !visible(who, from, key, o)) throw Error('not found');
       if (col === 'medlog') data = { ...data, kind: o.kind, who: o.who };
     } else if (old && col === 'meds') data = { ...data, kind: old.kind, who: old.who };
+    if (col === 'log') { // 大人的手機開著小朋友模式時，記下是哪位小朋友做的
+      if (old) data = { ...data, kid: old.kid };
+      else if (data.kid !== undefined && (who.role === 'child' || typeof data.kid !== 'string' || !this.get('kids', data.kid))) throw Error('not found');
+    }
+    if (col === 'stars') { data = starEntry(who, id, old, data, (c, i) => this.get(c, i), () => this.stars()); op = 'set'; }
     const next = checkWrite(who, col, id, old, op === 'update' ? { ...old, ...data } : data);
     this.put(col, id, next);
     return { change: { t: 'set', col, id, data: next }, see: next, what: kindOf(col, old, next) };

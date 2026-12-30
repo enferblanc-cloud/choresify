@@ -127,7 +127,7 @@ details summary{cursor:pointer;color:var(--soft);padding:10px 0;min-height:44px}
 .md{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.mdh{display:flex;justify-content:space-between;align-items:center;min-height:40px}.mdh h3{margin:0}.mdh .lk{min-height:40px;text-decoration:none;color:var(--hot);font-weight:bold}
 .mdr{padding:8px 0}.mdn{display:flex;align-items:center;gap:12px;width:100%;background:transparent;padding:0;text-align:start}.mdn .ic{width:44px;height:44px;border-radius:50%}.mdn .ic .svg{width:26px;height:26px}.mdn b{display:block;font-size:17px;line-height:1.3}.mdn small{color:var(--soft);font-size:14px}.mdn small.r{color:var(--bad);font-weight:bold}
 .mds{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0 56px}.mds:empty{display:none}.mdb{display:inline-flex;align-items:center;gap:6px;border-radius:999px;border:2px solid var(--line);background:var(--card);padding:0 16px;font-size:15px}.mdb small{font-size:13px;opacity:.9}.mdb.due{border-color:var(--hot);color:var(--hot);font-weight:bold}.mdb.on{background:var(--ok);border-color:var(--ok);color:var(--on)}
-.bb{margin-top:8px}.bb .mdr+.mdr{border-top:1px solid var(--line)}.bb .mdn b em{font-style:normal;color:var(--hot);margin-inline-start:8px}.bb .mdb{min-height:48px;flex:1;justify-content:center;max-width:180px}.bbl{margin-top:8px}.kmr{display:inline-flex;align-items:center;gap:6px;margin-inline-start:auto;min-height:44px}
+.bb{margin-top:8px}.bbl .hr-d{grid-template-columns:44px minmax(0,1fr)}.bb .mdr+.mdr{border-top:1px solid var(--line)}.bb .mdn b em{font-style:normal;color:var(--hot);margin-inline-start:8px}.bb .mdb{min-height:48px;flex:1;justify-content:center;max-width:180px}.bbl{margin-top:8px}.kmr{display:inline-flex;align-items:center;gap:6px;margin-inline-start:auto;min-height:44px}
 .mdt{margin:12px 0}.mdt h3{margin:0 0 4px}.mdt .mdr{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.mdt .mdn{flex:1 1 150px;width:auto;min-width:0}.mdt .mds{margin:0 0 0 auto;gap:6px;justify-content:flex-end}.mdt .mdb{padding:0 14px;flex:none}.mdt .mdb small{display:none}
 /* 長輩模式：只剩今天要做的事，字和按鈕都放大 */
 .eldm header,.eldm #alerts,.eldm .nav{display:none}.eldm{padding-bottom:32px}.eldm .toast{font-size:20px}
@@ -1837,7 +1837,7 @@ function peopleView(g){
   if(!list.length)return `<div class="empty" style="margin-top:16px">${I(G.ic,'xl')}<b>還沒有${G.one}的資料</b><p class="note">${G.empty}</p><button class="pk" data-a="kidAdd" data-id="${g}">新增${G.one}</button>${isAdmin()?`<p class="note" style="margin:14px 0 0">想照顧的不是${G.one}？長輩、寵物也可以。<button class="lk" data-a="openSet" data-id="">到設定裡改</button></p>`:''}</div>`;
   const sps=tasks.filter(t=>t.special&&!t.done&&t.due&&t.due>=today()&&list.some(c=>t.title.includes(c.name))).sort(sortT);
   let h=g==='kids'?asks().map(s=>`<section class="wb sk-q">${askH(s)}</section>`).join(''):'';
-  for(const c of list){
+  for(const c of g==='kids'?[...list].sort((a,b)=>!!b.baby-!!a.baby):list){ // BB 一天要記很多次，放最上面
     if(g==='kids'&&c.baby){h+=babyCard(c,list.indexOf(c));continue}
     const t=kidDay(c,today(),g),w=kidWarn(c,g);
     h+=`<div class="petc"><div class="peth">${face(G.face,Math.max(0,list.indexOf(c)))}<div style="flex:1"><div class="tt" style="font-size:21px">${esc(c.name)}${c.age?`<small class="note" style="font-weight:normal"> ${esc(c.age)} 歲</small>`:''}</div><div class="note" style="margin:0">${t?`今天記錄了 ${t.n} 次・${esc(t.by.map(nm).join('、'))}`:'今天還沒記錄'}</div></div>${btn('kidLog',g+'/'+c.id,I('plus','in')+'記錄','pk')}</div>

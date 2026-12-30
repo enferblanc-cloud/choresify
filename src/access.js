@@ -37,16 +37,14 @@ function members(who, old, d) {
   return out;
 }
 
-// 購物清單的一項：看得到的人都能加、打勾和刪除；誰加的、誰買到的由伺服器記
+// 購物清單的一項：全家共用一張，誰都能加、打勾和刪除；誰加的、誰買到的由伺服器記
 function shopItem(k, old, d) {
-  const title = typeof d.title === 'string' ? d.title.trim().slice(0, 80) : '', taskId = old ? old.taskId : d.taskId;
-  if (!title || typeof taskId !== 'string') deny();
-  const num = x => Number.isFinite(x) ? x : null, got = d.got === true;
+  const title = typeof d.title === 'string' ? d.title.trim().slice(0, 80) : '', num = x => Number.isFinite(x) ? x : null;
+  if (!title) deny();
+  const got = d.got === true, again = old?.got && !got; // 買過的又放回清單，算這次放的人加的
   return {
-    taskId, title, by: old ? old.by : k, at: old ? old.at : num(d.at), got,
+    title, by: old && !again ? old.by : k, at: num(d.at), got,
     gotBy: got ? (old?.got ? old.gotBy : k) : null, gotAt: got ? num(d.gotAt) : null,
-    trip: got && typeof d.trip === 'string' ? d.trip.slice(0, 200) : '', // 哪一次採買買到的，空白代表還在目前的清單上
-    ...(d.priv ? { priv: d.priv } : {}),
   };
 }
 

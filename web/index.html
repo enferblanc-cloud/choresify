@@ -259,6 +259,8 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .toast button{background:var(--acc);color:var(--onacc);font-weight:bold;flex:none}
 .petc{background:var(--card);border-radius:28px;padding:14px;margin:12px 0;box-shadow:0 6px 20px var(--shade)}
 .peth{display:flex;gap:12px;align-items:center}
+.picb{position:relative;flex:none;padding:0;min-height:0;background:transparent;border-radius:50%}.picb i{position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:var(--card);color:var(--hot);display:grid;place-items:center;box-shadow:0 1px 4px var(--shade)}.picb i .svg{width:16px;height:16px}
+#picNow{display:grid;place-items:center;margin:14px 0}#picNow .face{width:148px;height:148px;margin:0}
 .pwarn{display:flex;gap:10px;background:var(--rose);color:var(--bad);border-radius:16px;padding:10px 12px;margin-top:10px;font-size:15px}
 .pgrid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 .pcell{background:var(--bg);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--soft)}
@@ -607,6 +609,8 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
   <label class="l" for="pText">進度</label><textarea id="pText" rows="3" maxlength="300" placeholder="例如：已約好 1/5 早上 10 點去 Bunnings 退木條"></textarea>
   <div class="dl"><button type="button" id="pCancel2">取消</button><button type="submit" class="pk">更新</button></div>
 </form></dialog>
+<dialog id="picD"><h2 style="margin-top:0" id="picT"></h2><div id="picNow"></div><p class="note" id="picN"></p><p class="shErr" id="picErr" role="alert"></p>
+  <div class="dl"><button type="button" id="picDel" style="margin-right:auto;color:var(--bad)">拿掉照片</button><button type="button" id="picX">取消</button><button type="button" class="pk" id="picUp"></button></div></dialog>
 <input type="file" id="avIn" accept="image/*" hidden>
 <input type="file" id="photoIn" accept="image/*" capture="environment" hidden>
 <div class="toast" id="toast" role="status"></div>
@@ -1048,8 +1052,12 @@ const kidNo=c=>Math.max(0,kids.indexOf(c));
 // 成員：有上傳頭像就用照片，沒有就是一個笑臉圖示。小朋友用同樣的笑臉
 const AVA=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
 const smile=(c,x='')=>`<svg class="face" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="${c}"/>${ell(14.4,17.6,1.9,2.4,NAVY)+ell(25.6,17.6,1.9,2.4,NAVY)+lin('M14 25Q20 30.500 26 25',NAVY,2.2)+x}</svg>`;
-const face=(type,k)=>type==='adult'&&isKid(k)?face('kid',kidI(k)):type==='adult'?AVA.test(avatars[k])?`<img class="face" src="${avatars[k]}" alt="">`:smile(FIG[k]||'#c9cbdc'):type==='kid'?smile(FIGK[+k%4]):type==='elder'?smile(FIGK[(+k+1)%4],lin('M8.500 17.600a5.300 5.300 0 1 0 10.600 0a5.300 5.300 0 1 0-10.600 0M20.900 17.600a5.300 5.300 0 1 0 10.600 0a5.300 5.300 0 1 0-10.600 0M19 17Q20 16 21 17',NAVY,1.5)+pth('M6 9Q20-5 34 9Q20 3 6 9z','#fff',.85))
+const pic=img=>AVA.test(img)?`<img class="face" src="${img}" alt="">`:'';
+const face=(type,k)=>type==='adult'&&isKid(k)?cFace('kids',kids.find(c=>c.id===k.slice(4))):type==='adult'?pic(avatars[k])||smile(FIG[k]||'#c9cbdc'):type==='kid'?smile(FIGK[+k%4]):type==='elder'?smile(FIGK[(+k+1)%4],lin('M8.500 17.600a5.300 5.300 0 1 0 10.600 0a5.300 5.300 0 1 0-10.600 0M20.900 17.600a5.300 5.300 0 1 0 10.600 0a5.300 5.300 0 1 0-10.600 0M19 17Q20 16 21 17',NAVY,1.5)+pth('M6 9Q20-5 34 9Q20 3 6 9z','#fff',.85))
   :`<svg class="face" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="${type==='dog'?'#dcebe2':'#fbe8c8'}"/><g transform="${type==='dog'?'translate(20 21) scale(1.5) translate(-31 -11)':'translate(20 21) scale(1.65) translate(-20 -10.500)'}">${pet(type,k,'body')+pet(type,k,'eyes')}</g></svg>`;
+// 照顧對象：有照片就用照片，沒有就用原本的圖示。卡片上的可以點，直接換照片
+const cFace=(g,c)=>pic(c?.img)||(g==='pets'?petIco(c)==='paw'?`<span class="ic c3">${I('paw')}</span>`:face(...petArt(c)):face(PG[g].face,Math.max(0,PG[g].list().indexOf(c))));
+const picBtn=(g,c)=>isChild()?cFace(g,c):`<button class="picb" data-a="pic" data-id="${g}/${esc(c.id)}" aria-label="${AVA.test(c.img)?'更換':'加上'}${esc(c.name)}的照片">${cFace(g,c)}<i>${I('camera')}</i></button>`;
 window.caches?.keys().then(l=>l.forEach(k=>k.startsWith('art-')&&caches.delete(k))).catch(()=>{}); // 清掉以前存在裝置上的手繪圖
 const artTime=h=>h<6||h>=20?'night':h<11?'morning':h<17?'noon':'dusk';
 const artWidth=()=>{const w=Math.min(760,document.documentElement.clientWidth)-32;return Math.max(200,Math.round(180*w/250/20)*20)};
@@ -1095,7 +1103,7 @@ function sayNow(){
 const notice=()=>msgs.filter(x=>x.pin&&!x.sys).sort((a,b)=>b.at-a.at)[0];
 function petSay(){
   const {type,line}=sayNow(),own1=feat('pets')&&pets.find(p=>p.type===type),x=notice();
-  return `<div class="say ${x?'nt':''}">${face(...(own1?petArt(own1):[type,0]))}<div class="sayb"><div class="sayt">${x?I('pin','in')+'公告欄':type==='cat'?'貓貓語錄':'狗狗語錄'}<small>${x?`${esc(nm(x.from))}・${new Date(x.at).toLocaleDateString('zh-TW',{month:'numeric',day:'numeric'})}`:own1?esc(own1.name):''}</small></div><p>${esc(x?x.text:line)}</p></div><button data-a="notice" data-id="" aria-label="${x?'修改公告':'改成公告'}">${I('edit','in')}</button></div>`;
+  return `<div class="say ${x?'nt':''}">${pic(own1?.img)||face(...(own1?petArt(own1):[type,0]))}<div class="sayb"><div class="sayt">${x?I('pin','in')+'公告欄':type==='cat'?'貓貓語錄':'狗狗語錄'}<small>${x?`${esc(nm(x.from))}・${new Date(x.at).toLocaleDateString('zh-TW',{month:'numeric',day:'numeric'})}`:own1?esc(own1.name):''}</small></div><p>${esc(x?x.text:line)}</p></div><button data-a="notice" data-id="" aria-label="${x?'修改公告':'改成公告'}">${I('edit','in')}</button></div>`;
 }
 function openNotice(){const x=notice();$('ntIn').value=x?x.text:'';$('ntBack').hidden=!x;$('ntD').showModal()}
 const unpin=()=>Promise.all(msgs.filter(x=>x.pin&&!x.sys).map(x=>db.doc('msgs/'+x.id).update({pin:false})));
@@ -1153,7 +1161,7 @@ function statsView(){
 function finCard(ls){
   const all=todayMode==='all',d0=today(),tm=addD(d0,1),thx=kudos.filter(k=>k.kind==='thanks'&&(all||k.to===me)&&ymd(new Date(k.at))===d0).length,fam=log.filter(l=>l.date===d0).length;
   const next=tasks.filter(t=>(all||mineT(t,me))&&onDay(t,tm)).sort((a,b)=>(a.kind==='day')-(b.kind==='day')||(a.time||'99').localeCompare(b.time||'99')),more=next.length-3;
-  const ks=helpers(),crew=(all?MK():ks).map(k=>face('adult',k)).join('')+(feat('pets')?pets.slice(0,3).map(p=>face(...petArt(p))).join(''):'');
+  const ks=helpers(),crew=(all?MK():ks).map(k=>face('adult',k)).join('')+(feat('pets')?pets.slice(0,3).map(p=>pic(p.img)||face(...petArt(p))).join(''):'');
   return `<div class="fin"><div class="crew">${crew}</div><h2>${all?'全家收工！':'今天收工！'}</h2><p class="fin-p">${ks.length>1?`${esc(names(ks))}一起分擔，家輕了一點`:ks[0]!==me?`今天都靠${esc(nm(ks[0]))}，記得說聲謝謝`:all&&others().length?'今天都靠你，辛苦了':'你做完了，家也輕了一點'}</p>${ks.length>1?MOTTO:''}<div class="sum3">${all?`<div><b>${fam}</b>全家完成</div><div><b>${new Set(ls.map(l=>l.by)).size}</b>人出力</div>`:`<div><b>${ls.length}</b>你完成</div><div><b>${fam}</b>全家完成</div>`}<div><b>${thx}</b>${all?'次感謝':'收到感謝'}</div></div>
    ${next.length?`<div class="tmr"><h3>明天${more>0?`（還有另外 ${more} 件）`:''}</h3><div>${next.slice(0,3).map(t=>`<span class="t"><span class="ic">${E(ico(t))}</span>${t.time?esc(t.time)+' ':''}${esc(t.title)}</span>`).join('')}</div></div>`:''}</div>`;
 }
@@ -1491,6 +1499,7 @@ document.addEventListener('click',async e=>{
   else if(a==='bbEdit')openBb(id);
   else if(a==='bbAll'){bbAll=bbAll===id?'':id;render()}
   else if(a==='kidAdd')openKidAdd(id);
+  else if(a==='pic')openPic(id);
   else if(a==='kidManage')openKidManage(id);
   else if(a==='medAdd')openMed(null,...id.split('/'));
   else if(a==='goCare'){const m=meds.find(m=>m.id===id);if(m)go(m.kind)}
@@ -1737,7 +1746,7 @@ function petsView(){
   let h='';
   for(const p of pets){
     const t=petDay(p,today()),w=petWarn(p);
-    h+=`<div class="petc"><div class="peth">${petIco(p)==='paw'?`<span class="ic c3">${I('paw')}</span>`:face(...petArt(p))}<div style="flex:1"><div class="tt" style="font-size:21px">${esc(p.name)}</div><div class="note" style="margin:0">${t?`今天記錄了 ${t.n} 次・${esc(t.by.map(nm).join('、'))}`:'今天還沒記錄'}</div></div>${btn('petLog',p.id,I('plus','in')+'記錄','pk')}</div>
+    h+=`<div class="petc"><div class="peth">${picBtn('pets',p)}<div style="flex:1"><div class="tt" style="font-size:21px">${esc(p.name)}</div><div class="note" style="margin:0">${t?`今天記錄了 ${t.n} 次・${esc(t.by.map(nm).join('、'))}`:'今天還沒記錄'}</div></div>${btn('petLog',p.id,I('plus','in')+'記錄','pk')}</div>
     ${w.length?`<div class="pwarn">${I('warn','in')}<div>${w.map(esc).join('<br>')}<div class="note" style="margin:4px 0 0">狀況持續或很嚴重，請聯絡獸醫。</div></div></div>`:''}
     <div class="pgrid2">
       <div class="pcell">${I('drop','in')}<span>大便</span>${sv('poop',t?.poop,t?.poopN)}</div>
@@ -1838,9 +1847,9 @@ function peopleView(g){
   const sps=tasks.filter(t=>t.special&&!t.done&&t.due&&t.due>=today()&&list.some(c=>t.title.includes(c.name))).sort(sortT);
   let h=g==='kids'?asks().map(s=>`<section class="wb sk-q">${askH(s)}</section>`).join(''):'';
   for(const c of g==='kids'?[...list].sort((a,b)=>!!b.baby-!!a.baby):list){ // BB 一天要記很多次，放最上面
-    if(g==='kids'&&c.baby){h+=babyCard(c,list.indexOf(c));continue}
+    if(g==='kids'&&c.baby){h+=babyCard(c);continue}
     const t=kidDay(c,today(),g),w=kidWarn(c,g);
-    h+=`<div class="petc"><div class="peth">${face(G.face,Math.max(0,list.indexOf(c)))}<div style="flex:1"><div class="tt" style="font-size:21px">${esc(c.name)}${c.age?`<small class="note" style="font-weight:normal"> ${esc(c.age)} 歲</small>`:''}</div><div class="note" style="margin:0">${t?`今天記錄了 ${t.n} 次・${esc(t.by.map(nm).join('、'))}`:'今天還沒記錄'}</div></div>${btn('kidLog',g+'/'+c.id,I('plus','in')+'記錄','pk')}</div>
+    h+=`<div class="petc"><div class="peth">${picBtn(g,c)}<div style="flex:1"><div class="tt" style="font-size:21px">${esc(c.name)}${c.age?`<small class="note" style="font-weight:normal"> ${esc(c.age)} 歲</small>`:''}</div><div class="note" style="margin:0">${t?`今天記錄了 ${t.n} 次・${esc(t.by.map(nm).join('、'))}`:'今天還沒記錄'}</div></div>${btn('kidLog',g+'/'+c.id,I('plus','in')+'記錄','pk')}</div>
     ${w.length?`<div class="pwarn">${I('warn','in')}<div>${w.map(esc).join('<br>')}<div class="note" style="margin:4px 0 0">不舒服持續或很嚴重，請看醫生。</div></div></div>`:''}
     <div class="pgrid2">
       <div class="pcell">${I('heart','in')}<span>心情</span>${kv('mood',t?.mood)}</div>
@@ -1914,7 +1923,7 @@ const bbAgo=t=>{const d=Date.now()-t;return d<6e4?'剛剛':d<864e5?span(d)+'前'
 const bbOf=(id,type)=>babylog.filter(l=>l.kidId===id&&(!type||l.type===type)).sort((a,b)=>b.at-a.at);
 const bbWhat=l=>l.type==='sleep'?(l.end?`睡了 ${span(l.end-l.at)}`:'還在睡'):(BB[l.type]?.[2][l.kind]||'')+(l.ml?` ${+l.ml} 毫升`:'');
 const bbWhen=t=>(ymd(new Date(t))===today()?'':md1(ymd(new Date(t)))+' ')+hm(t);
-function babyCard(c,i){
+function babyCard(c){
   const id=esc(c.id),row=(ic,name,when,sub,edit,bs)=>{const t=`<span class="ic">${I(ic)}</span><span><b>${name}${when?`<em>${when}</em>`:''}</b><small>${sub}</small></span>`;
     return `<div class="mdr">${edit?`<button class="mdn" ${edit}>${t}</button>`:`<div class="mdn">${t}</div>`}<div class="mds">${bs}</div></div>`};
   const b=(a,x,txt,on)=>`<button class="mdb ${on?'due':''}" data-a="${a}" data-id="${x}">${txt}</button>`,ed=l=>l&&`data-a="bbEdit" data-id="${esc(l.id)}"`;
@@ -1923,7 +1932,7 @@ function babyCard(c,i){
   const sl=bbOf(c.id,'sleep'),z=sl.find(l=>!l.end),s=z||sl[0];
   const sp=kidlog.filter(l=>l.kidId===c.id&&recText(l)).sort((x,y)=>y.at-x.at)[0];
   const ls=bbOf(c.id).filter(l=>l.date>=addD(today(),-2)),open=bbAll===c.id;
-  return `<div class="petc"><div class="peth">${face('kid',Math.max(0,i))}<div style="flex:1"><div class="tt" style="font-size:21px">${esc(c.name)}</div><div class="note" style="margin:0">點一下就記好，家人都看得到</div></div></div>
+  return `<div class="petc"><div class="peth">${picBtn('kids',c)}<div style="flex:1"><div class="tt" style="font-size:21px">${esc(c.name)}</div><div class="note" style="margin:0">點一下就記好，家人都看得到</div></div></div>
     <div class="bb">${quick('milk')}${quick('nappy')}
     ${row('moon','睡覺',z?`睡了 ${span(Date.now()-z.at)}`:s&&`${bbAgo(s.end)}醒來`,z?`${esc(nm(z.by))} ${bbWhen(z.at)} 記錄睡著`:s?`${bbWhat(s)}・${esc(nm(s.endBy||s.by))} ${bbWhen(s.end)}`:'還沒有紀錄',ed(s),z?b('bbWake',id,'醒來了',true):b('bbAdd',id+'/sleep/','睡著了'))}
     ${row('note','特別情況',sp&&(sp.nt?md1(sp.date):bbAgo(sp.at)),sp?`${esc(recText(sp))}・${esc(nm(sp.by))}`:'例如發燒、出疹、吐奶','',b('rec','kids/'+id,'寫下來'))}</div>
@@ -2045,7 +2054,7 @@ function healthView(){
   const ls=G.logs().filter(l=>l[G.key]===id&&l.date>=d0&&l.date<=d1&&recText(l)).sort((a,b)=>a.at-b.at),days=[...new Set(ls.map(l=>l.date))].sort().reverse();
   const md=feat('meds')?meds.filter(m=>m.kind===g&&m.who===id&&m.freq!=='once'):[];
   return `<div class="np" style="margin-top:12px"><button class="sm" data-a="hrBack" data-id="">‹ 回${G.one}</button></div>
-  <div class="hr-h">${face(G.face,Math.max(0,G.list().indexOf(c)))}<div><h2>${esc(c.name)}的健康紀錄</h2><p>${c.age?esc(c.age)+' 歲・':''}${pd(d0).getFullYear()}/${md1(d0)} 到 ${pd(d1).getFullYear()===pd(d0).getFullYear()?'':pd(d1).getFullYear()+'/'}${md1(d1)}</p></div></div>
+  <div class="hr-h">${cFace(g,c)}<div><h2>${esc(c.name)}的健康紀錄</h2><p>${c.age?esc(c.age)+' 歲・':''}${pd(d0).getFullYear()}/${md1(d0)} 到 ${pd(d1).getFullYear()===pd(d0).getFullYear()?'':pd(d1).getFullYear()+'/'}${md1(d1)}</p></div></div>
   <button class="hr-in np" data-a="rec" data-id="${g}/${esc(id)}">${I('edit','in')}<span>想記什麼就打什麼：血糖、血壓、藥、哪裡不舒服、想問醫生的事</span></button>
   <section class="hr-c"><div class="mdh"><h3>基本資料</h3><button class="lk np" data-a="recInfo" data-id="${g}/${esc(id)}">${c.info?'修改':'＋ 填寫'}</button></div>${c.info?`<p class="hr-t">${esc(c.info)}</p>`:'<p class="note" style="margin:0">長期病、過敏、平常吃的藥，寫一次就好。</p>'}${md.length?`<p class="hr-t">在記的藥和打針：${md.map(m=>esc(m.name+'（'+[medFreq(m)+(m.freq==='day'?(m.slots||[]).join('、'):''),m.note].filter(Boolean).join('，')+'）')).join('、')}</p>`:''}</section>
   <section class="hr-c"><div class="mdh"><h3>每天的紀錄</h3><select class="np" id="hrSel" aria-label="看多久">${[[14,'最近 2 週'],[30,'最近 1 個月'],[90,'最近 3 個月']].map(([n,t])=>`<option value="${n}" ${n===hrDays?'selected':''}>${t}</option>`).join('')}</select></div>
@@ -2082,7 +2091,7 @@ function elderMode(){
   const by=(a,b)=>a.i-b.i;now.sort(by);late.sort(by);later.sort(by);done.sort((a,b)=>b.g.at-a.g.at);
   const act=m=>MT[m.type]?.[2]||'做了',a=x=>`data-a="medDo" data-id="${esc(x.m.id)}" data-s="${x.s}"`,nx=later[0];
   const rs=elderlog.filter(l=>l.elderId===eld&&l.date===d0&&l.rec).sort((a,b)=>b.at-a.at);
-  return `<div class="em"><div class="em-h">${face('elder',Math.max(0,elders.findIndex(x=>x.id===eld)))}<div><h2>${h<5?'夜深了':h<11?'早安':h<14?'午安':h<18?'午後好':'晚安'}，${esc(c.name)}</h2><p>${mdOf(d0)} 星期${WD[dt.getDay()]}</p></div></div>
+  return `<div class="em"><div class="em-h">${cFace('elders',c)}<div><h2>${h<5?'夜深了':h<11?'早安':h<14?'午安':h<18?'午後好':'晚安'}，${esc(c.name)}</h2><p>${mdOf(d0)} 星期${WD[dt.getDay()]}</p></div></div>
   ${now.length?`<h3>現在要做</h3>`+now.map(x=>`<section class="em-c"><div class="em-t"><span class="ic">${I(MT[x.m.type]?.[1]||'medic')}</span><div><b>${esc(x.m.name)}</b><small>${[x.s,x.m.note].filter(Boolean).map(esc).join('・')}</small></div></div><button class="go pg" ${a(x)}>${I('check')}${act(x.m)}</button></section>`).join('')
    :`<section class="em-c em-ok">${I('check')}<b>${done.length?'現在的都做好了':'現在沒有要做的事'}</b>${nx?`下一次：${nx.n?mdOf(nx.n):nx.s} ${esc(nx.m.name)}`:''}</section>`}
   ${late.length?`<section class="em-c em-q" style="margin-top:22px"><p><b>這些還沒記到</b></p><p>做過了就點一下。還沒做的話，先問家人，不要自己補。</p>${late.map(x=>`<button class="go" ${a(x)}>${x.s}的${esc(x.m.name)}，${act(x.m)}</button>`).join('')}</section>`:''}
@@ -2223,12 +2232,24 @@ $('sNames').addEventListener('click',e=>{const i=e.target.closest('[data-nd]')?.
 $('sAdd').onclick=()=>{const k=KEYS.find(k=>!sNames.some(x=>x.k===k));if(!k)return;sNames.push({k,name:''});drawNames();$('sNames').querySelector(`[data-ni="${sNames.length-1}"]`).focus()};
 /* 頭像：在手機上先裁成小的正方形再存 */
 function drawAvatar(){$('avBox').hidden=!me;if(!me)return;const has=!!avatars[me];$('avNow').innerHTML=face('adult',me);$('avPick').textContent=has?'換一張':'上傳照片';$('avDel').hidden=!has}
-$('avPick').onclick=()=>{$('avIn').value='';$('avIn').click()};
-$('avIn').onchange=async()=>{const f=$('avIn').files[0];if(!f||!me)return;
+let picFor=null; // 正在換誰的照片：null 是自己的頭像，不然是照顧對象
+$('avPick').onclick=()=>{picFor=null;$('avIn').value='';$('avIn').click()};
+$('avIn').onchange=async()=>{const f=$('avIn').files[0],p=picFor;if(!f||!me)return;
   let img;try{const b=await createImageBitmap(f),n=Math.min(b.width,b.height),c=document.createElement('canvas'),g=c.getContext('2d');c.width=c.height=192;g.fillStyle='#fff';g.fillRect(0,0,192,192);g.imageSmoothingQuality='high';
-    g.drawImage(b,(b.width-n)/2,(b.height-n)/2,n,n,0,0,192,192);img=c.toDataURL('image/jpeg',.85)}catch(e){toast('這張圖片打不開，請換一張');return}
+    g.drawImage(b,(b.width-n)/2,(b.height-n)/2,n,n,0,0,192,192);img=c.toDataURL('image/jpeg',.85)}catch(e){if(p)$('picErr').textContent='這張圖片打不開，請換一張。';else toast('這張圖片打不開，請換一張');return}
+  if(p){savePic(p,img);return}
   try{await db.doc('avatars/'+me).set({img});toast('頭像換好了')}catch(e){toast('儲存失敗，請再試一次')}};
 $('avDel').onclick=async()=>{try{await db.doc('avatars/'+me).delete();toast('頭像已拿掉')}catch(e){toast('沒有成功，請再試一次')}};
+/* 照顧對象的照片：和頭像一樣裁成小圖，存在那個人或寵物的資料裡，刪除時一起刪 */
+const picOf=p=>(p.g==='pets'?pets:PG[p.g].list()).find(x=>x.id===p.id);
+function openPic(id){const [g,w]=id.split('/'),c=picOf({g,id:w});if(!c)return;picFor={g,id:w};const has=AVA.test(c.img);
+  $('picT').textContent=c.name+'的照片';$('picNow').innerHTML=cFace(g,c);$('picN').textContent=g==='pets'?'全家都看得到。':'只有家裡的大人看得到，用孩子帳號登入的人看不到。';
+  $('picErr').textContent='';$('picDel').hidden=!has;$('picUp').textContent=has?'換一張':'選照片';$('picD').showModal()}
+async function savePic(p,img){const c=picOf(p);try{await db.doc(p.g+'/'+p.id).update({img})}catch(_){$('picErr').textContent='沒有存到，請再試一次。';return}
+  $('picD').close();toast(img?`${c?.name||''}的照片換好了`:'照片已拿掉')}
+$('picUp').onclick=()=>{$('avIn').value='';$('avIn').click()};
+$('picDel').onclick=()=>savePic(picFor,null);
+$('picX').onclick=()=>$('picD').close();
 let homeWas='';
 const homeNew=()=>$('sHome').value.replace(/\s+/g,' ').trim(); // 沒有動過就不送出，免得蓋掉別人剛改的
 const homeOk=()=>{const bad=!$('homeBox').hidden&&isAdmin()&&homeWas&&!homeNew();$('homeErr').textContent=bad?'請填家庭名稱。':'';if(bad)$('sHome').focus();return !bad};

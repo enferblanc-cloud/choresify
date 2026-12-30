@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { AUTHOR, COLLECTIONS, KEYS, checkDelete, checkWrite, forget, starEntry, visible } from './access.js';
+import { AUTHOR, CARED, COLLECTIONS, KEYS, checkDelete, checkWrite, forget, noPhoto, starEntry, visible } from './access.js';
 import { dayOf, addDays, kindOf } from './usage.js';
 
 const DATED = new Set(['log', 'petlog', 'kidlog', 'checkin', 'buys', 'elderlog', 'medlog', 'babylog']); // 只送最近的紀錄給瀏覽器
@@ -144,7 +144,7 @@ export class House extends DurableObject {
   }
 
   /* ---------- 匯出與匯入 ---------- */
-  exportFor(who) { return this.all().filter(([col, id, d]) => col !== 'avatars' && visible(who, col, id, d)); }
+  exportFor(who) { return this.all().filter(([col, id, d]) => col !== 'avatars' && visible(who, col, id, d)).map(([col, id, d]) => [col, id, noPhoto(col, d)]); }
   importFor(who, docs) { // 已經存在的資料不會被覆蓋
     let added = 0, skipped = 0;
     this.ctx.storage.transactionSync(() => {
@@ -161,7 +161,7 @@ export class House extends DurableObject {
           if (d.nick && !old.nick) next.nick = d.nick;
           this.put(col, id, next); added++;
         } else if (old) skipped++;
-        else { this.put(col, id, d); added++; }
+        else { this.put(col, id, noPhoto(col, d)); added++; }
       }
       // 舊備份可能沒寫有沒有開寵物；有寵物資料就打開，免得匯入後看不到
       const m = this.get('meta', 'members'), has = col => docs.some(x => Array.isArray(x) && x[0] === col), said = docs.find(x => Array.isArray(x) && x[0] === 'meta')?.[2]?.features;
@@ -227,7 +227,7 @@ export class House extends DurableObject {
 
   dropCare(col, id) { // 刪掉一個人、一隻寵物或一項醫療需要時，相關的醫療紀錄和星星一起刪；撤銷完成紀錄時星星也收回
     const mine = col === 'log' ? (c, d) => c === 'stars' && d.id === id : col === 'meds' ? (c, d) => c === 'medlog' && d.medId === id
-      : ['kids', 'elders', 'pets'].includes(col) ? (c, d) => ((c === 'meds' || c === 'medlog') && d.kind === col && d.who === id) || (c === 'elderlog' && d.elderId === id) || (col === 'kids' && ((c === 'stars' && d.who === id) || (c === 'babylog' && d.kidId === id))) : null;
+      : CARED.has(col) ? (c, d) => ((c === 'meds' || c === 'medlog') && d.kind === col && d.who === id) || (c === 'elderlog' && d.elderId === id) || (col === 'kids' && ((c === 'stars' && d.who === id) || (c === 'babylog' && d.kidId === id))) : null;
     if (!mine) return;
     for (const r of this.sql.exec("SELECT col, id, data FROM docs WHERE col IN ('meds', 'medlog', 'elderlog', 'stars', 'babylog')").toArray()) {
       const d = JSON.parse(r.data);
@@ -252,7 +252,7 @@ export class House extends DurableObject {
     if (op !== 'set' && op !== 'update') throw Error('bad op');
     if (!old && (col === 'meds' || col === 'medlog')) { // 照顧對象由伺服器對照，孩子能不能看才不會弄錯
       const [from, key] = col === 'meds' ? [data.kind, data.who] : ['meds', data.medId];
-      if (!(col === 'medlog' || ['kids', 'elders', 'pets'].includes(from)) || typeof key !== 'string') throw Error('not found');
+      if (!(col === 'medlog' || CARED.has(from)) || typeof key !== 'string') throw Error('not found');
       const o = this.get(from, key);
       if (!o || !visible(who, from, key, o)) throw Error('not found');
       if (col === 'medlog') data = { ...data, kind: o.kind, who: o.who };

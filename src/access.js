@@ -28,6 +28,10 @@ const signed = (list, old, k) => {
 
 // 頭像：縮小過的圖片直接存在資料裡，只能換自己的
 const AVATAR = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/, MAX_AVATAR = 60_000;
+const isAvatar = x => typeof x === 'string' && x.length <= MAX_AVATAR && AVATAR.test(x);
+// 照顧對象的照片存在他們自己的資料裡（img），所以誰看得到、什麼時候刪除都跟著資料走。備份不含照片
+export const CARED = new Set(['kids', 'elders', 'pets']);
+export const noPhoto = (col, d) => { if (!CARED.has(col) || !('img' in d)) return d; const { img, ...rest } = d; return rest; };
 
 function members(who, old, d) {
   if (!old) deny();
@@ -130,11 +134,12 @@ export function checkWrite(who, col, id, old, next) {
   if (old && !visible(who, col, id, old)) deny('not found');
   if (col === 'meta') return id === 'members' ? members(who, old, next) : deny();
   if (col === 'prefs' || col === 'xp') return id === k ? next : deny();
-  if (col === 'avatars') return id === k && typeof next.img === 'string' && next.img.length <= MAX_AVATAR && AVATAR.test(next.img) ? { img: next.img } : deny();
+  if (col === 'avatars') return id === k && isAvatar(next.img) ? { img: next.img } : deny();
   if (child && (PRIVATE.has(col) || col === 'pets' || col === 'meds' || col === 'gifts')) deny();
   if (col === 'stars') return next; // 已經由 starEntry 整理過
   if (col === 'gifts') return gift(id, old, next);
   const d = { ...next };
+  if (CARED.has(col)) { if (d.img == null) delete d.img; else if (!isAvatar(d.img)) deny(); }
   // 私人與否在建立時決定，之後不能改
   if (old ? (old.priv || null) !== (d.priv || null) : d.priv && d.priv !== k) deny();
   if (col === 'shop') return shopItem(k, old, d);

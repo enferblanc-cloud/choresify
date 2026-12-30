@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { AUTHOR, COLLECTIONS, KEYS, checkDelete, checkWrite, forget, starEntry, visible } from './access.js';
 import { dayOf, addDays, kindOf } from './usage.js';
 
-const DATED = new Set(['log', 'petlog', 'kidlog', 'checkin', 'buys', 'elderlog', 'medlog']); // 只送最近的紀錄給瀏覽器
+const DATED = new Set(['log', 'petlog', 'kidlog', 'checkin', 'buys', 'elderlog', 'medlog', 'babylog']); // 只送最近的紀錄給瀏覽器
 const KEEP_DAYS = 70, KEEP_LONG = 400, LONG = new Set(['buys', 'medlog', 'elderlog', 'kidlog']); // 購買、醫療和身體狀況留久一點，才查得到上次，也看得到三個月的健康紀錄
 const FLUSH = 10 * 60e3;
 const MAX_DOC = 100_000;
@@ -227,9 +227,9 @@ export class House extends DurableObject {
 
   dropCare(col, id) { // 刪掉一個人、一隻寵物或一項醫療需要時，相關的醫療紀錄和星星一起刪；撤銷完成紀錄時星星也收回
     const mine = col === 'log' ? (c, d) => c === 'stars' && d.id === id : col === 'meds' ? (c, d) => c === 'medlog' && d.medId === id
-      : ['kids', 'elders', 'pets'].includes(col) ? (c, d) => ((c === 'meds' || c === 'medlog') && d.kind === col && d.who === id) || (c === 'elderlog' && d.elderId === id) || (col === 'kids' && c === 'stars' && d.who === id) : null;
+      : ['kids', 'elders', 'pets'].includes(col) ? (c, d) => ((c === 'meds' || c === 'medlog') && d.kind === col && d.who === id) || (c === 'elderlog' && d.elderId === id) || (col === 'kids' && ((c === 'stars' && d.who === id) || (c === 'babylog' && d.kidId === id))) : null;
     if (!mine) return;
-    for (const r of this.sql.exec("SELECT col, id, data FROM docs WHERE col IN ('meds', 'medlog', 'elderlog', 'stars')").toArray()) {
+    for (const r of this.sql.exec("SELECT col, id, data FROM docs WHERE col IN ('meds', 'medlog', 'elderlog', 'stars', 'babylog')").toArray()) {
       const d = JSON.parse(r.data);
       if (!mine(r.col, d)) continue;
       this.sql.exec('DELETE FROM docs WHERE col = ? AND id = ?', r.col, r.id);
@@ -257,6 +257,7 @@ export class House extends DurableObject {
       if (!o || !visible(who, from, key, o)) throw Error('not found');
       if (col === 'medlog') data = { ...data, kind: o.kind, who: o.who };
     } else if (old && col === 'meds') data = { ...data, kind: old.kind, who: old.who };
+    if (col === 'babylog' && !old && (typeof data.kidId !== 'string' || !this.get('kids', data.kidId))) throw Error('not found');
     if (col === 'log') { // 大人的手機開著小朋友模式時，記下是哪位小朋友做的
       if (old) data = { ...data, kid: old.kid };
       else if (data.kid !== undefined && (who.role === 'child' || typeof data.kid !== 'string' || !this.get('kids', data.kid))) throw Error('not found');

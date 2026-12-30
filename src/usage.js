@@ -21,7 +21,7 @@ export function kindOf(col, old, d) {
   if (col === 'msgs') return d.sys ? null : 'msg';
   if (col === 'stars') return d.kind === 'gift' ? 'gift' : null;
   if (col === 'kudos') return { thanks: 'thanks', assigned: 'assign' }[d.kind] || null;
-  return { log: 'done', nudges: 'nudge', petlog: 'pet', kidlog: 'kid', elderlog: 'elder' }[col] || null;
+  return { log: 'done', nudges: 'nudge', petlog: 'pet', kidlog: 'kid', babylog: 'kid', elderlog: 'elder' }[col] || null;
 }
 
 // skip：不列入計算的家庭（管理者自己的）

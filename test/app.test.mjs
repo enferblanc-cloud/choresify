@@ -254,6 +254,28 @@ test('購物清單：全家一起加，記得誰加的、誰買的', async () =>
   await settle(); assert.ok(!d.docs.has('shop/i1'));
 });
 
+test('照顧：長輩和醫療紀錄孩子看不到，寵物的可以；同一時段不會重複記', async () => {
+  const d = await dad.ws(), m = await mum.ws(), k = await kid.ws();
+  await d.send('set', 'elders/e1', { name: '外婆' }); await d.send('set', 'pets/pp', { name: '豆豆' });
+  assert.equal(await d.send('set', 'meds/m1', { kind: 'elders', who: 'e1', name: '血壓藥' }), 'ok');
+  assert.equal(await d.send('set', 'meds/m2', { kind: 'pets', who: 'pp', name: '疫苗' }), 'ok');
+  assert.notEqual(await d.send('set', 'meds/m3', { kind: 'pets', who: 'e1', name: 'x' }), 'ok');
+  assert.notEqual(await d.send('set', 'meds/m3', { kind: 'tasks', who: 't1', name: 'x' }), 'ok');
+  assert.equal(await d.send('update', 'meds/m1', { kind: 'pets', note: '飯後' }), 'ok');
+  assert.equal(await m.send('set', 'medlog/m1_x', { medId: 'm1', kind: 'pets', by: 'a', date: '2099-01-01', at: 1 }), 'ok');
+  assert.notEqual(await d.send('set', 'medlog/m1_x', { medId: 'm1', by: 'a', date: '2099-01-01', at: 2 }), 'ok');
+  await settle();
+  assert.equal(d.docs.get('meds/m1').kind, 'elders'); assert.equal(d.docs.get('medlog/m1_x').by, 'b'); assert.equal(d.docs.get('medlog/m1_x').kind, 'elders');
+  const k2 = await kid.ws();
+  for (const w of [k, k2]) { for (const id of ['elders/e1', 'meds/m1', 'medlog/m1_x']) assert.ok(!w.docs.has(id)); assert.ok(w.docs.has('meds/m2')); }
+  assert.notEqual(await k.send('set', 'medlog/m1_y', { medId: 'm1', date: '2099-01-01' }), 'ok');
+  assert.notEqual(await k.send('set', 'meds/m4', { kind: 'pets', who: 'pp', name: 'x' }), 'ok');
+  assert.equal(await k.send('set', 'medlog/m2_x', { medId: 'm2', date: '2099-01-01' }), 'ok');
+  assert.equal(await d.send('delete', 'elders/e1'), 'ok'); // 人刪掉，醫療紀錄一起刪
+  await settle(); assert.ok(!m.docs.has('meds/m1') && !m.docs.has('medlog/m1_x')); assert.ok(m.docs.has('medlog/m2_x'));
+  await d.send('delete', 'meds/m2'); await settle(); assert.ok(!m.docs.has('medlog/m2_x'));
+});
+
 test('匯出再匯入不會覆蓋已有資料', async () => {
   const { docs } = await (await dad.req('/api/admin/export')).json();
   assert.equal((await dad.post('/api/admin/import', { docs })).added, 1); // 只有成員名單會重新合併

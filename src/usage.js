@@ -4,7 +4,7 @@ export const RANGES = [7, 30, 90];
 export const TABLE = `CREATE TABLE IF NOT EXISTS usage (day TEXT NOT NULL, house TEXT NOT NULL, k TEXT NOT NULL, what TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, house, k, what)) WITHOUT ROWID;`;
 
 // 使用者做的動作；有任何一項就算那天有使用
-export const FEATURES = { done: '完成家務', task: '新增家務', event: '行事曆特別安排', assign: '分派給家人', msg: '留言', thanks: '道謝', nudge: '提醒', photo: '上傳照片', pet: '寵物紀錄', kid: '孩子紀錄' };
+export const FEATURES = { done: '完成家務', task: '新增家務', event: '行事曆特別安排', assign: '分派給家人', msg: '留言', thanks: '道謝', nudge: '提醒', photo: '上傳照片', pet: '寵物紀錄', kid: '孩子紀錄', elder: '長輩紀錄' };
 const ACTIVE = `what IN ('open', ${Object.keys(FEATURES).map(x => `'${x}'`).join(', ')})`;
 
 // 名單放在 Cloudflare 的 ADMIN_EMAILS（可用逗號分開多個）；沒設定就沒有人能看
@@ -20,7 +20,7 @@ export function kindOf(col, old, d) {
   if (col === 'tasks') return d.special ? 'event' : 'task';
   if (col === 'msgs') return d.sys ? null : 'msg';
   if (col === 'kudos') return { thanks: 'thanks', assigned: 'assign' }[d.kind] || null;
-  return { log: 'done', nudges: 'nudge', petlog: 'pet', kidlog: 'kid' }[col] || null;
+  return { log: 'done', nudges: 'nudge', petlog: 'pet', kidlog: 'kid', elderlog: 'elder' }[col] || null;
 }
 
 // skip：不列入計算的家庭（管理者自己的）

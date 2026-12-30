@@ -123,6 +123,9 @@ details summary{cursor:pointer;color:var(--soft);padding:10px 0;min-height:44px}
 .cal button.out{opacity:.35}.cal button.td{background:var(--acc);color:var(--onacc)}.cal button.sel{outline:3px solid var(--ink)}
 .cal .dd{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}.cal .dd i{width:7px;height:7px;border-radius:50%}
 .cal small{font-size:11px;color:var(--ok)}.cal button.td small{color:var(--onacc)}
+.md{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.mdh{display:flex;justify-content:space-between;align-items:center;min-height:40px}.mdh h3{margin:0}.mdh .lk{min-height:40px;text-decoration:none;color:var(--hot);font-weight:bold}
+.mdr{padding:8px 0}.mdn{display:flex;align-items:center;gap:12px;width:100%;background:transparent;padding:0;text-align:start}.mdn .ic{width:44px;height:44px;border-radius:50%}.mdn .ic .svg{width:26px;height:26px}.mdn b{display:block;font-size:17px;line-height:1.3}.mdn small{color:var(--soft);font-size:14px}.mdn small.r{color:var(--bad);font-weight:bold}
+.mds{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0 56px}.mds:empty{display:none}.mdb{display:inline-flex;align-items:center;gap:6px;border-radius:999px;border:2px solid var(--line);background:var(--card);padding:0 16px;font-size:15px}.mdb small{font-size:13px;opacity:.9}.mdb.due{border-color:var(--hot);color:var(--hot);font-weight:bold}.mdb.on{background:var(--ok);border-color:var(--ok);color:var(--on)}
 .mh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px}
 .nrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0}.nrow .dot{width:16px;height:16px}
 .reqh{font-size:14px;color:var(--soft);margin-top:6px}.reqh div{padding:2px 0}
@@ -251,6 +254,7 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .addopt .ic{width:48px;height:48px}.addopt .ic .svg{width:26px;height:26px}.addopt b{display:block;font-size:17px}.addopt small{color:var(--soft);font-size:14px}
 .mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border-radius:20px;padding:4px;margin-top:14px;border:2px solid var(--line)}
 .mode button{background:transparent;min-height:44px;font-size:16px}
+.mode:has(button:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}.mode:has(button:nth-child(3)) button{padding:0 4px}
 .mode button[aria-pressed=true]{background:var(--btn);color:var(--onbtn);font-weight:bold}
 
 .who-h{display:flex;align-items:center;gap:8px;margin:20px 0 6px;font-size:18px;font-weight:bold}
@@ -424,19 +428,33 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
   <div class="dl"><button type="button" id="dcCancel">取消</button><button type="submit" style="background:var(--bad);color:var(--on)">確定拒絕</button></div>
 </form></dialog>
 <dialog id="kidD"><form id="klfrm">
-  <h2 style="margin-top:0">記錄小朋友今天的狀況</h2>
+  <h2 style="margin-top:0" id="klT"></h2>
   <div id="klKids" class="kidsel"></div>
   <div id="klBody"></div>
   <label class="l" for="klNote">備註（選填）</label><textarea id="klNote" rows="2" maxlength="300" placeholder="例如：老師說明天要帶水壺"></textarea>
   <div class="dl"><button type="button" id="klPhoto" style="margin-right:auto">加照片</button><button type="button" id="klCancel">取消</button><button type="submit" class="pk">儲存</button></div>
 </form></dialog>
 <dialog id="kidAddD"><form id="kafrm">
-  <h2 style="margin-top:0">新增小朋友</h2>
+  <h2 style="margin-top:0" id="kaT"></h2>
   <label class="l" for="kaName">名字</label><input id="kaName" maxlength="20" required placeholder="例如：小明">
   <label class="l" for="kaAge">年齡（選填）</label><input id="kaAge" maxlength="3" inputmode="numeric" placeholder="例如：6">
   <div class="dl"><button type="button" id="kaCancel">取消</button><button type="submit" class="pk">新增</button></div>
 </form></dialog>
-<dialog id="kidManD"><h2 style="margin-top:0">管理小朋友</h2><div id="kmList"></div><div class="dl"><button type="button" id="kmClose">完成</button></div></dialog>
+<dialog id="kidManD"><h2 style="margin-top:0" id="kmT"></h2><div id="kmList"></div><div class="dl"><button type="button" id="kmClose">完成</button></div></dialog>
+<dialog id="medD"><form id="mdfrm">
+  <h2 style="margin-top:0" id="mdT"></h2>
+  <div class="pchips" id="mdType"></div>
+  <label class="l" for="mdName">名稱</label><input id="mdName" maxlength="40" required placeholder="例如：血壓藥、流感疫苗">
+  <label class="l">多久一次</label><div class="pchips" id="mdFreq"></div>
+  <div id="mdSlotB"><label class="l">什麼時候（可複選）</label><div class="pchips" id="mdSlots"></div></div>
+  <div id="mdNB"><label class="l" for="mdN">每隔幾天</label><input id="mdN" type="number" min="1" max="366" inputmode="numeric"></div>
+  <div id="mdDueB"><label class="l" for="mdDue" id="mdDueL"></label><input id="mdDue" type="date"></div>
+  <label class="l" for="mdNote">說明（選填）</label><input id="mdNote" maxlength="80" placeholder="例如：飯後 1 顆">
+  <p class="note" style="margin:10px 0 0">這裡只幫忙記錄，用藥請照醫師或獸醫的指示。</p>
+  <p class="shErr" id="mdErr" role="alert"></p>
+  <div id="mdLog"></div>
+  <div class="dl"><button type="button" id="mdDel" style="margin-right:auto;color:var(--bad)">刪除</button><button type="button" id="mdCancel">取消</button><button type="submit" class="pk">儲存</button></div>
+</form></dialog>
 <dialog id="petManD"><h2 style="margin-top:0">管理寵物</h2><div id="pmList"></div><div class="dl"><button type="button" id="pmClose">完成</button></div></dialog>
 
 <dialog id="detD"><div id="detBody"></div></dialog>
@@ -479,10 +497,11 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
   <h2 style="margin-top:0">設定</h2>
   <div id="avBox"><label class="l">我的頭像</label><div class="myav"><span id="avNow"></span><div class="acts"><button type="button" class="sm" id="avPick">上傳照片</button><button type="button" class="sm" id="avDel">拿掉照片</button></div></div><p class="note" style="margin:8px 0 0">選好就會換上，家人都看得到。沒有照片時會用你的顏色和笑臉。</p></div>
   <div id="featBox"><label class="l">「照顧」要記錄誰</label>
-  <div class="ck"><label><input type="checkbox" id="fKids">小朋友</label><label><input type="checkbox" id="fPets">寵物</label></div>
+  <div class="ck"><label><input type="checkbox" id="fKids">小朋友</label><label><input type="checkbox" id="fElders">長輩</label><label><input type="checkbox" id="fPets">寵物</label></div>
   <p class="note" style="margin:6px 0 0">可以只選一個，都不選就不會有「照顧」分頁。關掉不會刪除紀錄。</p>
+  <div class="ck" style="margin-top:8px"><label><input type="checkbox" id="fMeds">記錄醫療需要（吃藥、打針等）</label></div>
   <div class="ck" id="fPhotosL" style="margin-top:8px"><label><input type="checkbox" id="fPhotos">開啟照片功能</label></div>
-  <p class="note" id="featNote">照片比較敏感，需要時再打開。用孩子帳號登入的人看不到小朋友的健康紀錄。</p></div>
+  <p class="note" id="featNote">照片比較敏感，需要時再打開。用孩子帳號登入的人看不到小朋友和長輩的健康、醫療紀錄。</p></div>
   <label class="l">家庭成員（每人一種顏色）</label>
   <div id="sNames"></div>
   <button type="button" id="sAdd" class="sm">＋ 新增成員</button>
@@ -555,11 +574,11 @@ const PRESETS=[
  ['掃地','week',2,'每週'],['拖地','week',2,'每週'],['吸塵','week',2,'每週'],['擦灰塵','week',1,'每週'],['清潔浴室','week',1,'每週'],['清潔廁所','week',2,'每週'],['刷浴缸／淋浴間','week',1,'每週'],['清理洗手台','week',2,'每週'],['換毛巾','week',2,'每週'],['洗衣服','week',3,'每週'],['晾／收衣服','week',3,'每週'],['摺衣服','week',2,'每週'],['燙衣服','week',1,'每週'],['倒垃圾','week',2,'每週'],['倒資源回收','week',1,'每週'],['清潔廚房爐頭','week',1,'每週'],['買菜','week',2,'每週'],['貓砂全部換新','week',1,'每週'],
  ['換床單','every',14,'定期'],['清冰箱','month',1,'定期'],['清潔微波爐','every',14,'定期'],['清潔烤箱','month',1,'定期'],['清洗抽油煙機','month',1,'定期'],['擦窗戶','month',1,'定期'],['洗窗簾','every',90,'定期'],['清洗冷氣／暖氣濾網','every',90,'定期'],['清潔洗衣機','month',1,'定期'],['清理排水孔','month',2,'定期'],['整理衣櫃','every',90,'定期'],['剪草','every',14,'定期'],['洗車','month',2,'定期'],['幫寵物洗澡','month',1,'定期'],['幫寵物剪指甲','every',14,'定期'],
  ['買禮物給你家人','once',1,'特別事項'],['買禮物給我家人','once',1,'特別事項'],['家中維修','once',1,'特別事項'],['繳帳單','month',1,'特別事項'],['換燈泡','once',1,'特別事項'],['換煙霧警報器電池','every',180,'特別事項'],['預約寵物打疫苗','once',1,'特別事項']];
-const TABS=[['today','今天','house'],['chores','家務','list'],['shop','購物','basket'],['kids','小朋友','child'],['pets','寵物','paw'],['cal','行事曆','calendar'],['stats','每週回顧','chart']];
-const feat=k=>members?.features?.[k]??(k!=='kids');
-const tabsList=()=>TABS.filter(t=>t[0]==='pets'?feat('pets'):t[0]==='kids'?feat('kids')&&!isChild():true);
+const TABS=[['today','今天','house'],['chores','家務','list'],['kids','小朋友','child'],['elders','長輩','elder'],['pets','寵物','paw'],['shop','購物','basket'],['cal','行事曆','calendar'],['stats','每週回顧','chart']],CARE=['kids','elders','pets'];
+const feat=k=>members?.features?.[k]??!['kids','elders','meds'].includes(k);
+const tabsList=()=>TABS.filter(([k])=>!CARE.includes(k)||(feat(k)&&(k==='pets'||!isChild())));
 
-let avatars={},careTab='kids',filt='mine',pets=[],petlog=[],kids=[],kidlog=[],checks=[],shop=[],buys=[],lastEl=null,db=null,assets=null,me=null,members=null,tasks=[],msgs=[],log=[],nudges=[],kudos=[],photoTask=null,progTask=null,kudoTo=null,calMonth=today().slice(0,8)+'01',calSel=today(),tab='today',editing=null,asking=null,subs=[],loaded={m:false,t:false},notified=new Set();
+let avatars={},careTab='kids',filt='mine',pets=[],petlog=[],kids=[],kidlog=[],elders=[],elderlog=[],meds=[],medlog=[],checks=[],shop=[],buys=[],lastEl=null,db=null,assets=null,me=null,members=null,tasks=[],msgs=[],log=[],nudges=[],kudos=[],photoTask=null,progTask=null,kudoTo=null,calMonth=today().slice(0,8)+'01',calSel=today(),tab='today',editing=null,asking=null,subs=[],loaded={m:false,t:false},notified=new Set();
 let acct=null,prefs={}; // acct：用帳號登入時才有；在 claude.ai 上是 null
 const isAdmin=()=>!acct||acct.role==='admin',isChild=()=>acct?.role==='child',pics=()=>assets&&feat('photos');
 try{me=localStorage.getItem('chores.me')}catch(e){}
@@ -730,6 +749,9 @@ child:'M12 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.5 22v-6l-2-1 1-4a4.5 4.5 0 0 1 9 0l1
 plane:'M2 16l20-8-3 9-6-2-3 4v-5l9-6-11 5z',
 star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
 medic:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
+elder:'M10.500 7.200a2.600 2.600 0 1 0 0-5.200 2.600 2.600 0 0 0 0 5.200zM8 22v-6l-1.500-1.500L7.500 9.500h5l2.500 3.500h2.500M12.500 16v6M17.500 11.500V22M17.500 11.500c0-1.800 2.700-1.800 2.700 0',
+pill:'M10.500 20.500a4.950 4.950 0 0 1-7-7l10-10a4.950 4.950 0 0 1 7 7zM8.500 8.500l7 7',
+syringe:'M18 2.500l3.500 3.500M19.700 4.300L16.500 7.500M13 4.500l6.500 6.500M17.700 9.300L9.500 17.500l-4.500 1.500 1.500-4.500L14.700 6.300M5 19l-2.500 2.500M10.500 10.500l1.700 1.700M8.300 12.700L10 14.400',
 greens:'M9 13c-4-1-5-4-4-8 3-1 5 0 7 2 2-2 4-3 7-2 1 4 0 7-4 8l-1 6a2 2 0 0 1-4 0zM12 7v7',
 carrot:'M14 9c-4-2-6 0-7 3l-3 8 8-3c3-1 5-3 2-8zM14 9l1-5M15 9l5-3M15 9.500l5 1.500M9 12l2 2M7.500 16l1.500 1',
 apple:'M12 8c-2-1.600-7-1.400-7 4.500C5 17 8 21 10 21c1 0 1.200-.5 2-.5s1 .5 2 .5c2 0 5-4 5-8.500C19 6.600 14 6.400 12 8zM12 8c0-2 .8-4 3-5',
@@ -754,7 +776,7 @@ brush:'M3 19L14.500 7.500l2 2L5 21zM13 6l4-3 4 4-3 4zM16.500 6l1.500 1.500',
 battery:'M3 8h15v8H3zM18 10.500h3v3h-3M11 9.800L8.500 12.300h4L10 14.500',
 cake:'M4 21h16v-8H4zM4 16c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 0M12 13V9M12 6.5c-1-1-1-2.5 0-3.5 1 1 1 2.5 0 3.5'
 };
-const ICC={greens:5,carrot:3,apple:3,banana:2,citrus:2,mushroom:6,steak:3,drum:6,egg:2,milk:4,cheese:2,bread:6,sack:6,bottle:3,jar:6,can:4,cookie:6,snow:4,roll:4,pump:1,brush:1,battery:5,towel:4,fan:6,bulb:6,plane:6,star:6,medic:3,cake:6,broom:1,bucket:1,vacuum:1,sponge:1,window:1,bath:1,toilet:1,plank:1,
+const ICC={pill:4,syringe:3,elder:4,greens:5,carrot:3,apple:3,banana:2,citrus:2,mushroom:6,steak:3,drum:6,egg:2,milk:4,cheese:2,bread:6,sack:6,bottle:3,jar:6,can:4,cookie:6,snow:4,roll:4,pump:1,brush:1,battery:5,towel:4,fan:6,bulb:6,plane:6,star:6,medic:3,cake:6,broom:1,bucket:1,vacuum:1,sponge:1,window:1,bath:1,toilet:1,plank:1,
 bowl:2,pan:2,fridge:2,cart:2,cup:2,
 cat:3,dog:3,fish:3,paw:3,
 shirt:4,basket:4,bed:4,
@@ -845,11 +867,12 @@ const claimGrid=t=>t.req?'':isChild()?`<div class="cgrid"><button data-a="claim"
 function render(){
   const reqN=tasks.filter(t=>t.req&&t.req.to===me).length;
   const todoN=tasks.filter(t=>todayPart(t)&&mineT(t,me)).length;
-  const TL=tabsList();if(members&&tab!=='board'&&!TL.some(x=>x[0]===tab))tab='today';if(tab==='pets'||tab==='kids')careTab=tab;else if(!TL.some(x=>x[0]===careTab))careTab=careTab==='kids'?'pets':'kids';
-  const both=['kids','pets'].every(k=>TL.some(x=>x[0]===k)),NL=TL.filter(x=>x[0]!=='stats'&&(!['kids','pets'].includes(x[0])||x[0]===careTab)).map(x=>x[0]===careTab?[careTab,'照顧','heart']:x); // 小朋友和寵物合成「照顧」，每週回顧在家務裡，底部最多 5 個
+  const TL=tabsList();if(members&&tab!=='board'&&!TL.some(x=>x[0]===tab))tab='today';const cares=TL.filter(x=>CARE.includes(x[0]));if(CARE.includes(tab))careTab=tab;else if(members&&!cares.some(x=>x[0]===careTab))careTab=cares[0]?.[0]||'kids';
+  const NL=TL.filter(x=>x[0]!=='stats'&&(!CARE.includes(x[0])||x[0]===careTab)).map(x=>x[0]===careTab?[careTab,'照顧','heart']:x),medN=cares.length?medDue().length:0; // 小朋友、長輩和寵物合成「照顧」，每週回顧在家務裡，底部最多 5 個
   $('tabs').style.gridTemplateColumns=`repeat(${NL.length},minmax(0,1fr))`;
   $('tabs').innerHTML=NL.map(([k,l,e])=>{let b='';
     if(k==='today'&&todoN)b=`<span class="badge">${todoN}</span>`;
+    if(k===careTab&&medN)b=`<span class="badge">${medN}</span>`;
     if(k==='shop'&&shopTodo().length)b=`<span class="badge sb">${shopTodo().length}</span>`;
     if(k==='chores'&&reqN)b=`<span class="badge">${reqN}</span>`;
     return `<button data-tab="${k}" aria-pressed="${k===tab||(k==='chores'&&tab==='stats')}">${E(e)}${l}${b}</button>`}).join('');
@@ -860,7 +883,7 @@ function render(){
   for(const i of ['msgIn'])if($(i))keep[i]=$(i).value;
   const seg=l=>`<div class="mode">${l.map(([k,l,i])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${I(i,'in')} ${l}</button>`).join('')}</div>`;
   m.hidden=tab==='shop';$('shopP').hidden=!m.hidden; // 購物頁固定在畫面上，更新資料時不會打斷輸入
-  if(m.hidden){m.innerHTML='';drawShop()}else m.innerHTML=(both&&tab===careTab?seg([['kids','小朋友','child'],['pets','寵物','paw']]):tab==='chores'||tab==='stats'?seg([['chores','家務清單','list'],['stats','每週回顧','chart']]):'')+{today:todayView,chores:choresView,pets:petsView,kids:kidsView,cal:calView,stats:statsView,board:boardView}[tab]();
+  if(m.hidden){m.innerHTML='';drawShop()}else m.innerHTML=(cares.length>1&&tab===careTab?seg(cares):tab==='chores'||tab==='stats'?seg([['chores','家務清單','list'],['stats','每週回顧','chart']]):'')+{today:todayView,chores:choresView,pets:petsView,kids:()=>peopleView('kids'),elders:()=>peopleView('elders'),cal:calView,stats:statsView,board:boardView}[tab]();
   for(const i in keep)if($(i))$(i).value=keep[i];
   if(foc&&keep[foc]!==undefined&&$(foc))$(foc).focus();
   if($('detD').open&&detId)drawDet();
@@ -961,8 +984,8 @@ const petArt=p=>{const dog=p.type==='dog';return[dog?'dog':'cat',Math.max(0,pets
 const kidNo=c=>Math.max(0,kids.indexOf(c));
 // 成員：有上傳頭像就用照片，沒有就是一個笑臉圖示。小朋友用同樣的笑臉
 const AVA=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
-const smile=c=>`<svg class="face" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="${c}"/>${ell(14.4,17.6,1.9,2.4,NAVY)+ell(25.6,17.6,1.9,2.4,NAVY)+lin('M14 25Q20 30.500 26 25',NAVY,2.2)}</svg>`;
-const face=(type,k)=>type==='adult'?AVA.test(avatars[k])?`<img class="face" src="${avatars[k]}" alt="">`:smile(FIG[k]||'#c9cbdc'):type==='kid'?smile(FIGK[+k%4])
+const smile=(c,x='')=>`<svg class="face" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="${c}"/>${ell(14.4,17.6,1.9,2.4,NAVY)+ell(25.6,17.6,1.9,2.4,NAVY)+lin('M14 25Q20 30.500 26 25',NAVY,2.2)+x}</svg>`;
+const face=(type,k)=>type==='adult'?AVA.test(avatars[k])?`<img class="face" src="${avatars[k]}" alt="">`:smile(FIG[k]||'#c9cbdc'):type==='kid'?smile(FIGK[+k%4]):type==='elder'?smile(FIGK[(+k+1)%4],lin('M8.500 17.600a5.300 5.300 0 1 0 10.600 0a5.300 5.300 0 1 0-10.600 0M20.900 17.600a5.300 5.300 0 1 0 10.600 0a5.300 5.300 0 1 0-10.600 0M19 17Q20 16 21 17',NAVY,1.5)+pth('M6 9Q20-5 34 9Q20 3 6 9z','#fff',.85))
   :`<svg class="face" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="${type==='dog'?'#dcebe2':'#fbe8c8'}"/><g transform="${type==='dog'?'translate(20 21) scale(1.5) translate(-31 -11)':'translate(20 21) scale(1.65) translate(-20 -10.500)'}">${pet(type,k,'body')+pet(type,k,'eyes')}</g></svg>`;
 window.caches?.keys().then(l=>l.forEach(k=>k.startsWith('art-')&&caches.delete(k))).catch(()=>{}); // 清掉以前存在裝置上的手繪圖
 const artTime=h=>h<6||h>=20?'night':h<11?'morning':h<17?'noon':'dusk';
@@ -1396,9 +1419,12 @@ document.addEventListener('click',async e=>{
     try{await db.doc('kudos/'+kid).set({id:kid,kind:'thanks',from:me,to:l.by,text:`謝謝你${l.cover?'幫忙':''}做「${l.title}」！`,logId:l.id,at:Date.now(),seen:false});toast(`已謝謝 ${nm(l.by)}`)}catch(_){toast('送出失敗，請再試一次')}return}
   if(a==='petLog'){if($('detD').open)$('detD').close();openPetLog(id||null)}
   else if(a==='petAdd')openPetAdd();
-  else if(a==='kidLog')openKidLog(id||null);
-  else if(a==='kidAdd')openKidAdd();
-  else if(a==='kidManage')openKidManage();
+  else if(a==='kidLog')openKidLog(id);
+  else if(a==='kidAdd')openKidAdd(id);
+  else if(a==='kidManage')openKidManage(id);
+  else if(a==='medAdd')openMed(null,...id.split('/'));
+  else if(a==='medEdit'){if(!isChild())openMed(meds.find(m=>m.id===id))}
+  else if(a==='medDo'){const m=meds.find(m=>m.id===id);if(m)await medDo(m,b.dataset.s)}
   else if(a==='petManage')openPetManage();
   else if(a==='presets'){if($('addD').open)$('addD').close();openPresets()}
   else if(a==='addMenu'&&isChild())openEdit(newTask(''),true);
@@ -1633,6 +1659,7 @@ function petsView(){
     ${t?.issues.length?`<div class="note" style="color:var(--bad);margin:8px 0 0">特別狀況：${esc(t.issues.join('、'))}</div>`:''}
     ${t?.notes.length?`<div class="plog">${t.notes.map(esc).join('<br>')}</div>`:''}
     ${t?.photos.length?`<div style="margin-top:6px">${t.photos.map(id=>`<a class="photo" href="/_blob/${encodeURIComponent(id)}" target="_blank" rel="noopener">照片</a>`).join(' ')}</div>`:''}
+    ${medHtml('pets',p.id)}
     <details><summary>最近 14 天紀錄</summary><div class="hist"><div class="hr hh"><span>日期</span><span>大便</span><span>小便</span><span>飲食</span><span>狀況</span></div>${Array.from({length:14},(_,i)=>{const k=addD(today(),-i),d=petDay(p,k),dt=pd(k);
       return `<div class="hr"><span>${dt.getMonth()+1}/${dt.getDate()} ${WD[dt.getDay()]}</span>${d?`<span class="${lvl('poop',d.poop)}">${esc(d.poop||'—')}${d.poopN?' ×'+d.poopN:''}</span><span class="${lvl('pee',d.pee)}">${esc(d.pee||'—')}${d.peeN?' ×'+d.peeN:''}</span><span class="${lvl('food',d.food)}">${esc(d.food||'—')}</span><span class="${d.issues.length?'r':''}">${esc(d.issues.join('、')||(d.notes.length?'有備註':'—'))}</span>`:'<span class="mut">沒有紀錄</span><span></span><span></span><span></span>'}</div>`}).join('')}</div></details>
     </div>`;
@@ -1690,34 +1717,40 @@ $('pmList').addEventListener('click',async e=>{const b=e.target.closest('[data-p
   try{await db.doc('pets/'+b.dataset.pdel).delete()}catch(_){};openPetManage()});
 $('pmClose').onclick=()=>$('petManD').close();
 
-/* ---------- 小朋友 ---------- */
-const KO={mood:['開心','普通','不開心','哭鬧／發脾氣'],meal:['吃得很好','普通','吃很少','不肯吃'],sleep:['睡得好','普通','睡不好','沒午睡'],
+/* ---------- 小朋友和長輩：同一套每日紀錄，選項不同 ---------- */
+const KIDO={mood:['開心','普通','不開心','哭鬧／發脾氣'],meal:['吃得很好','普通','吃很少','不肯吃'],sleep:['睡得好','普通','睡不好','沒午睡'],
   health:['發燒','咳嗽','流鼻水','肚子痛','嘔吐','拉肚子','受傷','出疹子'],school:['準時上學','功課完成','功課沒做完','有測驗／考試','老師有通知','要帶東西']};
-const KBAD={mood:['哭鬧／發脾氣'],meal:['不肯吃'],sleep:['睡不好'],health:KO.health,school:['功課沒做完']};
-const KMILD={mood:['不開心'],meal:['吃很少'],sleep:['沒午睡'],school:['有測驗／考試','老師有通知','要帶東西']};
+const ELDO={mood:['開心','普通','心情低落','煩躁'],meal:['吃得很好','普通','吃很少','不肯吃'],sleep:['睡得好','普通','睡不好','半夜常醒'],
+  health:['頭暈','疼痛','咳嗽','發燒','沒胃口','便祕','拉肚子','跌倒'],school:['有出門走走','有運動','有朋友來訪','要回診','要補藥']};
+const PG={kids:{one:'小朋友',ic:'child',face:'kid',log:'kidlog',key:'kidId',o:KIDO,list:()=>kids,logs:()=>kidlog,day:'學校',noteEx:'例如：老師說明天要帶水壺',intro:'接送、吃飯、睡覺、身體狀況，誰照顧都記一下，大家都知道。',empty:'新增後可以記錄每天的心情、吃飯、睡覺、健康和學校的事，家人都看得到。',ageEx:'例如：6',nameEx:'例如：小明'},
+  elders:{one:'長輩',ic:'elder',face:'elder',log:'elderlog',key:'elderId',o:ELDO,list:()=>elders,logs:()=>elderlog,day:'今天',noteEx:'例如：下午散步半小時，膝蓋有點痛',intro:'吃飯、睡覺、身體狀況，誰陪伴都記一下，大家都放心。',empty:'新增後可以記錄每天的心情、吃飯、睡覺和身體狀況，家人一起照應。',ageEx:'例如：75',nameEx:'例如：外婆'}};
+let pg='kids'; // 開著的視窗是哪一種
+const KBAD={mood:['哭鬧／發脾氣','煩躁'],meal:['不肯吃'],sleep:['睡不好'],health:[...KIDO.health,...ELDO.health],school:['功課沒做完']};
+const KMILD={mood:['不開心','心情低落'],meal:['吃很少'],sleep:['沒午睡','半夜常醒'],school:['有測驗／考試','老師有通知','要帶東西','要回診','要補藥']};
 const klv=(k,v)=>!v?'':KBAD[k]?.includes(v)?'r':KMILD[k]?.includes(v)?'y':'g';
 let kl={};
-function kidDay(c,day){
-  const ls=kidlog.filter(x=>x.kidId===c.id&&x.date===day).sort((a,b)=>a.at-b.at);if(!ls.length)return null;
+function kidDay(c,day,g){
+  const ls=PG[g].logs().filter(x=>x[PG[g].key]===c.id&&x.date===day).sort((a,b)=>a.at-b.at);if(!ls.length)return null;
   const last=k=>{for(let i=ls.length-1;i>=0;i--)if(ls[i][k])return ls[i][k];return ''};
   return{n:ls.length,mood:last('mood'),meal:last('meal'),sleep:last('sleep'),sleepH:last('sleepH'),temp:last('temp'),health:[...new Set(ls.flatMap(x=>x.health||[]))],school:[...new Set(ls.flatMap(x=>x.school||[]))],
     notes:ls.filter(x=>x.note).map(x=>x.note),photos:ls.filter(x=>x.photo).map(x=>x.photo),by:[...new Set(ls.map(x=>x.by))]};
 }
-function kidWarn(c){
+function kidWarn(c,g){
   const w=[],d0=today();
-  for(const [day,lab] of [[d0,'今天'],[addD(d0,-1),'昨天']]){const d=kidDay(c,day);if(!d)continue;
+  for(const [day,lab] of [[d0,'今天'],[addD(d0,-1),'昨天']]){const d=kidDay(c,day,g);if(!d)continue;
     if(d.health.length)w.push(`${lab}：${d.health.join('、')}${d.temp?'（'+d.temp+'°C）':''}`);
     for(const k of ['mood','meal','sleep'])if(klv(k,d[k])==='r')w.push(`${lab}：${d[k]}`);}
   return [...new Set(w)];
 }
 const kv=(k,v,x)=>v?`<span class="pv ${klv(k,v)}">${esc(v)}${x||''}</span>`:'<span class="pv">未記錄</span>';
-function kidsView(){
-  if(!kids.length)return `<div class="empty" style="margin-top:16px">${I('child','xl')}<b>還沒有小朋友的資料</b><p class="note">新增後可以記錄每天的心情、吃飯、睡覺、健康和學校的事，家人都看得到。</p><button class="pk" data-a="kidAdd" data-id="">新增小朋友</button>${isAdmin()?`<p class="note" style="margin:14px 0 0">家裡沒有小朋友，或想加寵物？<button class="lk" data-a="openSet" data-id="">到設定裡改</button></p>`:''}</div>`;
-  const sps=tasks.filter(t=>t.special&&!t.done&&t.due&&t.due>=today()&&kids.some(c=>t.title.includes(c.name))).sort(sortT);
+function peopleView(g){
+  const G=PG[g],list=G.list();
+  if(!list.length)return `<div class="empty" style="margin-top:16px">${I(G.ic,'xl')}<b>還沒有${G.one}的資料</b><p class="note">${G.empty}</p><button class="pk" data-a="kidAdd" data-id="${g}">新增${G.one}</button>${isAdmin()?`<p class="note" style="margin:14px 0 0">想照顧的不是${G.one}？長輩、寵物也可以。<button class="lk" data-a="openSet" data-id="">到設定裡改</button></p>`:''}</div>`;
+  const sps=tasks.filter(t=>t.special&&!t.done&&t.due&&t.due>=today()&&list.some(c=>t.title.includes(c.name))).sort(sortT);
   let h='';
-  for(const c of kids){
-    const t=kidDay(c,today()),w=kidWarn(c);
-    h+=`<div class="petc"><div class="peth">${face('kid',kidNo(c))}<div style="flex:1"><div class="tt" style="font-size:21px">${esc(c.name)}${c.age?`<small class="note" style="font-weight:normal"> ${esc(c.age)} 歲</small>`:''}</div><div class="note" style="margin:0">${t?`今天記錄了 ${t.n} 次・${esc(t.by.map(nm).join('、'))}`:'今天還沒記錄'}</div></div>${btn('kidLog',c.id,I('plus','in')+'記錄','pk')}</div>
+  for(const c of list){
+    const t=kidDay(c,today(),g),w=kidWarn(c,g);
+    h+=`<div class="petc"><div class="peth">${face(G.face,Math.max(0,list.indexOf(c)))}<div style="flex:1"><div class="tt" style="font-size:21px">${esc(c.name)}${c.age?`<small class="note" style="font-weight:normal"> ${esc(c.age)} 歲</small>`:''}</div><div class="note" style="margin:0">${t?`今天記錄了 ${t.n} 次・${esc(t.by.map(nm).join('、'))}`:'今天還沒記錄'}</div></div>${btn('kidLog',g+'/'+c.id,I('plus','in')+'記錄','pk')}</div>
     ${w.length?`<div class="pwarn">${I('warn','in')}<div>${w.map(esc).join('<br>')}<div class="note" style="margin:4px 0 0">不舒服持續或很嚴重，請看醫生。</div></div></div>`:''}
     <div class="pgrid2">
       <div class="pcell">${I('heart','in')}<span>心情</span>${kv('mood',t?.mood)}</div>
@@ -1725,29 +1758,30 @@ function kidsView(){
       <div class="pcell">${I('bed','in')}<span>睡覺</span>${kv('sleep',t?.sleep,t?.sleepH?` ${t.sleepH} 小時`:'')}</div>
       <div class="pcell">${I('medic','in')}<span>健康</span>${t?(t.health.length?`<span class="pv r">${esc(t.health.join('、'))}${t.temp?' '+esc(t.temp)+'°C':''}</span>`:`<span class="pv g">沒有不舒服</span>`):'<span class="pv">未記錄</span>'}</div>
     </div>
-    ${t?.school.length?`<div class="note" style="margin:8px 0 0">${I('note','in')} 學校：${esc(t.school.join('、'))}</div>`:''}
+    ${t?.school.length?`<div class="note" style="margin:8px 0 0">${I('note','in')} ${G.day}：${esc(t.school.join('、'))}</div>`:''}
     ${t?.notes.length?`<div class="plog">${t.notes.map(esc).join('<br>')}</div>`:''}
     ${t?.photos.length?`<div style="margin-top:6px">${t.photos.map(id=>`<a class="photo" href="/_blob/${encodeURIComponent(id)}" target="_blank" rel="noopener">照片</a>`).join(' ')}</div>`:''}
-    <details><summary>最近 14 天紀錄</summary><div class="hist"><div class="hr hh"><span>日期</span><span>心情</span><span>吃飯</span><span>睡覺</span><span>健康</span></div>${Array.from({length:14},(_,i)=>{const k=addD(today(),-i),d=kidDay(c,k),dt=pd(k);
+    ${medHtml(g,c.id)}
+    <details><summary>最近 14 天紀錄</summary><div class="hist"><div class="hr hh"><span>日期</span><span>心情</span><span>吃飯</span><span>睡覺</span><span>健康</span></div>${Array.from({length:14},(_,i)=>{const k=addD(today(),-i),d=kidDay(c,k,g),dt=pd(k);
       return `<div class="hr"><span>${dt.getMonth()+1}/${dt.getDate()} ${WD[dt.getDay()]}</span>${d?`<span class="${klv('mood',d.mood)}">${esc(d.mood||'—')}</span><span class="${klv('meal',d.meal)}">${esc(d.meal||'—')}</span><span class="${klv('sleep',d.sleep)}">${esc(d.sleep||'—')}</span><span class="${d.health.length?'r':'g'}">${esc(d.health.join('、')||'好')}</span>`:'<span class="mut">沒有紀錄</span><span></span><span></span><span></span>'}</div>`}).join('')}</div></details>
     </div>`;
   }
-  h+=`<div class="acts" style="margin-top:12px">${btn('special','',I('star','in')+'新增接送／活動','pk')}${btn('kidAdd','',I('plus','in')+'新增小朋友','sm')}${btn('kidManage','',I('edit','in')+'管理','sm')}</div>`;
-  if(sps.length)h+=`<h2>${I('star','h')} 小朋友的特別任務</h2>`+sps.map(spCard).join('');
-  return `<h2>${I('child','h')} 小朋友</h2><p class="note">接送、吃飯、睡覺、身體狀況，誰照顧都記一下，大家都知道。</p>`+h;
+  h+=`<div class="acts" style="margin-top:12px">${btn('special','',I('star','in')+(g==='kids'?'新增接送／活動':'新增回診／活動'),'pk')}${btn('kidAdd',g,I('plus','in')+'新增'+G.one,'sm')}${btn('kidManage',g,I('edit','in')+'管理','sm')}</div>`;
+  if(sps.length)h+=`<h2>${I('star','h')} ${G.one}的特別任務</h2>`+sps.map(spCard).join('');
+  return `<h2>${I(G.ic,'h')} ${G.one}</h2><p class="note">${G.intro}</p>`+h;
 }
-function kChips(k,multi){return `<div class="pchips" data-k="${k}">${KO[k].map(v=>{const on=multi?(kl[k]||[]).includes(v):kl[k]===v;return `<button type="button" class="${klv(k,v)} ${on?'on':''}" data-v="${esc(v)}" aria-pressed="${on}">${esc(v)}</button>`}).join('')}</div>`}
+function kChips(k,multi){return `<div class="pchips" data-k="${k}">${PG[pg].o[k].map(v=>{const on=multi?(kl[k]||[]).includes(v):kl[k]===v;return `<button type="button" class="${klv(k,v)} ${on?'on':''}" data-v="${esc(v)}" aria-pressed="${on}">${esc(v)}</button>`}).join('')}</div>`}
 function drawKidLog(){
-  $('klKids').innerHTML=kids.map(c=>`<button type="button" data-kk="${esc(c.id)}" aria-pressed="${kl.kidId===c.id}">${I('child','in')}${esc(c.name)}</button>`).join('');
+  $('klKids').innerHTML=PG[pg].list().map(c=>`<button type="button" data-kk="${esc(c.id)}" aria-pressed="${kl.kidId===c.id}">${I(PG[pg].ic,'in')}${esc(c.name)}</button>`).join('');
   $('klBody').innerHTML=`<label class="l">${I('heart','in')} 心情</label>${kChips('mood')}
    <label class="l">${I('bowl','in')} 吃飯</label>${kChips('meal')}
    <label class="l">${I('bed','in')} 睡覺</label>${kChips('sleep')}<div class="stp"><button type="button" data-kst="-0.5" aria-label="減少">−</button><b>${kl.sleepH||0}</b><button type="button" data-kst="0.5" aria-label="增加">＋</button><span class="note" style="margin:0">小時（選填）</span></div>
    <label class="l">${I('medic','in')} 身體不舒服（可複選，沒有就不用選）</label>${kChips('health',true)}
    ${kl.health.includes('發燒')?`<label class="l" for="klTemp">體溫 °C</label><input id="klTemp" inputmode="decimal" maxlength="5" value="${esc(kl.temp||'')}" placeholder="例如 38.2">`:''}
-   <label class="l">${I('note','in')} 學校（可複選）</label>${kChips('school',true)}`;
+   <label class="l">${I('note','in')} ${PG[pg].day}（可複選）</label>${kChips('school',true)}`;
 }
-function openKidLog(id){if(!kids.length){openKidAdd();return}
-  kl={kidId:id||kids[0].id,mood:'',meal:'',sleep:'',sleepH:0,temp:'',health:[],school:[],photo:null};$('klNote').value='';$('klPhoto').textContent='加照片';$('klPhoto').hidden=!pics();drawKidLog();$('kidD').showModal()}
+function openKidLog(id){pg=id.split('/')[0];const G=PG[pg];$('klT').textContent=`記錄${G.one}今天的狀況`;$('klNote').placeholder=G.noteEx;
+  kl={kidId:id.split('/')[1],mood:'',meal:'',sleep:'',sleepH:0,temp:'',health:[],school:[],photo:null};$('klNote').value='';$('klPhoto').textContent='加照片';$('klPhoto').hidden=!pics();drawKidLog();$('kidD').showModal()}
 $('klKids').addEventListener('click',e=>{const b=e.target.closest('[data-kk]');if(b){kl.kidId=b.dataset.kk;drawKidLog()}});
 $('klBody').addEventListener('input',e=>{if(e.target.id==='klTemp')kl.temp=e.target.value.trim()});
 $('klBody').addEventListener('click',e=>{
@@ -1760,22 +1794,69 @@ $('klPhoto').onclick=()=>{photoTask='__kid';$('photoIn').value='';$('photoIn').c
 $('klCancel').onclick=()=>$('kidD').close();
 $('klfrm').addEventListener('submit',async e=>{e.preventDefault();const note=$('klNote').value.trim();
   if(!kl.mood&&!kl.meal&&!kl.sleep&&!kl.health.length&&!kl.school.length&&!note&&!kl.photo){toast('至少選一項');return}
-  const id=uid(),c=kids.find(x=>x.id===kl.kidId);
-  try{await db.doc('kidlog/'+id).set({id,kidId:kl.kidId,by:me,date:today(),at:Date.now(),mood:kl.mood,meal:kl.meal,sleep:kl.sleep,sleepH:kl.sleepH||0,temp:kl.temp||'',health:kl.health,school:kl.school,note,photo:kl.photo||null});
-    if(kl.health.length)post(`${nm(me)} 記錄 ${c?.name||'小朋友'} 身體不舒服：${kl.health.join('、')}${kl.temp?'（'+kl.temp+'°C）':''}`,true,true);
-    if(kl.school.includes('老師有通知')||kl.school.includes('要帶東西'))post(`${nm(me)}：${c?.name||'小朋友'} ${kl.school.filter(x=>x==='老師有通知'||x==='要帶東西').join('、')}${note?'——'+note:''}`,true,true);
+  const id=uid(),G=PG[pg],c=G.list().find(x=>x.id===kl.kidId);
+  try{await db.doc(G.log+'/'+id).set({id,[G.key]:kl.kidId,by:me,date:today(),at:Date.now(),mood:kl.mood,meal:kl.meal,sleep:kl.sleep,sleepH:kl.sleepH||0,temp:kl.temp||'',health:kl.health,school:kl.school,note,photo:kl.photo||null});
+    if(kl.health.length)post(`${nm(me)} 記錄 ${c?.name||G.one} 身體不舒服：${kl.health.join('、')}${kl.temp?'（'+kl.temp+'°C）':''}`,true,true);
+    const tell=kl.school.filter(x=>['老師有通知','要帶東西','要回診','要補藥'].includes(x));if(tell.length)post(`${nm(me)}：${c?.name||G.one} ${tell.join('、')}${note?'——'+note:''}`,true,true);
     $('kidD').close();toast('已記錄')}catch(_){toast('儲存失敗')}});
-function openKidAdd(){$('kaName').value='';$('kaAge').value='';$('kidAddD').showModal()}
+function openKidAdd(g){pg=g;$('kaT').textContent='新增'+PG[g].one;$('kaName').placeholder=PG[g].nameEx;$('kaAge').placeholder=PG[g].ageEx;$('kaName').value='';$('kaAge').value='';$('kidAddD').showModal()}
 $('kaCancel').onclick=()=>$('kidAddD').close();
 $('kafrm').addEventListener('submit',async e=>{e.preventDefault();const n=$('kaName').value.trim();if(!n)return;const id=uid();
-  try{await db.doc('kids/'+id).set({id,name:n,age:$('kaAge').value.trim(),created:Date.now()});$('kidAddD').close();toast('已新增 '+n)}catch(_){toast('儲存失敗')}});
-function openKidManage(){
-  $('kmList').innerHTML=kids.map(c=>`<div class="daycol"><div class="row" style="border:0"><span>${I('child','in')} ${esc(c.name)}</span><button type="button" class="sm" data-kdel="${esc(c.id)}" style="color:var(--bad)">刪除</button></div></div>`).join('')||'<p class="note">沒有資料</p>';
-  $('kidManD').showModal()}
+  try{await db.doc(pg+'/'+id).set({id,name:n,age:$('kaAge').value.trim(),created:Date.now()});$('kidAddD').close();toast('已新增 '+n)}catch(_){toast('儲存失敗')}});
+function openKidManage(g){pg=g;$('kmT').textContent='管理'+PG[g].one;
+  $('kmList').innerHTML=PG[g].list().map(c=>`<div class="daycol"><div class="row" style="border:0"><span>${I(PG[g].ic,'in')} ${esc(c.name)}</span><button type="button" class="sm" data-kdel="${esc(c.id)}" style="color:var(--bad)">刪除</button></div></div>`).join('')||'<p class="note">沒有資料</p>';
+  if(!$('kidManD').open)$('kidManD').showModal()}
 $('kmList').addEventListener('click',async e=>{const b=e.target.closest('[data-kdel]');if(!b)return;
   if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='確定？';return}
-  try{await db.doc('kids/'+b.dataset.kdel).delete()}catch(_){};openKidManage()});
+  try{await db.doc(pg+'/'+b.dataset.kdel).delete()}catch(_){};openKidManage(pg)});
 $('kmClose').onclick=()=>$('kidManD').close();
+
+/* ---------- 醫療需要：吃藥、打針等，做了就點一下。每項每天每個時段只有一筆，兩個人不會重複記 ---------- */
+const SLOT=[['早上',5],['中午',11],['晚上',17],['睡前',21]],MT={med:['吃藥','pill','吃了'],shot:['打針','syringe','打了'],other:['其他','medic','做了']};
+const medId=(m,slot='')=>m.id+'_'+today()+'_'+Math.max(0,SLOT.findIndex(x=>x[0]===slot));
+const medGot=(m,slot)=>medlog.find(l=>l.id===medId(m,slot));
+const medNext=m=>{const last=medlog.filter(l=>l.medId===m.id).map(l=>l.date).sort().pop();return m.freq==='once'?(last||m.due<addD(today(),-300)?'':m.due):last?addD(last,m.n||1):m.due};
+const medFreq=m=>m.freq==='day'?'每天':m.freq==='every'?`每 ${m.n} 天`:'一次';
+// 現在該做、還沒做的（每天的看時段到了沒）
+function medDue(){if(!feat('meds'))return[];const h=new Date().getHours(),ok=tabsList().map(x=>x[0]),out=[];
+  for(const m of meds){if(!ok.includes(m.kind))continue;
+    if(m.freq==='day'){for(const [s,from] of SLOT)if(m.slots?.includes(s)&&h>=from&&!medGot(m,s))out.push(m.id+s)}
+    else{const n=medNext(m);if(n&&n<=today()&&!medGot(m))out.push(m.id)}}
+  return out}
+function medHtml(kind,who){
+  if(!feat('meds'))return '';
+  const l=meds.filter(m=>m.kind===kind&&m.who===who).sort((a,b)=>(a.created||0)-(b.created||0)),due=new Set(medDue()),d0=today();
+  const b=(m,s,txt,on)=>{const g=medGot(m,s);return `<button class="mdb ${g?'on':on?'due':''}" data-a="medDo" data-id="${esc(m.id)}" data-s="${s}" aria-pressed="${!!g}">${g?I('check','in'):''}${txt}${g?`<small>${esc(nm(g.by))} ${new Date(g.at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false})}</small>`:''}</button>`};
+  const row=m=>{const n=m.freq!=='day'&&medNext(m),dd=n&&diffD(n,d0),g=m.freq!=='day'&&medGot(m),when=m.freq==='day'?'':g||!n?(n?`下次 ${mdOf(n)}`:'已完成'):dd<0?`過了 ${-dd} 天`:dd===0?'就是今天':`${m.freq==='once'?'':'下次 '}${mdOf(n)}，還有 ${dd} 天`;
+    return `<div class="mdr"><button class="mdn" data-a="medEdit" data-id="${esc(m.id)}" aria-label="${isChild()?'':'修改 '}${esc(m.name)}"><span class="ic">${I(MT[m.type]?.[1]||'medic')}</span><span><b>${esc(m.name)}</b><small class="${!g&&n&&dd<=0?'r':''}">${[m.note,medFreq(m),when].filter(Boolean).map(esc).join('・')}</small></span></button>
+     <div class="mds">${m.freq==='day'?SLOT.filter(x=>m.slots?.includes(x[0])).map(([s])=>b(m,s,s,due.has(m.id+s))).join(''):n||g?b(m,'',MT[m.type]?.[2]||'做了',due.has(m.id)):''}</div></div>`};
+  return `<section class="md"><div class="mdh"><h3>醫療需要</h3>${isChild()?'':`<button class="lk" data-a="medAdd" data-id="${kind}/${esc(who)}">＋ 加一項</button>`}</div>${l.map(row).join('')||'<p class="note" style="margin:0">還沒有要記錄的藥或打針。</p>'}</section>`;
+}
+async function medDo(m,slot){const id=medId(m,slot),g=medlog.find(l=>l.id===id),k=MT[m.type]?.[2]||'做了',path='medlog/'+id;
+  const put=async x=>{try{await db.doc(path).set(x);return true}catch(_){toast('沒有存到，請再試一次')}},del=async()=>{try{await db.doc(path).delete();return true}catch(_){toast('沒有成功，請再試一次')}};
+  if(g){if(await del())toast(`拿掉「${m.name}」的紀錄`,()=>put(g));return}
+  if(await put({id,medId:m.id,kind:m.kind,who:m.who,name:m.name,slot,by:me,date:today(),at:Date.now()}))toast(`${m.name}${slot?'，'+slot:''}${k}`,del)}
+let md=null;
+const mdPick=(box,k,opts,multi)=>{$(box).innerHTML=opts.map(([v,l])=>{const on=multi?md[k].includes(v):md[k]===v;return `<button type="button" class="${on?'on':''}" data-mk="${k}" data-mv="${v}" aria-pressed="${on}">${l}</button>`}).join('')};
+function drawMed(){$('mdErr').textContent='';
+  mdPick('mdType','type',Object.entries(MT).map(([k,v])=>[k,I(v[1],'in')+v[0]]));mdPick('mdFreq','freq',[['day','每天'],['every','每隔幾天'],['once','只有一次']]);mdPick('mdSlots','slots',SLOT.map(x=>[x[0],x[0]]),true);
+  $('mdSlotB').hidden=md.freq!=='day';$('mdNB').hidden=md.freq!=='every';$('mdDueB').hidden=md.freq==='day';$('mdDueL').textContent=md.freq==='once'?'日期':'第一次的日期';
+}
+function openMed(m,kind,who){md=m?{...m,slots:[...(m.slots||[])]}:{kind,who,type:'med',freq:'day',slots:['早上']};
+  const w=(md.kind==='pets'?pets:PG[md.kind].list()).find(x=>x.id===md.who);
+  $('mdT').textContent=(m?'修改':'新增')+(w?w.name+'的':'')+'醫療需要';$('mdName').value=m?.name||'';$('mdNote').value=m?.note||'';$('mdN').value=m?.n||30;$('mdDue').value=m?.due||today();
+  const ls=m?medlog.filter(l=>l.medId===m.id).sort((a,b)=>b.at-a.at).slice(0,30):[];
+  $('mdLog').innerHTML=ls.length?`<details><summary>最近的紀錄</summary><div class="plog">${ls.map(l=>`<div>${mdOf(l.date)} ${esc(l.slot||'')} ${esc(nm(l.by))} ${new Date(l.at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false})}</div>`).join('')}</div></details>`:'';
+  $('mdDel').hidden=!m;$('mdDel').dataset.sure='';$('mdDel').textContent='刪除';drawMed();$('medD').showModal()}
+$('medD').addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(!b)return;const k=b.dataset.mk,v=b.dataset.mv;
+  if(k==='slots')md.slots=md.slots.includes(v)?md.slots.filter(x=>x!==v):[...md.slots,v];else md[k]=v;drawMed()});
+$('mdCancel').onclick=()=>$('medD').close();
+$('mdDel').onclick=async()=>{const b=$('mdDel');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='連紀錄一起刪除？再按一次';return}
+  try{await db.doc('meds/'+md.id).delete();$('medD').close();toast('已刪除')}catch(_){toast('沒有成功，請再試一次')}};
+$('mdfrm').addEventListener('submit',async e=>{e.preventDefault();const name=$('mdName').value.trim();if(!name)return;
+  if(md.freq==='day'&&!md.slots.length){$('mdErr').textContent='請至少選一個時段。';return}if(md.freq!=='day'&&!$('mdDue').value){$('mdErr').textContent='請選日期。';return}
+  const d={name,type:md.type,freq:md.freq,slots:md.freq==='day'?SLOT.map(x=>x[0]).filter(x=>md.slots.includes(x)):[],n:Math.max(1,Math.min(366,parseInt($('mdN').value)||30)),due:md.freq==='day'?'':$('mdDue').value,note:$('mdNote').value.trim()};
+  try{if(md.id)await db.doc('meds/'+md.id).update(d);else{const id=uid();await db.doc('meds/'+id).set({id,kind:md.kind,who:md.who,...d,created:Date.now()})}$('medD').close();toast('已儲存')}catch(_){$('mdErr').textContent='沒有存到，請再試一次。'}});
 
 /* ---------- 遊戲化 ---------- */
 let soundOn=true;try{soundOn=localStorage.getItem('chores.sound')!=='0'}catch(e){}
@@ -1824,7 +1905,7 @@ $('avDel').onclick=async()=>{try{await db.doc('avatars/'+me).delete();toast('頭
 function openSettings(){
   sNames=MK().map(k=>({k,name:members[k].name}));if(!acct&&sNames.length<2)sNames=[{k:'a',name:''},{k:'b',name:''}];drawNames();
   $('featBox').hidden=!isAdmin();$('fPhotosL').hidden=$('featNote').hidden=!acct;$('fPhotos').checked=feat('photos');
-  drawAvatar();$('pushBox').hidden=!me;$('nickBox').hidden=!me;$('sSound').checked=soundOn;$('fPets').checked=feat('pets');$('fKids').checked=feat('kids');
+  drawAvatar();$('pushBox').hidden=!me;$('nickBox').hidden=!me;$('sSound').checked=soundOn;$('fPets').checked=feat('pets');$('fKids').checked=feat('kids');$('fElders').checked=feat('elders');$('fMeds').checked=feat('meds');
   $('sNicks').innerHTML=others().map(k=>`<div class="nrow">${face('adult',k)}<input data-nk="${k}" value="${esc(myNick()?.[k]||'')}" maxlength="12" placeholder="${esc(members?.[k]?.name||'')}" aria-label="稱呼 ${esc(members?.[k]?.name||'')}"><span class="note" style="margin:0">${esc(members?.[k]?.name||'')}</span></div>`).join('');
   $('sPush').checked=canAssign(me);
   $('pushState').textContent='目前不接受分派的人：'+(MK().filter(k=>!canAssign(k)).map(nm).join('、')||'沒有');
@@ -1838,13 +1919,13 @@ $('sfrm').addEventListener('submit',async e=>{e.preventDefault();
   if(acct){
     const nick={};for(const i of $('sNicks').querySelectorAll('[data-nk]')){const v=i.value.trim();if(v)nick[i.dataset.nk]=v}
     const m={...members,push:{...members.push,[me]:$('sPush').checked}};
-    if(isAdmin())m.features={pets:$('fPets').checked,kids:$('fKids').checked,photos:$('fPhotos').checked};
+    if(isAdmin())m.features={pets:$('fPets').checked,kids:$('fKids').checked,elders:$('fElders').checked,meds:$('fMeds').checked,photos:$('fPhotos').checked};
     for(const x of sNames){const n=x.name.trim();if(n)m[x.k]={name:n}}
     try{await db.doc('prefs/'+me).set({sound:soundOn,nick});await db.doc('meta/members').set(m);$('setup').close();render()}catch(_){toast('儲存失敗，請再試一次')}
     return}
   const push={...(members?.push||{})};if(me&&!$('pushBox').hidden)push[me]=$('sPush').checked;
   const nick={...(members?.nick||{})};if(me&&!$('nickBox').hidden){nick[me]={};for(const i of $('sNicks').querySelectorAll('[data-nk]')){const v=i.value.trim();if(v)nick[me][i.dataset.nk]=v}}
-  const m={push,nick,features:{pets:$('fPets').checked,kids:$('fKids').checked}};for(const x of sNames){const n=x.name.trim();if(n)m[x.k]={name:n}}
+  const m={push,nick,features:{pets:$('fPets').checked,kids:$('fKids').checked,elders:$('fElders').checked,meds:$('fMeds').checked}};for(const x of sNames){const n=x.name.trim();if(n)m[x.k]={name:n}}
   if(!m.a||!m.b){toast('前兩位成員要有名字');return}
   try{await db.doc('meta/members').set(m);$('setup').close();if(!me)setTimeout(pickWho,300)}catch(_){toast('儲存失敗：你可能沒有編輯權限')}});
 
@@ -1940,7 +2021,7 @@ setInterval(()=>{if(loaded.m&&loaded.t&&!document.querySelector('dialog[open]'))
   const cutoff=addD(today(),-62);
   db.doc('meta/members').onSnapshot(s=>{
     if(s.exists){members=s.data();if(members.house){$('homeName').textContent=members.house;$('homeName').className='hn'}if(!acct&&me&&!members[me]?.name)me=null;loaded.m=true;ready();if(!me&&!$('whoD').open&&!$('setup').open)pickWho()}
-    else if(!s.metadata?.fromCache){loaded.m=true;if(!$('setup').open){sNames=[{k:'a',name:''},{k:'b',name:''}];drawNames();$('fPhotosL').hidden=$('featNote').hidden=true;$('fPets').checked=false;$('fKids').checked=true;$('pushBox').hidden=true;$('nickBox').hidden=true;$('setup').showModal()}}
+    else if(!s.metadata?.fromCache){loaded.m=true;if(!$('setup').open){sNames=[{k:'a',name:''},{k:'b',name:''}];drawNames();$('fPhotosL').hidden=$('featNote').hidden=true;$('fPets').checked=$('fElders').checked=$('fMeds').checked=false;$('fKids').checked=true;$('pushBox').hidden=true;$('nickBox').hidden=true;$('setup').showModal()}}
   },()=>toast('讀取設定失敗'));
   db.collection('tasks').onSnapshot(s=>{tasks=s.docs.map(d=>({...d.data(),id:d.id}));loaded.t=true;ready()},()=>toast('讀取任務失敗'));
   db.collection('log').where('date','>=',cutoff).onSnapshot(s=>{log=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m)render()},()=>{});
@@ -1951,6 +2032,10 @@ setInterval(()=>{if(loaded.m&&loaded.t&&!document.querySelector('dialog[open]'))
   db.collection('avatars').onSnapshot(s=>{avatars=Object.fromEntries(s.docs.map(d=>[d.id,d.data().img]));if($('setup').open){drawAvatar();drawNames()}if(loaded.m)render()},()=>{});
   db.collection('kids').onSnapshot(s=>{kids=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.created||0)-(b.created||0));if(loaded.m)render()},()=>{});
   db.collection('kidlog').where('date','>=',cutoff).onSnapshot(s=>{kidlog=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m&&tab==='kids')render()},()=>{});
+  db.collection('elders').onSnapshot(s=>{elders=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.created||0)-(b.created||0));if(loaded.m)render()},()=>{});
+  db.collection('elderlog').where('date','>=',cutoff).onSnapshot(s=>{elderlog=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m&&tab==='elders')render()},()=>{});
+  db.collection('meds').onSnapshot(s=>{meds=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m)render()},()=>{});
+  db.collection('medlog').onSnapshot(s=>{medlog=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m)render()},()=>{});
   db.collection('pets').onSnapshot(s=>{pets=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.created||0)-(b.created||0));if(loaded.m)render()},()=>{});
   db.collection('petlog').where('date','>=',cutoff).onSnapshot(s=>{petlog=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m&&tab==='pets')render()},()=>{});
   db.collection('kudos').onSnapshot(s=>{kudos=s.docs.map(d=>({...d.data(),id:d.id}));if(loaded.m){renderAlerts();if(tab==='stats'||tab==='today')render()}},()=>{});

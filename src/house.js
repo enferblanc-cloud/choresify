@@ -2,8 +2,8 @@ import { DurableObject } from 'cloudflare:workers';
 import { AUTHOR, COLLECTIONS, KEYS, checkDelete, checkWrite, forget, visible } from './access.js';
 import { dayOf, addDays, kindOf } from './usage.js';
 
-const DATED = new Set(['log', 'petlog', 'kidlog', 'checkin', 'buys']); // 只送最近的紀錄給瀏覽器
-const KEEP_DAYS = 70, KEEP_BUYS = 400; // 購買紀錄留久一點，才查得到上次什麼時候買的
+const DATED = new Set(['log', 'petlog', 'kidlog', 'checkin', 'buys', 'elderlog', 'medlog']); // 只送最近的紀錄給瀏覽器
+const KEEP_DAYS = 70, KEEP_LONG = 400, LONG = new Set(['buys', 'medlog']); // 購買和醫療紀錄留久一點，才查得到上次是什麼時候
 const FLUSH = 10 * 60e3;
 const MAX_DOC = 100_000;
 const MAX_HOUSE = 800_000_000; // 免費方案一個資料庫上限 1 GB，留一些給文字資料
@@ -119,7 +119,7 @@ export class House extends DurableObject {
           if (id !== 'members' || !old) { skipped++; continue; }
           const next = { ...old, features: { ...old.features } };
           for (const k of KEYS) if (!old[k]?.name && typeof d[k]?.name === 'string' && d[k].name.trim()) next[k] = { name: d[k].name.trim().slice(0, 20) };
-          for (const f of ['pets', 'kids']) if (d.features?.[f] === true) next.features[f] = true;
+          for (const f of ['pets', 'kids', 'elders', 'meds']) if (d.features?.[f] === true) next.features[f] = true;
           if (d.nick && !old.nick) next.nick = d.nick;
           this.put(col, id, next); added++;
         } else if (old) skipped++;
@@ -163,8 +163,8 @@ export class House extends DurableObject {
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment(who);
-    const since = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), recent = since(KEEP_DAYS), buys = since(KEEP_BUYS);
-    const docs = this.all().filter(([col, id, d]) => visible(who, col, id, d) && (!DATED.has(col) || !(d.date < (col === 'buys' ? buys : recent))));
+    const since = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), recent = since(KEEP_DAYS), long = since(KEEP_LONG);
+    const docs = this.all().filter(([col, id, d]) => visible(who, col, id, d) && (!DATED.has(col) || !(d.date < (LONG.has(col) ? long : recent))));
     server.send(JSON.stringify({ t: 'hello', who: { k: who.k, role: who.role }, docs }));
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -186,6 +186,18 @@ export class House extends DurableObject {
     }
   }
 
+  dropCare(col, id) { // 刪掉一個人、一隻寵物或一項醫療需要時，相關的醫療紀錄一起刪
+    const mine = col === 'meds' ? (c, d) => c === 'medlog' && d.medId === id
+      : ['kids', 'elders', 'pets'].includes(col) ? (c, d) => ((c === 'meds' || c === 'medlog') && d.kind === col && d.who === id) || (c === 'elderlog' && d.elderId === id) : null;
+    if (!mine) return;
+    for (const r of this.sql.exec("SELECT col, id, data FROM docs WHERE col IN ('meds', 'medlog', 'elderlog')").toArray()) {
+      const d = JSON.parse(r.data);
+      if (!mine(r.col, d)) continue;
+      this.sql.exec('DELETE FROM docs WHERE col = ? AND id = ?', r.col, r.id);
+      this.tell({ t: 'del', col: r.col, id: r.id }, d);
+    }
+  }
+
   write(who, { op, col, id, data }) {
     if (!COLLECTIONS.has(col) || typeof id !== 'string' || !id || id.length > 200) throw Error('bad path');
     const old = this.get(col, id);
@@ -193,11 +205,19 @@ export class House extends DurableObject {
       checkDelete(who, col, id, old);
       if (!old) return {};
       this.sql.exec('DELETE FROM docs WHERE col = ? AND id = ?', col, id);
+      this.dropCare(col, id);
       return { change: { t: 'del', col, id }, see: old };
     }
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error('bad data');
     if (op === 'update' && !old) throw Error('not found');
     if (op !== 'set' && op !== 'update') throw Error('bad op');
+    if (!old && (col === 'meds' || col === 'medlog')) { // 照顧對象由伺服器對照，孩子能不能看才不會弄錯
+      const [from, key] = col === 'meds' ? [data.kind, data.who] : ['meds', data.medId];
+      if (!(col === 'medlog' || ['kids', 'elders', 'pets'].includes(from)) || typeof key !== 'string') throw Error('not found');
+      const o = this.get(from, key);
+      if (!o || !visible(who, from, key, o)) throw Error('not found');
+      if (col === 'medlog') data = { ...data, kind: o.kind, who: o.who };
+    } else if (old && col === 'meds') data = { ...data, kind: old.kind, who: old.who };
     const next = checkWrite(who, col, id, old, op === 'update' ? { ...old, ...data } : data);
     this.put(col, id, next);
     return { change: { t: 'set', col, id, data: next }, see: next, what: kindOf(col, old, next) };

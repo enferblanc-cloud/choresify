@@ -1,18 +1,21 @@
 // 誰能看、誰能改。所有規則都在伺服器執行，瀏覽器送來的「誰做的」一律不採信。
 export const KEYS = ['a', 'b', 'c', 'd', 'e', 'f'];
 export const ROLES = ['admin', 'adult', 'child'];
-export const COLLECTIONS = new Set(['meta', 'prefs', 'tasks', 'log', 'msgs', 'nudges', 'kudos', 'pets', 'petlog', 'kids', 'kidlog', 'xp', 'checkin', 'stickers', 'avatars', 'shop', 'buys']);
+export const COLLECTIONS = new Set(['meta', 'prefs', 'tasks', 'log', 'msgs', 'nudges', 'kudos', 'pets', 'petlog', 'kids', 'kidlog', 'xp', 'checkin', 'stickers', 'avatars', 'shop', 'buys', 'elders', 'elderlog', 'meds', 'medlog']);
 // 記錄「誰」的欄位
-export const AUTHOR = { log: 'by', petlog: 'by', kidlog: 'by', checkin: 'by', stickers: 'by', buys: 'by', msgs: 'from', kudos: 'from', nudges: 'from' };
+export const AUTHOR = { log: 'by', petlog: 'by', kidlog: 'by', checkin: 'by', stickers: 'by', buys: 'by', elderlog: 'by', medlog: 'by', msgs: 'from', kudos: 'from', nudges: 'from' };
 
 const deny = (msg = '沒有權限') => { throw Error(msg); };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
 
+// 小朋友和長輩的健康、醫療紀錄，孩子的帳號看不到；寵物的可以
+const PRIVATE = new Set(['kids', 'kidlog', 'elders', 'elderlog']);
+
 export function visible(who, col, id, d) {
   if (col === 'prefs') return id === who.k;
   if (d.priv && d.priv !== who.k) return false;
-  return !(who.role === 'child' && (col === 'kids' || col === 'kidlog' || d.adult));
+  return !(who.role === 'child' && (PRIVATE.has(col) || d.adult || ((col === 'meds' || col === 'medlog') && d.kind !== 'pets')));
 }
 
 // 新加進清單的項目，一律記成送出的人
@@ -28,7 +31,7 @@ const AVATAR = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/, MAX_
 function members(who, old, d) {
   if (!old) deny();
   const admin = who.role === 'admin', out = { ...old, push: { ...old.push } };
-  if (admin && isObj(d.features)) out.features = Object.fromEntries(['pets', 'kids', 'photos'].map(f => [f, d.features[f] ?? old.features?.[f]]).filter(([, v]) => typeof v === 'boolean'));
+  if (admin && isObj(d.features)) out.features = Object.fromEntries(['pets', 'kids', 'elders', 'meds', 'photos'].map(f => [f, d.features[f] ?? old.features?.[f]]).filter(([, v]) => typeof v === 'boolean'));
   for (const k of KEYS) {
     const name = typeof d[k]?.name === 'string' && d[k].name.trim().slice(0, 20);
     if (name && (admin || k === who.k)) out[k] = { name };
@@ -85,7 +88,7 @@ export function checkWrite(who, col, id, old, next) {
   if (col === 'meta') return id === 'members' ? members(who, old, next) : deny();
   if (col === 'prefs' || col === 'xp') return id === k ? next : deny();
   if (col === 'avatars') return id === k && typeof next.img === 'string' && next.img.length <= MAX_AVATAR && AVATAR.test(next.img) ? { img: next.img } : deny();
-  if (child && (col === 'kids' || col === 'kidlog' || col === 'pets')) deny();
+  if (child && (PRIVATE.has(col) || col === 'pets' || col === 'meds')) deny();
   const d = { ...next };
   // 私人與否在建立時決定，之後不能改
   if (old ? (old.priv || null) !== (d.priv || null) : d.priv && d.priv !== k) deny();

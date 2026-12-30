@@ -460,6 +460,31 @@ test('家務的過往：最近 12 次隔再久也看得到；撤銷後往前遞�
   assert.notEqual(await d.send('update', 'log/b1', { back: false }), 'ok');
 });
 
+test('家務連到照顧對象：孩子看不到也改不掉大人連的人；家務刪掉紀錄還在；對象刪掉就不再連', async () => {
+  const d = await dad.ws(), k = await kid.ws(), day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), G = (s, p) => s.docs.get(p)?.about;
+  await d.send('set', 'pets/ca', { name: '橘子' }); await d.send('set', 'pets/cb', { name: '豆豆' }); await d.send('set', 'kids/cc', { name: '小寶' });
+  const T = (ws, id, about, x = {}) => ws.send('set', 'tasks/' + id, { id, title: '洗澡', kind: 'month', owners: [], about, ...x });
+  assert.equal(await T(d, 'ab1', ['pets/ca', 'kids/cc', 'pets/ca', 'pets/none', 'tasks/ab1', 5]), 'ok'); assert.deepEqual(G(d, 'tasks/ab1'), ['kids/cc', 'pets/ca']);
+  assert.equal(await d.send('update', 'tasks/ab1', { title: '洗香香' }), 'ok'); assert.equal(G(d, 'tasks/ab1').length, 2);
+  // 孩子：自己的家務只能連寵物；大人連的小朋友留著
+  assert.equal(await T(k, 'ab2', ['pets/ca', 'kids/cc']), 'ok'); assert.deepEqual(G(k, 'tasks/ab2'), ['pets/ca']);
+  assert.equal(await d.send('update', 'tasks/ab2', { about: ['kids/cc', 'pets/ca'] }), 'ok');
+  assert.equal(await k.send('update', 'tasks/ab2', { about: ['pets/cb'] }), 'ok'); assert.deepEqual(G(d, 'tasks/ab2'), ['kids/cc', 'pets/cb']);
+  assert.notEqual(await k.send('update', 'tasks/ab1', { about: [] }), 'ok');
+  // 一次性的家務有連到人，隔再久也送；紀錄上的 about 不能自己寫
+  await T(d, 'ab3', ['pets/ca'], { title: '剪毛', kind: 'once' });
+  await d.send('set', 'log/ab3l', { id: 'ab3l', taskId: 'ab3', title: '剪毛', date: day(200), at: 1, about: ['pets/cb'] }); assert.equal(G(d, 'log/ab3l'), undefined);
+  assert.ok((await dad.ws()).docs.has('log/ab3l'));
+  assert.equal(await d.send('delete', 'tasks/ab3'), 'ok'); await settle(); assert.deepEqual(G(d, 'log/ab3l'), ['pets/ca']);
+  assert.deepEqual(G(await dad.ws(), 'log/ab3l'), ['pets/ca']);
+  // 撤銷：完成紀錄就是唯一的一份
+  await d.send('set', 'log/ab1l', { id: 'ab1l', taskId: 'ab1', title: '洗香香', date: day(0), at: 2 });
+  assert.equal(await d.send('delete', 'log/ab1l'), 'ok'); await settle(); assert.ok(!k.docs.has('log/ab1l'));
+  assert.equal(await d.send('delete', 'pets/ca'), 'ok'); await settle();
+  assert.deepEqual(G(d, 'tasks/ab1'), ['kids/cc']); assert.deepEqual(G(d, 'log/ab3l'), []); assert.ok(d.docs.has('log/ab3l'));
+  assert.equal(await d.send('delete', 'kids/cc'), 'ok'); await settle(); assert.deepEqual(G(k, 'tasks/ab2'), ['pets/cb']); assert.deepEqual(G(d, 'tasks/ab1'), []);
+});
+
 test('登出單一裝置、移除成員會立刻生效', async () => {
   const mum2 = new Browser(); await mum2.google('mum');
   const f = await (await mum2.req('/api/family')).json(); assert.equal(f.sessions.length, 2);

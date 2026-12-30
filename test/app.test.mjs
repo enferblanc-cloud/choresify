@@ -161,6 +161,9 @@ test('兩個家庭完全隔離', async () => {
   assert.equal((await other.req('/_blob/' + p.id)).status, 404);
   assert.equal((await other.req('/api/photo', { method: 'POST', body: new Uint8Array([1]), headers: { 'Content-Type': 'image/png' } })).status, 409); // 新家庭預設不開照片
   await other.post('/api/admin/rename', { name: '新名字' }); assert.equal((await (await dad.req('/api/family')).json()).name, '蜘蛛人之家');
+  await settle();
+  assert.equal(o.docs.get('meta/members').house, '新名字'); assert.equal(d.docs.get('meta/members').house, '蜘蛛人之家'); // 開著的畫面馬上換，別家不受影響
+  assert.equal((await mum.post('/api/admin/rename', { name: '不行' })).status, 403); assert.equal((await dad.post('/api/admin/rename', { name: '  ' })).status, 400);
   assert.ok((await other.post('/api/admin/remove', { k: 'b' })).ok); assert.equal((await mum.req('/api/me')).status, 200);
   const spoof = await other.req('/api/ws', { headers: { Upgrade: 'websocket', Origin: ORIGIN, 'x-who': '{"k":"b","role":"admin"}' } });
   spoof.webSocket.accept(); assert.equal((await new Promise(ok => spoof.webSocket.addEventListener('message', e => ok(JSON.parse(e.data))))).who.k, 'a');

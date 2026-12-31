@@ -18,7 +18,7 @@ const inapp = req => INAPP.test(req.headers.get('User-Agent') || '') ? '<p class
 
 function page(body, script = '', status = 200) {
   const nonce = crypto.randomUUID();
-  return new Response(`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GaaLok 家務分工</title>${ICONS}<style nonce="${nonce}">${STYLE}h1{display:flex;align-items:center;gap:10px}.mark{width:50px;height:41px;flex:none}.soft a{color:inherit}</style></head><body><main><h1>${MARK}GaaLok 家務分工</h1>${body}</main>${script ? `<script nonce="${nonce}">${script}</script>` : ''}${FONT}</body></html>`, {
+  return new Response(`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GaaLok 家務分工</title>${ICONS}<style nonce="${nonce}">${STYLE}h1{display:flex;align-items:center;gap:10px}.mark{width:42px;height:46px;flex:none}.soft a{color:inherit}</style></head><body><main><h1>${MARK}GaaLok 家務分工</h1>${body}</main>${script ? `<script nonce="${nonce}">${script}</script>` : ''}${FONT}</body></html>`, {
     status,
     headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': `default-src 'none'; style-src 'nonce-${nonce}' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; manifest-src 'self'; script-src 'nonce-${nonce}'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'` },
   });

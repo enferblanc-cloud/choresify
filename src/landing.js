@@ -1,5 +1,5 @@
 // 還沒登入的人看到的入口首頁，以及隱私說明。登入後 / 會直接是 GaaLok 應用程式（見 index.js）。
-import { BOX, ICONS, MARK, people, star, THEME, tick, WORD } from './logo.js';
+import { BOX, GOLD, ICONS, MARK, people, THEME, WORD } from './logo.js';
 import { esc, FONT } from './pages.js';
 
 const TITLE = 'GaaLok 家務分工｜家是一起分擔，樂在有你同行';
@@ -23,7 +23,7 @@ a{color:inherit}img{display:block;max-width:100%;height:auto}[hidden]{display:no
 
 .top{position:sticky;top:0;z-index:5;background:var(--bg)}
 .top .in{display:flex;align-items:center;gap:8px;min-height:72px}
-.brand{display:flex;align-items:center;gap:11px;margin-right:auto;text-decoration:none;color:var(--ink);min-height:48px}.brand .mark{width:52px;height:43px}.brand .word{width:128px;height:27px;margin-top:6px}
+.brand{display:flex;align-items:center;gap:11px;margin-right:auto;text-decoration:none;color:var(--ink);min-height:48px}.brand .mark{width:42px;height:46px}.brand .word{width:128px;height:27px;margin-top:6px}
 .top nav{display:flex;gap:2px}.top nav a{padding:10px 14px;text-decoration:none;border-radius:12px;min-height:44px}.top nav a:hover,.top nav a[aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:${C};text-underline-offset:7px}
 .top .btn{min-height:44px}.menu{display:none;white-space:nowrap}
 
@@ -31,12 +31,10 @@ a{color:inherit}img{display:block;max-width:100%;height:auto}[hidden]{display:no
 .hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:48px;align-items:center}
 .motto{font-family:Huninn,system-ui,sans-serif;font-size:clamp(22px,2.6vw,30px);line-height:1.3;margin-top:18px;color:light-dark(#a8462a,#f2cc8f)}.lead{font-size:20px;margin:14px 0 30px;max-width:25em}.cta{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center}.cta .more{padding:12px 0;text-underline-offset:5px}
 .fine{font-size:15px;color:var(--soft);margin-top:18px}
-.play{display:grid;justify-items:center;gap:26px}.duo{width:100%;max-width:min(520px,max(320px,62vh));display:block;overflow:visible}
+.play{display:grid;justify-items:center;gap:26px}.duo{width:100%;max-width:min(400px,max(260px,50vh));display:block;overflow:visible}
 .duo .l{animation:l .9s cubic-bezier(.3,1.3,.5,1) backwards}.duo .r{animation:r .9s cubic-bezier(.3,1.3,.5,1) backwards}
 @keyframes l{from{transform:translateX(-90px) rotate(-5deg);opacity:0}}@keyframes r{from{transform:translateX(90px) rotate(5deg);opacity:0}}
-.duo .t{stroke-dasharray:1.2;stroke-dashoffset:0;transition:stroke-dashoffset .45s ease-out;animation:t .45s .8s ease-out backwards}@keyframes t{from{stroke-dashoffset:1.2;opacity:0}}
-.duo .s{transform-origin:664px 106px;transition:transform .5s .25s cubic-bezier(.3,1.9,.5,1);animation:s .5s 1.15s cubic-bezier(.3,1.9,.5,1) backwards}@keyframes s{from{transform:scale(0) rotate(-90deg)}}
-.duo.open .t{stroke-dashoffset:1.2;opacity:0;transition:none}.duo.open .s{transform:scale(0) rotate(-90deg);transition-delay:0s}
+.duo path{transition:transform .5s cubic-bezier(.3,1.6,.5,1)}.duo.open .l{transform:translateX(-26px)}.duo.open .r{transform:translateX(26px)}
 .pill{display:flex;align-items:center;gap:12px;border-radius:20px;padding:10px 12px 10px 16px;min-height:66px;font-size:19px;line-height:1.35}.pill .btn{border-radius:14px}
 .pill svg{width:34px;height:34px;flex:none}.pill svg+svg{margin-left:-20px}.pill.open .ok{opacity:.35}
 
@@ -65,7 +63,7 @@ a{color:inherit}img{display:block;max-width:100%;height:auto}[hidden]{display:no
 .faq summary{cursor:pointer;padding:18px 40px 18px 0;font-size:20px;line-height:1.4;list-style:none;position:relative}.faq summary::-webkit-details-marker{display:none}
 .faq summary::after{content:"";position:absolute;right:8px;top:24px;width:10px;height:10px;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(45deg);transition:transform .2s}.faq details[open] summary::after{transform:translateY(6px) rotate(225deg)}
 .faq details p{padding:0 40px 20px 0}
-.last{padding:0 0 88px}.last .in>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:52px;align-items:center;justify-content:center;max-width:860px;margin:auto}.last .tile{width:230px;height:230px;display:block;border-radius:52px;box-shadow:0 12px 30px var(--shade)}.last h2{margin-bottom:26px}footer .motto{color:#f2cc8f;font-size:20px;margin:0 0 4px}
+.last{padding:0 0 88px}.last .in>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:52px;align-items:center;justify-content:center;max-width:860px;margin:auto}.last .mark{width:210px;height:231px;display:block}.last h2{margin-bottom:26px}footer .motto{color:#f2cc8f;font-size:20px;margin:0 0 4px}
 
 footer{background:light-dark(${N},#2a2d52);color:#fff;padding:60px 0 32px}footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px}
 footer .brand{color:#fff;margin-bottom:12px}footer p{color:#ffffffd9;font-size:16px;max-width:22em}footer h2{font-size:17px;margin:12px 0 6px}
@@ -77,23 +75,22 @@ footer ul{list-style:none;margin:0;padding:0}footer li a{display:inline-flex;ali
 .top nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;background:var(--bg);padding:4px 20px 18px;box-shadow:0 14px 20px var(--shade)}.top nav.open{display:flex}.top nav a{padding:12px 14px;font-size:19px}
 .menu{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:0;background:none;color:inherit;font-size:17px;cursor:pointer;border-radius:12px}
 .hero{padding:12px 0 56px}.hero .in,.feat .card,.privacy .in,.faq .in,.invite,.pair,.also{grid-template-columns:minmax(0,1fr)}.feat.flip .txt{order:0}.feat .txt{padding:40px 32px 32px}
-.story ul,.start ol{grid-template-columns:minmax(0,1fr)}footer .cols{grid-template-columns:repeat(2,minmax(0,1fr))}footer .cols>div:first-child{grid-column:1/-1}.duo{max-width:420px}}
-@media(max-width:600px){.brand{gap:8px}.menu{padding:0 8px}.brand .mark{width:44px;height:36px}.brand .word{width:94px;height:20px}.top .in{padding-inline:16px}.top .btn{padding:0 16px}.lead{font-size:18px;margin:18px 0 24px}.cta .btn{width:100%}
-.story .card{padding:32px 22px}.feat .txt{padding:32px 24px 28px}.modes{padding-bottom:64px}.peek{height:380px;padding-top:32px}.pair .txt{padding:28px 24px 30px}.also{padding:26px 24px}.shots{gap:12px;padding:32px 16px}.shots figure+figure{margin-top:28px}.shots img{border-width:4px;border-radius:20px}.invite{padding:26px 24px}.last .in>div{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:32px}.last .tile{width:180px;height:180px;border-radius:42px}.pill{font-size:17px}}
-@media(max-width:350px){.brand{gap:6px}.brand .word{width:80px;height:17px}.brand .mark{width:38px;height:32px}.top .in{gap:2px;padding-inline:12px}.top .btn{padding:0 12px}}
+.story ul,.start ol{grid-template-columns:minmax(0,1fr)}footer .cols{grid-template-columns:repeat(2,minmax(0,1fr))}footer .cols>div:first-child{grid-column:1/-1}.duo{max-width:320px}}
+@media(max-width:600px){.brand{gap:8px}.menu{padding:0 8px}.brand .mark{width:35px;height:38px}.brand .word{width:94px;height:20px}.top .in{padding-inline:16px}.top .btn{padding:0 16px}.lead{font-size:18px;margin:18px 0 24px}.cta .btn{width:100%}
+.story .card{padding:32px 22px}.feat .txt{padding:32px 24px 28px}.modes{padding-bottom:64px}.peek{height:380px;padding-top:32px}.pair .txt{padding:28px 24px 30px}.also{padding:26px 24px}.shots{gap:12px;padding:32px 16px}.shots figure+figure{margin-top:28px}.shots img{border-width:4px;border-radius:20px}.invite{padding:26px 24px}.last .in>div{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:32px}.last .mark{width:160px;height:176px}.pill{font-size:17px}}
+@media(max-width:350px){.brand{gap:6px}.brand .word{width:80px;height:17px}.brand .mark{width:31px;height:34px}.top .in{gap:2px;padding-inline:12px}.top .btn{padding:0 12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}`;
 
-// 首屏的標誌：可以打卡一件家務，勾和星星會重新出現
-const DUO = `<svg class="duo" id="duo" viewBox="${BOX}" role="img" aria-label="兩個人舉起手，一起撐起一個家，中間是完成的勾">${people(C, G)}${tick(Y)}${star(Y)}</svg>`;
+// 首屏的標誌：按「再來一件」兩個人會分開一點，打卡後又抱在一起
+const DUO = `<svg class="duo" id="duo" viewBox="${BOX}" role="img" aria-label="兩個人一起抱著一個家，合起來是一顆心">${people(C, GOLD)}</svg>`;
 const BADGES = `<svg class="ok" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17" fill="${G}"/><path d="M10 17.5l5 5 9-10" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const TILE = `<svg class="tile" viewBox="-315 -431 1960 1960" aria-hidden="true"><rect x="-315" y="-431" width="1960" height="1960" fill="${C}"/>${people('#fff', '#fff')}${tick(Y)}${star(Y)}</svg>`;
 
-// 設計圖上的三個小圖：雙人撐起一個家、完成的喜悅、家的溫暖
-const RAISE = `<svg viewBox="${BOX}" aria-hidden="true"><path fill="${C}" d="M289 171C350 171 392 228 392 294C392 368 345 430 281 430C219 430 177 372 177 304C177 230 225 171 289 171ZM54 980C54 700 62 500 262 464C400 440 500 378 566 304C590 276 602 229 645 229C668 229 679 248 679 272C679 312 660 334 628 363L402 560C376 583 363 600 363 625V1000Q363 1033 330 1033H100C72 1033 54 1012 54 980Z"/><path fill="${G}" d="M1040 171C979 171 937 228 937 294C937 368 984 430 1048 430C1110 430 1152 372 1152 304C1152 230 1104 171 1040 171ZM692 236C716 230 728 262 763 304C829 378 929 440 1067 464C1267 500 1275 700 1275 980C1275 1012 1256 1033 1228 1033H999Q966 1033 966 1000V625C966 600 953 583 927 560L688 352C678 344 678 344 684 334C704 300 706 270 692 236Z"/>${star(Y)}</svg>`;
-const DONE = `<svg viewBox="${BOX}" aria-hidden="true"><g opacity=".45">${people(C, 'light-dark(#a9abb8,#8d90ab)')}</g>${tick(Y)}</svg>`;
+// 三個小圖：一起守護一個家、完成的喜悅、家的溫暖
+const HUG = `<svg viewBox="${BOX}" aria-hidden="true">${people(C, GOLD)}</svg>`;
+const DONE = `<svg viewBox="${BOX}" aria-hidden="true"><g opacity=".4">${people(C, GOLD)}</g><path fill="none" stroke="${G}" stroke-width="58" stroke-linecap="round" stroke-linejoin="round" d="M402 520L486 606L640 428"/></svg>`;
 const HOME = `<svg viewBox="0 0 220 182" aria-hidden="true"><path fill="${C}" d="M158 22h20a4 4 0 0 1 4 4v50h-28V26a4 4 0 0 1 4-4z"/><path fill="${Y}" d="M110 32L186 98V172a8 8 0 0 1-8 8H42a8 8 0 0 1-8-8V98z"/><path fill="none" stroke="${C}" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" d="M18 96L110 15l92 81"/><path fill="${C}" stroke="#fff" stroke-width="9" stroke-linejoin="round" d="M110 160C82 138 68 122 68 103C68 88 79 78 91 78C100 78 107 83 110 90C113 83 120 78 129 78C141 78 152 88 152 103C152 122 138 138 110 160Z"/></svg>`;
 const STORY = [
-  ['#share', RAISE, '雙人撐起一個家', '每件家務都有負責的人，忙不過來可以轉交，不用一個人扛。'],
+  ['#share', HUG, '一起守護一個家', '每件家務都有負責的人，忙不過來可以轉交，不用一個人扛。'],
   ['#effort', DONE, '完成的喜悅', '做完打個勾。誰付出了多少都看得見，還能送出一句謝謝。'],
   ['#care', HOME, '家的溫暖', '孩子、寵物和重要的日子都記在一起，不用全靠一個人記。'],
 ];
@@ -121,7 +118,7 @@ function shell(o, { title, desc, path, body, sections = false, home = '/' }) {
   const ld = sections ? `<script type="application/ld+json" nonce="${nonce}">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'GaaLok', alternateName: 'GaaLok 家務分工', url: o.origin + '/', description: desc, applicationCategory: 'LifestyleApplication', operatingSystem: 'Web', inLanguage: 'zh-Hant', image: o.origin + '/public/og.png' }).replace(/</g, '\\u003c')}</script>` : '';
   const html = `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><meta name="description" content="${desc}"><link rel="canonical" href="${o.origin}${path}">
 <meta name="theme-color" content="#fdfaf4" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#363a66" media="(prefers-color-scheme: dark)">
-<meta property="og:type" content="website"><meta property="og:site_name" content="GaaLok"><meta property="og:locale" content="zh_TW"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${o.origin}${path}"><meta property="og:image" content="${o.origin}/public/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="GaaLok 標誌：兩個人一起撐起一個家"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="GaaLok"><meta property="og:locale" content="zh_TW"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${o.origin}${path}"><meta property="og:image" content="${o.origin}/public/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="GaaLok 標誌：兩個人一起抱著一個家"><meta name="twitter:card" content="summary_large_image">
 ${ICONS}${ld}<style nonce="${nonce}">${STYLE}</style></head><body>
 <a class="skip" href="#main">跳到主要內容</a>
 <header class="top"><div class="in">${brand(home)}<button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="nav">選單</button><nav id="nav" aria-label="網站導覽"><a href="${at}#features">功能</a><a href="${at}#modes">特色</a><a href="${at}#start">開始使用</a><a href="${at}#privacy">隱私</a><a href="${at}#faq">常見問題</a></nav>${enter}</div></header>
@@ -158,7 +155,7 @@ export function landingPage(req, o) {
 <details><summary>一個家庭可以有幾個人？</summary><p>最多 6 位成員。一個帳號只屬於一個家庭。</p></details>
 <details><summary>為什麼在 LINE 裡面點連結<wbr>沒辦法登入？</summary><p>Google 不允許在 LINE、Facebook、Instagram 的內建瀏覽器登入。請用選單改成在 Safari 或 Chrome 打開。</p></details>
 <details><summary>不想用了，怎麼刪除資料？</summary><p>點右上角自己的名字，可以離開家庭；管理員可以刪除整個家庭和裡面的所有資料。</p></details></div></div></section>
-<section class="last"><div class="in"><div>${TILE}<div><h2>和家人一起，<wbr>讓家事輕一點</h2>${go}</div></div></div></section>` });
+<section class="last"><div class="in"><div>${MARK}<div><h2>和家人一起，<wbr>讓家事輕一點</h2>${go}</div></div></div></section>` });
 }
 
 export const privacyPage = (req, o) => shell(o, { title: '隱私說明｜GaaLok', desc: 'GaaLok 保存哪些資料、誰看得到，以及怎麼匯出或刪除。', path: '/privacy', home: o.signedIn ? '/welcome' : '/', body: `<article class="doc"><h1>隱私說明</h1><p>GaaLok 是給家人分配家務的網頁。這一頁說明我們保存什麼、誰看得到，以及怎麼刪除。</p>

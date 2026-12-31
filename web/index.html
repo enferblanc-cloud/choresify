@@ -357,6 +357,19 @@ dialog label.l{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
 .abig{font-size:46px!important;line-height:1!important}.abig small{font-size:20px}
 .art-t{padding-top:22px!important}
 .who-h small{background:var(--card);border-radius:999px;padding:0 10px;font-weight:bold;color:var(--ink)!important}
+/* 簡潔版「今天」 */
+.plain{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+.plh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:18px}.plh p{margin:0;font-size:15px;color:var(--soft)}.plh h2{margin:2px 0 0;font-size:28px;line-height:1.2;font-weight:bold}
+.plm{display:flex;flex:none;gap:2px;border:1px solid var(--line);border-radius:12px;padding:2px;background:var(--card)}.plm button{min-height:40px;padding:0 14px;border-radius:10px;background:transparent;font-size:15px;color:var(--soft)}.plm button[aria-pressed=true]{background:var(--btn);color:var(--onbtn);font-weight:bold}
+.plp{height:6px;border-radius:6px;background:var(--line);margin-top:14px;overflow:hidden}.plp i{display:block;height:100%;border-radius:6px;background:#e07a5f}
+.pla{display:flex;align-items:flex-start;gap:10px;width:100%;margin-top:14px;padding:11px 14px;text-align:start;border-radius:12px;background:var(--sand)}.pla .svg{margin-top:3px}.pla span{overflow-wrap:anywhere}.pla small{color:var(--soft);margin-inline-start:8px}
+.pls h2,.plf>summary{display:flex;align-items:center;gap:8px;margin:20px 0 6px;font-size:15px;font-weight:bold}.pls h2 small,.plf>summary small{font-size:14px;font-weight:normal;color:var(--soft)}
+.pll{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}.pll li{display:flex;align-items:center;min-height:54px;padding-inline-end:12px}.pll li+li{border-top:1px solid var(--line)}
+.plk{flex:none;width:50px;min-height:54px;padding:0;border-radius:0;background:transparent;display:grid;place-items:center}.plb{width:26px;height:26px;border-radius:50%;border:2px solid var(--soft);display:grid;place-items:center;color:transparent}.plb .svg{width:16px;height:16px;stroke-width:3}.plb.on,.plk.bye .plb,.plk.bump .plb{background:var(--ok);border-color:var(--ok);color:var(--on)}
+.plt{flex:1;min-height:54px;padding:7px 0;border-radius:0;background:transparent;text-align:start}.plt b{display:block;font-size:17px;font-weight:normal;line-height:1.35;overflow-wrap:anywhere}.plt small{display:block;font-size:14px;line-height:1.35;color:var(--soft);overflow-wrap:anywhere}.plt em{font-style:normal;font-weight:bold;color:var(--bad)}
+.pll :is(.plk,.plt):focus-visible{outline-offset:-3px}
+.pln{flex:none;margin-inline-start:10px;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}.pln.now{color:var(--hot);font-weight:bold}.plg{flex:none;margin-inline-start:10px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--soft);background:transparent;font-size:15px}
+.plf{margin-top:10px}.plf>summary{list-style:none;margin:0;color:var(--ink)}.plf>summary::-webkit-details-marker{display:none}.plf>summary::after{content:'';width:7px;height:7px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline:auto 8px}.plf[open]>summary::after{transform:rotate(-135deg)}.pli{padding:0 14px;color:var(--soft);font-size:15px}.plx{display:block;background:transparent;padding:0;color:var(--soft);font-size:15px;text-decoration:underline}
 .wk-h{margin-top:28px}.gper{font-size:14px;line-height:1.2;margin-top:-4px}
 .gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:12px}
 .gb{position:relative;border-radius:28px;background:var(--card);box-shadow:0 6px 20px var(--shade);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px 6px 12px;min-height:134px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s;animation:pop .25s;user-select:none}
@@ -1002,7 +1015,7 @@ function render(){
     if(k==='shop'&&shopTodo().length)b=`<span class="badge sb">${shopTodo().length}</span>`;
     if(k==='chores'&&reqN)b=`<span class="badge">${reqN}</span>`;
     return `<button data-tab="${k}" aria-pressed="${k===tab||(k==='chores'&&tab==='stats')||(k===careTab&&['health','stars'].includes(tab))}">${E(e)}${l}${b}</button>`}).join('');
-  if(members&&me){$('whoName').textContent=nm(me);$('whoDot').innerHTML=face('adult',me);$('whoBtn').ariaLabel='目前是 '+nm(me)}
+  if(members&&me){$('whoName').textContent=nm(me);$('whoDot').innerHTML=plainOn()&&!pic(avatars[me])?`<i class="dot" style="background:${tint(me)}"></i>`:face('adult',me);$('whoBtn').ariaLabel='目前是 '+nm(me)}
   if(!members)return;
   if(eld&&!eldReady&&!isChild()&&feat('elders')){document.body.classList.add('eldm');$('shopP').hidden=true;$('main').hidden=false;$('main').innerHTML='<p class="empty" style="margin-top:24px;font-size:22px">正在打開…</p>';return}
   if(skid&&!kidReady&&!isChild()&&feat('kids')){document.body.classList.add('eldm');$('shopP').hidden=true;$('main').hidden=false;$('main').innerHTML='<p class="empty" style="margin-top:24px;font-size:22px">正在打開…</p>';return}
@@ -1232,7 +1245,64 @@ function openGot(id){
   $('gotBody').innerHTML=`<div class="dtop"><h2 style="margin:0">${esc(l.title)}</h2><button data-a="closeGot" data-id="" aria-label="關閉" style="width:44px;padding:0;display:grid;place-items:center">${I('close','in')}</button></div><p class="note">${mine?'你':esc(nm(l.by))+' '}在${new Date(l.at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}${l.cover?'幫忙做完':'做完'}</p><div class="acts">${mine||l.rby===me?btn('gotUndo',l.id,I('undo','in')+' 按錯了，撤銷','pk'):heartBtn(l)}${!isChild()&&stars.some(s=>s.id===l.id&&s.state==='ok')?btn('gotStar',l.id,I('star','in')+' 收回星星'):''}${t?btn('gotDet',t.id,'看這件家務'):''}</div>`;
   $('gotD').showModal();
 }
+/* 簡潔版「今天」：同一份家務，換成清單。只收起插畫、語錄、動態和慶祝動畫；沒人分擔的家務、吃藥和打針一定要看得到 */
+let look='';try{look=window.LOOK||localStorage.getItem('chores.look')||''}catch(_){}
+const plainOn=()=>look==='plain';
+document.body.classList.toggle('plain',plainOn());
+const plSec=(t,rows,n=rows.length)=>rows.length?`<section class="pls"><h2>${t}<small>${n}</small></h2><ul class="pll">${rows.join('')}</ul></section>`:'';
+const plRow=(lead,a,id,title,sub,end='')=>`<li>${lead}<button class="plt" data-a="${a}" data-id="${esc(id)}"><b>${title}</b>${sub?`<small>${sub}</small>`:''}</button>${end}</li>`;
+const plDot=k=>`<span class="plk" aria-hidden="true"><i class="dot" style="background:${k?tint(k):'var(--line)'}"></i></span>`;
+// mode：mine 可以打勾、theirs 只能看、open 沒人分擔
+function plChore(t,mode){
+  const s=stat(t),m=multi(t),o=own(t),bad=!s.done&&(s.late?s.label:s.urgent?'要加快':''),n=t.n||1;
+  const sub=[bad&&`<em>${esc(bad)}</em>`,esc(t.time||''),t.special&&t.due!==today()&&!s.late?'明天':'',onceLater(t)?esc(onceWhen(t)):'',t.req?`等 ${esc(nm(t.req.to))} 回覆`:'',esc(abTxt(t)),isShop(t)?shopCount():'',o.length>1?`${esc(o.map(k=>k===me?'我':nm(k)).join('、'))}一起`:'',mode==='theirs'&&o.length===1&&!todayPart(t)?esc(nm(o[0])):''].filter(Boolean).join('・');
+  const lead=mode==='mine'?`<button class="plk" data-a="${isShop(t)?'shop':'gdo'}" data-id="${esc(t.id)}" aria-label="${isShop(t)?'打開購物清單，':m?'記一次，':'完成，'}${esc(t.title)}"><i class="plb">${I('check')}</i></button>`:plDot(o.length===1?o[0]:'');
+  return plRow(lead,'det',t.id,esc(t.title),sub,(m?`<span class="pln">${perName(t)||'今天'} ${perLogs(t).length}/${n}</span>`:'')+(mode==='open'&&!t.req?`<button class="plg" data-a="claim" data-id="${esc(t.id)}" aria-label="我來做${esc(t.title)}">我來</button>`:''));
+}
+function plMeds(){
+  if(!feat('meds'))return {rows:[],done:0};
+  const ok=tabsList().map(x=>x[0]),due=new Set(medDue()),d0=today(),rows=[];let done=0;
+  for(const m of meds){
+    const w=ok.includes(m.kind)&&(m.kind==='pets'?pets:PG[m.kind].list()).find(x=>x.id===m.who);if(!w)continue;
+    const day=m.freq==='day',nx=!day&&medNext(m);
+    for(const sl of day?SLOT.filter(x=>m.slots?.includes(x[0])).map(x=>x[0]):medGot(m)||(nx&&nx<=d0)?['']:[]){
+      if(medGot(m,sl)){done++;continue}
+      const on=due.has(m.id+sl),over=nx&&nx<d0?`過了 ${diffD(d0,nx)} 天`:'',v=MT[m.type]?.[2]||'做了';
+      rows.push([day?SLOT.findIndex(x=>x[0]===sl):-1,plRow(`<button class="plk" data-a="medDo" data-id="${esc(m.id)}" data-s="${sl}" aria-label="${esc(w.name)}的${esc(m.name)}${sl?'，'+sl:''}，${v}"><i class="plb">${I('check')}</i></button>`,'goCare',m.id,esc(m.name),[over&&`<em>${over}</em>`,esc(w.name),esc(m.note||'')].filter(Boolean).join('・'),`<span class="pln ${on?'now':''}">${sl?(on?sl:sl+'再做'):'今天'}</span>`)]);
+    }}
+  return {rows:rows.sort((a,b)=>a[0]-b[0]).map(x=>x[1]),done};
+}
+function plainToday(){
+  const all=todayMode==='all',d0=today(),d=pd(d0),inScope=t=>all||mineT(t,me),bad=t=>stat(t).late||stat(t).urgent?0:1;
+  const ord=(a,b)=>bad(a)-bad(b)||(a.time||'99').localeCompare(b.time||'99');
+  const now=tasks.filter(todayPart),remain=now.filter(inScope).length;
+  const logsT=log.filter(l=>l.date===d0&&(all||l.by===me)).sort((a,b)=>b.at-a.at),tot=logsT.length+remain,med=plMeds();
+  const spd=t=>diffD(t.due,d0),sps=specialList(60),spNow=sps.filter(t=>spd(t)<=1),nowIds=new Set(now.map(t=>t.id));
+  const later=tasks.filter(t=>own(t).length?inScope(t)&&(weekLater(t)||onceLater(t)):onceLater(t)).sort((a,b)=>onceLater(b)-onceLater(a)||(a.due||'').localeCompare(b.due||'')||ord(a,b));
+  const spWk=sps.filter(t=>spd(t)>1&&spd(t)<=7),far=sps.length-spNow.length-spWk.length;
+  // 沒人分擔的不分「我的」「全家」都列出來，之後幾天的也一樣，不收進折疊裡
+  const open=[...tasks.filter(t=>!t.special&&!own(t).length&&isTodayItem(t)&&!dayDone(t)).sort(ord),...later.filter(t=>!own(t).length)];
+  let h=`<div class="plh"><div><p>${d.getMonth()+1}月${d.getDate()}日 星期${WD[d.getDay()]}</p><h2>${remain?`${all?'全家':''}還有 ${remain} 件`:!tasks.length?'還沒有家務':logsT.length?`${all?'全家':'今天'}都完成了`:'今天沒有家務'}</h2></div>
+   <div class="plm" role="group" aria-label="看誰的家務"><button data-a="tmode" data-id="me" aria-pressed="${!all}">我的</button><button data-a="tmode" data-id="all" aria-pressed="${all}">全家</button></div></div>
+   ${tot?`<div class="plp" role="img" aria-label="${tot} 件裡完成了 ${logsT.length} 件"><i style="width:${logsT.length/tot*100}%"></i></div>`:''}`;
+  const nt=notice();if(nt)h+=`<button class="pla" data-a="notice" data-id="">${I('pin','in')}<span>${esc(nt.text)}<small>${esc(nm(nt.from))}</small></span></button>`;
+  // 今明兩天的特別任務：今天的已經在下面的家務裡就不重複
+  const sp=spNow.filter(t=>!nowIds.has(t.id)||!own(t).length||!inScope(t));
+  h+=plSec('特別任務',sp.map(t=>{const dd=spd(t),o=own(t);return plRow(mineT(t,me)&&dd<=0?`<button class="plk" data-a="gdo" data-id="${esc(t.id)}" aria-label="完成，${esc(t.title)}"><i class="plb">${I('check')}</i></button>`:plDot(o.length===1?o[0]:''),'det',t.id,esc(t.title),[dd<0?`<em>已過 ${-dd} 天</em>`:dd?'明天':'今天',esc(t.time||''),esc(t.loc||''),o.length?esc(o.map(k=>k===me?'我':nm(k)).join('、')):'還沒決定誰去'].filter(Boolean).join('・'),o.length||t.req?'':`<button class="plg" data-a="claim" data-id="${esc(t.id)}" aria-label="我來${esc(t.title)}">我來</button>`)}));
+  h+=plSec('吃藥和打針',med.rows);
+  if(!all)h+=plSec('我的家務',now.filter(t=>mineT(t,me)).sort(ord).map(t=>plChore(t,'mine')));
+  else{const seen=new Set();for(const k of [me,...others()]){const l=now.filter(t=>mineT(t,k)&&!seen.has(t.id)).sort(ord);l.forEach(t=>seen.add(t.id));h+=plSec(k===me?'我':esc(nm(k)),l.map(t=>plChore(t,k===me?'mine':'theirs')))}}
+  h+=plSec('還沒人分擔',open.map(t=>plChore(t,'open')));
+  const rest=[...later.filter(t=>own(t).length).map(t=>plChore(t,mineT(t,me)?'mine':'theirs')),...spWk.map(t=>plRow(plDot(own(t).length===1?own(t)[0]:''),'det',t.id,esc(t.title),[`${mdOf(t.due)}（星期${WD[pd(t.due).getDay()]}）`,esc(t.time||''),own(t).length?esc(own(t).map(k=>k===me?'我':nm(k)).join('、')):'還沒決定誰去'].filter(Boolean).join('・')))];
+  const F=(k,t,n,body)=>fold(k,'plf',`<b>${t}</b><small>${n}</small>`,`<ul class="pll">${body}</ul>`);
+  if(rest.length)h+=F('pl/later',later.some(t=>onceLater(t)&&t.due>weekEnd())||spWk.some(t=>t.due>weekEnd())?'接下來幾天':'本週還要做',rest.length,rest.join(''));
+  const dn=logsT.length+med.done;if(dn)h+=F('pl/done','今天已完成',dn,logsT.map(l=>plRow(`<span class="plk"><i class="plb on">${I('check')}</i></span>`,'got',l.id,esc(l.title),`${l.by===me?'我':esc(nm(l.by))}・${new Date(l.at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false})}`)).join('')+(med.done?`<li class="pli">吃藥和打針 ${med.done} 次</li>`:''));
+  if(far>0)h+=`<button class="plx" data-a="goSp" data-id="">之後還有 ${far} 件特別任務</button>`;
+  if(!tasks.length)h+=`<div class="big">${btn('presets','',E('basket')+'挑選家務','pk')}${btn('addNew','',E('edit')+'自訂家務','')}</div>`;
+  return h;
+}
 function todayView(){
+  if(plainOn())return plainToday();
   const dt=new Date(),os=others();
   const items=tasks.filter(isTodayItem);
   const ord=(a,b)=>(dayDone(a)-dayDone(b))||((stat(b).late||stat(b).urgent?1:0)-(stat(a).late||stat(a).urgent?1:0))||(a.time||'99').localeCompare(b.time||'99');
@@ -2372,6 +2442,7 @@ function burstAt(el){try{const r=el.getBoundingClientRect(),x=r.left+r.width/2,y
   for(let i=0;i<14;i++){const p=document.createElement('i'),a=Math.PI*2*i/14,d=40+Math.random()*34;p.style.setProperty('--dx',Math.cos(a)*d+'px');p.style.setProperty('--dy',Math.sin(a)*d+'px');p.style.background=C[i%C.length];box.appendChild(p)}
   document.body.appendChild(box);setTimeout(()=>box.remove(),900)}catch(e){}}
 async function celebrate(el,fin){
+  if(plainOn())return; // 簡潔版：打勾就好，不放動畫和音效
   setTimeout(()=>{if(tab==='today'&&!document.querySelector('dialog[open]'))render()},4200);
   try{navigator.vibrate?.(fin?[18,40,28]:18)}catch(e){}
   chime(fin);if(el)burstAt(el);cheerAt=Date.now();
